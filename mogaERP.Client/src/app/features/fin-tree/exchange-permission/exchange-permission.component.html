@@ -1,0 +1,571 @@
+<main id="list-exchange-permission">
+  <div class="container-fluid mt-4">
+    <!-- Breadcrumb and Add Button -->
+    <div class="top">
+      <div class="d-flex justify-content-between align-items-center">
+        <nav aria-label="breadcrumb">
+          <ol
+            class="breadcrumb mb-0 justify-content-center flex-row-reverse"
+            dir="rtl"
+          >
+            <li class="breadcrumb-item active" aria-current="page">
+              أذون الصرف
+            </li>
+            <li class="breadcrumb-item">
+              <a routerLink="/dashboard">إدارة الشركة</a>
+            </li>
+          </ol>
+        </nav>
+        <div>
+          <button
+            class="btn-blue"
+            data-bs-toggle="modal"
+            data-bs-target="#addSupplyReceiptModal"
+          >
+            إضافة إذن صرف
+          </button>
+        </div>
+      </div>
+    </div>
+    <p-toast position="top-left"></p-toast>
+    <hr />
+
+    <!-- Search and Actions -->
+    <div class="grid-list">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div class="search-wrapper">
+          <input
+            type="text"
+            class="form-control search-input"
+            [(ngModel)]="searchTerm"
+            (ngModelChange)="search()"
+            placeholder="ابحث برقم الإذن..."
+          />
+          <span class="search-icon">
+            <i class="bi bi-search"></i>
+          </span>
+        </div>
+        <div>
+          <app-table-utility></app-table-utility>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <table class="table table-bordered table-hover table">
+        <thead class="table-light">
+          <tr>
+            <th>رقم الاذن</th>
+            <th>تاريخ الإذن</th>
+            <th>الخزينة</th>
+            <th>مركز التكلفة</th>
+            <th>الحساب</th>
+            <th>المبلغ</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody *ngIf="exchangePermissions">
+          <tr
+            *ngFor="
+              let exchangePermission of exchangePermissions;
+              trackBy: trackByExchangePermission
+            "
+            [ngClass]="{ 'deleted-row': exchangePermission.isDeleted }"
+          >
+            <td class="id">
+              {{ exchangePermission.dispensePermissionNumber }}
+            </td>
+            <td>
+              {{ exchangePermission.date | date : "dd/MM/yyyy, hh:mm a" }}
+            </td>
+            <td>{{ exchangePermission.treasuryName }}</td>
+            <td>
+              {{ getCostCenterNameById(exchangePermission.costCenterId) }}
+            </td>
+            <td>{{ getAccountNameById(exchangePermission.accountId) }}</td>
+            <td>{{ exchangePermission.amount | number : "1.2-2" }} جنيه</td>
+            <td class="text-center">
+              <div class="dropdown">
+                <button
+                  class="btn p-0 border-0 bg-transparent"
+                  type="button"
+                  data-bs-toggle="dropdown"
+                  aria-expanded="false"
+                >
+                  <i
+                    class="bi bi-three-dots fs-5"
+                    style="color: var(--text-blue)"
+                  ></i>
+                </button>
+                <ul
+                  class="dropdown-menu dropdown-menu-end custom-dropdown"
+                  dir="rtl"
+                >
+                  <li>
+                    <button
+                      class="dropdown-item"
+                      (click)="
+                        generateExchangePermissionPDFById(exchangePermission.id)
+                      "
+                    >
+                      طباعة
+                    </button>
+                  </li>
+                  <hr class="m-0" />
+                  <li *ngIf="!exchangePermission.isDeleted">
+                    <button
+                      class="dropdown-item"
+                      (click)="editPermission(exchangePermission.id)"
+                    >
+                      تعديل
+                    </button>
+                  </li>
+                  <hr class="m-0" />
+                  <li *ngIf="!exchangePermission.isDeleted">
+                    <button
+                      class="dropdown-item custom-danger"
+                      (click)="deletePermission(exchangePermission.id)"
+                    >
+                      حذف
+                    </button>
+                  </li>
+                  <hr class="m-0" />
+                  <li *ngIf="exchangePermission.isDeleted">
+                    <button
+                      class="dropdown-item custom-danger"
+                      (click)="restorePermission(exchangePermission.id)"
+                    >
+                      الغاء الحذف
+                    </button>
+                  </li>
+                </ul>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+        <tbody *ngIf="exchangePermissions?.length === 0">
+          <tr>
+            <td colspan="5" class="text-center">لا يوجد أذون صرف</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Pagination -->
+      <div
+        class="d-flex justify-content-between align-items-center mt-3"
+        *ngIf="totalCount > pageSize"
+      >
+        <nav>
+          <ul class="pagination pagination-sm mb-0">
+            <li class="page-item" [class.disabled]="currentPage === 1">
+              <button class="page-link" (click)="goToPage(currentPage - 1)">
+                &lt;
+              </button>
+            </li>
+            <li
+              class="page-item"
+              *ngFor="
+                let p of [].constructor(math.ceil(totalCount / pageSize));
+                let i = index
+              "
+              [class.active]="currentPage === i + 1"
+            >
+              <button class="page-link" (click)="goToPage(i + 1)">
+                {{ i + 1 }}
+              </button>
+            </li>
+            <li
+              class="page-item"
+              [class.disabled]="
+                currentPage === math.ceil(totalCount / pageSize)
+              "
+            >
+              <button class="page-link" (click)="goToPage(currentPage + 1)">
+                &gt;
+              </button>
+            </li>
+          </ul>
+        </nav>
+        <div class="pagination-counter">
+          <p class="m-0 text-secondary">
+            عرض
+            <span class="mx-1 fw-bold text-blue">{{ currentPage }}</span>
+            من
+            <span class="mx-1 fw-bold text-blue">{{
+              math.ceil(totalCount / pageSize)
+            }}</span>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div
+  class="modal fade"
+  id="addSupplyReceiptModal"
+  tabindex="-1"
+  aria-labelledby="addSupplyReceiptModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title" id="addSupplyReceiptModalLabel">
+          {{ isEditMode ? "تعديل إذن صرف" : "إذن صرف جديد" }}
+        </h5>
+      </div>
+      <div class="modal-body">
+        <form
+          [formGroup]="addExchangePermissionForm"
+          (ngSubmit)="addPermission()"
+        >
+          <div class="p-3 mb-3">
+            <div class="row gy-3">
+              <div class="col-md-4">
+                <label class="form-label"
+                  >التاريخ
+                  <span class="text-danger fs-5 fw-bold">*</span></label
+                >
+                <input
+                  type="datetime-local"
+                  class="form-control shadow-none text-end"
+                  formControlName="date"
+                />
+                <div
+                  class="text-danger"
+                  *ngIf="addExchangePermissionForm.get('date')?.errors?.['notToday'] && addExchangePermissionForm.get('date')?.touched"
+                >
+                  لا يمكن اختيار تاريخ سابق
+                </div>
+                <div
+                  class="text-danger"
+                  *ngIf="addExchangePermissionForm.get('date')?.errors?.['required'] && addExchangePermissionForm.get('date')?.touched"
+                >
+                  الرجاء اختيار التاريخ
+                </div>
+              </div>
+
+              <div class="col-md-4">
+                <label class="form-label"
+                  >الخزينة
+                  <span class="text-danger fs-5 fw-bold">*</span></label
+                >
+                <ng-select
+                  [items]="treasuries"
+                  bindLabel="name"
+                  bindValue="id"
+                  placeholder="اختر الخزينة"
+                  formControlName="treasuryId"
+                  class="text-end shadow-none w-100"
+                  [searchable]="true"
+                >
+                </ng-select>
+                <div
+                  class="text-danger"
+                  *ngIf="addExchangePermissionForm.get('treasuryId')?.errors?.['required'] && addExchangePermissionForm.get('treasuryId')?.touched"
+                >
+                  الرجاء اختيار الخزينة
+                </div>
+              </div>
+
+              <div class="col-md-4">
+                <label class="form-label"
+                  >اسم المستلم
+                  <span class="text-danger fs-5 fw-bold">*</span></label
+                >
+                <input
+                  type="text"
+                  class="form-control shadow-none text-end"
+                  formControlName="receivedFrom"
+                />
+                <div
+                  class="text-danger"
+                  *ngIf="addExchangePermissionForm.get('receivedFrom')?.errors?.['required'] && addExchangePermissionForm.get('receivedFrom')?.touched"
+                >
+                  الرجاء ادخال اسم المستلم
+                </div>
+              </div>
+
+              <div class="col-md-4">
+                <label class="form-label"
+                  >اسم الحساب
+                  <span class="text-danger fs-5 fw-bold">*</span></label
+                >
+                <ng-select
+                  [items]="accounts"
+                  bindLabel="nameAR"
+                  bindValue="id"
+                  placeholder="اختر الحساب"
+                  formControlName="accountId"
+                  class="text-end shadow-none w-100"
+                  [searchable]="true"
+                >
+                </ng-select>
+                <div
+                  class="text-danger"
+                  *ngIf="addExchangePermissionForm.get('accountId')?.errors?.['required'] && addExchangePermissionForm.get('accountId')?.touched"
+                >
+                  الرجاء اختيار الحساب
+                </div>
+              </div>
+
+              <div class="col-md-4">
+                <label class="form-label"
+                  >مركز التكلفة
+                  <span class="text-danger fs-5 fw-bold">*</span></label
+                >
+                <ng-select
+                  [items]="costCenters"
+                  bindLabel="nameAR"
+                  bindValue="id"
+                  placeholder="اختر المركز"
+                  formControlName="costCenterId"
+                  class="text-end shadow-none w-100"
+                  [searchable]="true"
+                >
+                </ng-select>
+                <div
+                  class="text-danger"
+                  *ngIf="addExchangePermissionForm.get('costCenterId')?.errors?.['required'] && addExchangePermissionForm.get('costCenterId')?.touched"
+                >
+                  الرجاء اختيار المركز
+                </div>
+              </div>
+
+              <div class="col-md-4">
+                <label class="form-label"
+                  >المبلغ <span class="text-danger fs-5 fw-bold">*</span></label
+                >
+                <input
+                  type="number"
+                  class="form-control shadow-none text-end"
+                  formControlName="amount"
+                />
+                <div
+                  class="text-danger"
+                  *ngIf="addExchangePermissionForm.get('amount')?.errors?.['required'] && addExchangePermissionForm.get('amount')?.touched"
+                >
+                  الرجاء ادخال المبلغ
+                </div>
+                <div
+                  class="text-danger"
+                  *ngIf="addExchangePermissionForm.get('amount')?.errors?.['min'] && addExchangePermissionForm.get('amount')?.touched"
+                >
+                  الرجاء ادخال مبلغ أكبر من 1
+                </div>
+                <div
+                  class="text-danger"
+                  *ngIf="addExchangePermissionForm.get('amount')?.errors?.['max'] && addExchangePermissionForm.get('amount')?.touched"
+                >
+                  الرجاء ادخال رقم أقل من المبلغ المتبقي للفاتورة
+                </div>
+              </div>
+
+              <div class="col-lg-6 d-flex align-items-center">
+                <div class="form-check">
+                  <input
+                    class="form-check-input"
+                    type="checkbox"
+                    formControlName="hasReceiptPermission"
+                  />
+                  <label class="form-check-label">إيصال مرتبط بفاتورة</label>
+                </div>
+              </div>
+
+              <div class="col-lg-6">
+                <label class="form-label">رقم الفاتورة</label>
+                <ng-select
+                  [items]="invoices"
+                  bindLabel="permissionNumber"
+                  bindValue="id"
+                  placeholder="اختر الفاتورة"
+                  formControlName="receiptPermissionId"
+                  class="text-end shadow-none w-100"
+                  [searchable]="true"
+                  (change)="onInvoiceSelected()"
+                >
+                </ng-select>
+              </div>
+              <hr />
+              <div
+                class="col-lg-4 text-info"
+                *ngIf="
+                  addExchangePermissionForm.get('receiptPermissionId')?.value
+                "
+              >
+                <label class="form-label">إجمالي قيمة الفاتورة</label>
+                <h6>{{ invoiceData?.totalAmount | number : "1.2-2" }} جنيه</h6>
+              </div>
+
+              <div
+                class="col-lg-4 text-success"
+                *ngIf="
+                  addExchangePermissionForm.get('receiptPermissionId')?.value
+                "
+              >
+                <label class="form-label">إجمالي المدفوع من الفاتورة</label>
+                <h6>{{ invoiceData?.paidAmount | number : "1.2-2" }} جنيه</h6>
+              </div>
+
+              <div
+                class="col-lg-4 text-danger"
+                *ngIf="
+                  addExchangePermissionForm.get('receiptPermissionId')?.value
+                "
+              >
+                <label class="form-label">إجمالي المتبقي من الفاتورة</label>
+                <h6>
+                  {{ invoiceData?.remainingAmount | number : "1.2-2" }} جنيه
+                </h6>
+              </div>
+              <hr
+                *ngIf="
+                  addExchangePermissionForm.get('receiptPermissionId')?.value
+                "
+              />
+
+              <div class="col-md-12">
+                <label class="form-label">شرح العملية/القيد</label>
+                <textarea
+                  rows="3"
+                  class="form-control shadow-none text-end"
+                  formControlName="description"
+                ></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="text-center">
+            <button
+              type="submit"
+              class="btn-blue px-5"
+              [disabled]="addExchangePermissionForm.invalid"
+            >
+              {{ isEditMode ? "تعديل" : "إضافة" }} إذن صرف
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="printableExchangePermission" dir="rtl" class="container p-4">
+  <div class="p-2 mb-5" style="border: 1px solid #5a607f; border-radius: 16px">
+    <div class="d-flex justify-content-around align-items-center mb-2">
+      <img
+        src="assets/vendors/imgs/logo.png"
+        alt="logo"
+        style="height: 100px"
+      />
+      <div>
+        <span>إذن صرف رقم</span>
+        <span>{{ printedPermission?.id }}</span>
+      </div>
+    </div>
+
+    <div class="mb-2">
+      <strong>تحريرًا في:</strong> {{ printedPermission?.date }}
+    </div>
+
+    <div class="row mb-2">
+      <div class="col-md-6">
+        <strong>يصرف إلى السيد:</strong> {{ printedPermission?.DispenseTo }}
+      </div>
+      <div class="col-md-6">
+        <strong>المبلغ:</strong>
+        {{ printedPermission?.amount + " " + "جنيه مصري" }}
+      </div>
+    </div>
+
+    <div class="row mb-2">
+      <div class="col-md-6">
+        <strong>كود الحساب:</strong> {{ printedPermission?.accountId }}
+      </div>
+      <div class="col-md-6">
+        <strong>اسم الحساب:</strong>
+        {{ getAccountNameById(printedPermission?.accountId) }}
+      </div>
+    </div>
+
+    <div class="mb-2"><strong>المبلغ وقدره:</strong> {{ amountInWords }}</div>
+
+    <div class="mb-3">
+      <strong>شرح العملية:</strong> {{ printedPermission?.description }}
+    </div>
+
+    <table class="table table-bordered mt-4">
+      <thead>
+        <tr>
+          <th>الخزينة</th>
+          <th>مراجعة</th>
+          <th>اعتماد</th>
+          <th>المستلم</th>
+          <th>التوقيع</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>----------------</td>
+          <td>----------------</td>
+          <td>----------------</td>
+          <td>----------------</td>
+          <td>----------------</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="p-2 mt-5" style="border: 1px solid #5a607f; border-radius: 16px">
+    <div class="d-flex justify-content-around align-items-center mb-2">
+      <img
+        src="assets/vendors/imgs/logo.png"
+        alt="logo"
+        style="height: 100px"
+      />
+      <div>
+        <span>قيد يومية رقم</span>
+        <span>{{
+          printedPermission?.dailyRestriction?.restrictionNumber
+        }}</span>
+      </div>
+    </div>
+
+    <div class="row mb-2">
+      <div class="col-md-6">
+        <strong>التاريخ:</strong>
+        {{ printedPermission?.dailyRestriction?.restrictionDate }}
+      </div>
+      <div class="col-md-6">
+        <!-- <strong>رقم المستند:</strong> {{ printedPermission?.dailyRestriction?.restrictionNumber }} -->
+        <strong>التوجيه المحاسبي:</strong>
+        {{
+          getAccountGuidanceName(
+            printedPermission?.dailyRestriction?.accountingGuidanceName
+          )
+        }}
+      </div>
+    </div>
+
+    <hr />
+
+    <div class="mb-2">
+      {{ printedPermission?.dailyRestriction?.amount }} &nbsp; &nbsp; من حـ/
+      <strong>{{ printedPermission?.dailyRestriction?.from }}</strong>
+    </div>
+    <hr />
+    <div class="mb-2">
+      {{ printedPermission?.dailyRestriction?.amount }} &nbsp; &nbsp; إلى حـ/
+      <strong>{{ printedPermission?.dailyRestriction?.to }}</strong>
+    </div>
+    <hr />
+    <div class="row mt-3">
+      <div class="col-md-6">
+        <small class="fw-bold">الإسم:</small> {{ userName }}
+      </div>
+      <div class="col-md-6">
+        <small class="fw-bold">التاريخ:</small> {{ today }}
+      </div>
+    </div>
+  </div>
+</div>

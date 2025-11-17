@@ -1,0 +1,158 @@
+<main id="reports">
+  <div class="container-fluid">
+    <div class="row">
+      <!-- ====== Tabs ====== -->
+      <ul class="nav nav-tabs" id="reportsTabs" role="tablist">
+        <button
+          class="nav-link active"
+          id="general-tab"
+          data-bs-toggle="tab"
+          data-bs-target="#general"
+          type="button"
+          role="tab"
+        >
+          <i class="fa-solid fa-chart-line mx-2"></i> الإدارة العامة
+        </button>
+        <button
+          class="nav-link"
+          id="finance-tab"
+          data-bs-toggle="tab"
+          data-bs-target="#finance"
+          type="button"
+          role="tab"
+        >
+          <i class="fa-solid fa-coins mx-2"></i> المحاسبة والمالية
+        </button>
+        <button
+          class="nav-link"
+          id="hr-tab"
+          data-bs-toggle="tab"
+          data-bs-target="#hr"
+          type="button"
+          role="tab"
+        >
+          <i class="fa-solid fa-users mx-2"></i> الموارد البشرية
+        </button>
+        <button
+          class="nav-link"
+          id="purchases-tab"
+          data-bs-toggle="tab"
+          data-bs-target="#purchases"
+          type="button"
+          role="tab"
+        >
+          <i class="fa-solid fa-truck mx-2"></i> المشتريات والموردين
+        </button>
+        <button
+          class="nav-link"
+          id="sales-tab"
+          data-bs-toggle="tab"
+          data-bs-target="#sales"
+          type="button"
+          role="tab"
+        >
+          <i class="fa-solid fa-cart-shopping mx-2"></i> المبيعات والعملاء
+        </button>
+        <button
+          class="nav-link"
+          id="inventory-tab"
+          data-bs-toggle="tab"
+          data-bs-target="#inventory"
+          type="button"
+          role="tab"
+        >
+          <i class="fa-solid fa-boxes-stacked mx-2"></i> المخزون والمستودعات
+        </button>
+        <!-- <button class="nav-link" id="projects-tab" data-bs-toggle="tab" data-bs-target="#projects" type="button" role="tab">
+          <i class="fa-solid fa-building me-1"></i> المشاريع
+        </button> -->
+      </ul>
+
+      <div class="tab-content mt-4">
+        <!-- ================= الإدارة العامة ================= -->
+        <div class="tab-pane fade show active" id="general" role="tabpanel">
+          <app-general-reports></app-general-reports>
+        </div>
+
+        <!-- ================= المحاسبة والمالية ================= -->
+        <div class="tab-pane fade" id="finance" role="tabpanel">
+          <app-finance-reports></app-finance-reports>
+        </div>
+
+        <!-- ================= الموارد البشرية ================= -->
+        <div class="tab-pane fade" id="hr" role="tabpanel">
+          <app-hr-reports></app-hr-reports>
+        </div>
+
+        <!-- ================= المشتريات والموردين ================= -->
+        <div class="tab-pane fade" id="purchases" role="tabpanel">
+          <app-purchases-reports></app-purchases-reports>
+        </div>
+
+        <!-- ================= المبيعات والعملاء ================= -->
+        <div class="tab-pane fade" id="sales" role="tabpanel">
+          <app-sales-reports></app-sales-reports>
+        </div>
+
+        <!-- ================= المخزون والمستودعات ================= -->
+        <div class="tab-pane fade" id="inventory" role="tabpanel">
+          <app-inventory-reports></app-inventory-reports>
+        </div>
+
+        <!-- ================= المشاريع ================= -->
+        <div class="tab-pane fade" id="projects" role="tabpanel">
+          <div class="col-12">
+            <h4 class="fw-bold border-bottom pb-2">
+              <i class="fa-solid text-blue fa-building mx-2"></i> تقارير
+              المشاريع
+            </h4>
+          </div>
+
+          <div
+            class="col-lg-4 mt-3"
+            *ngFor="
+              let report of [
+                {
+                  modal: '#projectStatusModal',
+                  icon: 'fa-diagram-project',
+                  title: 'حالة المشروع'
+                },
+                {
+                  modal: '#actualVsPlannedModal',
+                  icon: 'fa-chart-gantt',
+                  title: 'التكاليف الفعلية مقابل المخطط'
+                },
+                {
+                  modal: '#projectMaterialsModal',
+                  icon: 'fa-box',
+                  title: 'المواد المستخدمة'
+                },
+                {
+                  modal: '#projectManpowerModal',
+                  icon: 'fa-users-cog',
+                  title: 'العمالة المخصصة لكل مشروع'
+                },
+                {
+                  modal: '#profitsLossesFilterModal',
+                  icon: 'fa-sack-dollar',
+                  title: 'الأرباح والخسائر لكل مشروع'
+                }
+              ]
+            "
+          >
+            <a
+              data-bs-toggle="modal"
+              [attr.data-bs-target]="report.modal"
+              class="card text-decoration-none"
+            >
+              <div class="card-body text-center">
+                <i class="fa-solid {{ report.icon }} fa-2x mb-2"></i>
+                <h5 class="card-title">{{ report.title }}</h5>
+              </div>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>

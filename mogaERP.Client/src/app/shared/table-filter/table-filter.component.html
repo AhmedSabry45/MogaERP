@@ -1,0 +1,46 @@
+<div class="filter-container mb-3 p-3 shadow-sm">
+  <div class="filters-wrapper d-flex flex-wrap gap-3 align-items-center">
+    <ng-container *ngFor="let filter of filtersConfig">
+      <div class="filter-item" *ngIf="filter.type === 'select'">
+        <div class="form-group mb-0">
+          <label class="form-label fw-semibold text-secondary small mb-1">{{
+            filter.label
+          }}</label>
+          <select
+            class="form-select form-select-sm border-primary-subtle rounded-pill"
+            [(ngModel)]="selectedValues[filter.key]"
+            (ngModelChange)="onValueChange(filter.key, $event)"
+          >
+            <option value="">-- الكل --</option>
+            <option
+              *ngFor="let option of filter.options"
+              [value]="option.value"
+            >
+              {{ option.name }}
+            </option>
+          </select>
+        </div>
+      </div>
+      <div class="filter-item" *ngIf="filter.type === 'text'">
+        <div class="form-group mb-0">
+          <label class="form-label fw-semibold text-secondary small mb-1">{{
+            filter.label
+          }}</label>
+          <input
+            type="text"
+            class="form-control form-control-sm border-primary-subtle rounded-pill"
+            [(ngModel)]="selectedValues[filter.key]"
+            (ngModelChange)="onValueChange(filter.key, $event)"
+            [placeholder]="filter.label"
+          />
+        </div>
+      </div>
+    </ng-container>
+  </div>
+
+  <div class="text-end mt-3 mt-4">
+    <button class="btn btn-primary" (click)="clearFilters()">
+      <i class="uil uil-eye"></i> <span>إظهار الكل</span>
+    </button>
+  </div>
+</div>

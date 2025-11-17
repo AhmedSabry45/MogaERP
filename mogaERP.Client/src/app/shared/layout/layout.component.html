@@ -1,0 +1,230 @@
+<div class="layout">
+  <div class="sidebar py-2" [class.collapsed]="isCollapsed">
+    <button
+      class="toggle-btn"
+      (click)="toggleSidebar()"
+      aria-label="Toggle Sidebar"
+    >
+      <i
+        class="fa"
+        [ngClass]="{
+          'fa-chevron-right': isCollapsed,
+          'fa-chevron-left': !isCollapsed
+        }"
+      ></i>
+    </button>
+
+    <ul class="menu p-2">
+      <li *ngFor="let item of menusList">
+        <ng-container *ngIf="!item.isGroup && !item.subMenus">
+          <a
+            [routerLink]="item.route"
+            routerLinkActive="activSide"
+            [ngClass]="{ 'disabled-link': item.isDisabled }"
+          >
+            <i [class]="item.icon"></i>
+            <span *ngIf="!isCollapsed">{{ item.displayName }}</span>
+          </a>
+        </ng-container>
+
+        <ng-container *ngIf="item.subMenus && item.subMenus.length > 0">
+          <a
+            class="d-flex justify-content-between align-items-center"
+            (click)="toggleMainMenu(item.displayName)"
+          >
+            <div class="d-flex gap-2">
+              <i [class]="item.icon"></i>
+              <span *ngIf="!isCollapsed">{{ item.displayName }}</span>
+            </div>
+            <i
+              class="fa"
+              [ngClass]="{
+                'fa-chevron-up': activeMenu === item.displayName,
+                'fa-chevron-down': activeMenu !== item.displayName
+              }"
+              *ngIf="!isCollapsed"
+            ></i>
+          </a>
+
+          <ul
+            class="submenu"
+            [ngClass]="{ open: activeMenu === item.displayName }"
+            *ngIf="!isCollapsed"
+          >
+            <li *ngFor="let child of item.subMenus">
+              <ng-container *ngIf="!child.subMenus">
+                <a
+                  [routerLink]="child.route"
+                  routerLinkActive="activSide"
+                  style="margin-right: 20px"
+                  [ngClass]="{ 'disabled-link': child.isDisabled }"
+                >
+                  <i [class]="child.icon"></i>
+                  <span *ngIf="!isCollapsed">{{ child.displayName }}</span>
+                </a>
+              </ng-container>
+
+              <ng-container *ngIf="child.subMenus && child.subMenus.length > 0">
+                <a
+                  (click)="toggleChildMenu(child.displayName)"
+                  style="margin-right: 20px"
+                  [ngClass]="{ 'disabled-link': child.isDisabled }"
+                >
+                  <i [class]="child.icon"></i>
+                  <span *ngIf="!isCollapsed">{{ child.displayName }}</span>
+                  <i
+                    class="fa"
+                    [ngClass]="{
+                      'fa-chevron-up': activeChildMenu === child.displayName,
+                      'fa-chevron-down': activeChildMenu !== child.displayName
+                    }"
+                    *ngIf="!isCollapsed"
+                  ></i>
+                </a>
+
+                <ul
+                  class="submenu"
+                  [ngClass]="{ open: activeChildMenu === child.displayName }"
+                  *ngIf="!isCollapsed"
+                >
+                  <li *ngFor="let subChild of child.subMenus">
+                    <a
+                      [routerLink]="subChild.route"
+                      routerLinkActive="activSub"
+                      class="a-subMenu"
+                      style="margin-right: 40px"
+                      [ngClass]="{ 'disabled-link': subChild.isDisabled }"
+                    >
+                      <i [class]="subChild.icon"></i> {{ subChild.displayName }}
+                    </a>
+                  </li>
+                </ul>
+              </ng-container>
+            </li>
+          </ul>
+        </ng-container>
+      </li>
+    </ul>
+    <div
+      class="logout d-flex align-items-center justify-content-center px-4 custom-danger"
+      (click)="logout()"
+    >
+      <a class="text-decoration-none custom-danger" *ngIf="!isCollapsed"
+        >تسجيل الخروج</a
+      >
+      <i class="fa fa-sign-out-alt ms-auto"></i>
+    </div>
+  </div>
+
+  <div class="main">
+    <header class="header">
+      <div class="header-left">
+        <!-- <span class="route">{{routeNow}}</span> -->
+        <div class="user-profile">
+          <img
+            src="assets/vendors/imgs/logo.png"
+            class="img-fluid"
+            alt="Logo"
+          />
+        </div>
+      </div>
+
+      <div class="actions">
+        <div class="notification-wrapper" #notificationWrapper>
+          <button class="notification-btn" (click)="toggleNotifications()">
+            <i class="pi pi-bell"></i>
+            <span class="badge" *ngIf="unreadCount > 0">{{ unreadCount }}</span>
+          </button>
+
+          <div
+            class="notification-dropdown"
+            *ngIf="showNotifications"
+            [@dropdownAnimation]
+          >
+            <div class="dropdown-header">
+              <h6>الإشعارات</h6>
+              <button class="clear-btn">مسح الكل</button>
+            </div>
+            <ul class="notification-list">
+              <li class="notification-item unread">
+                <div class="icon"><i class="pi pi-envelope"></i></div>
+                <div class="details">
+                  <p><strong>طلب جديد</strong> من عميل: أحمد محمد</p>
+                  <small>منذ 5 دقائق</small>
+                </div>
+              </li>
+              <li class="notification-item">
+                <div class="icon"><i class="pi pi-check-circle"></i></div>
+                <div class="details">
+                  <p>تمت الموافقة على الفاتورة رقم #1023</p>
+                  <small>منذ ساعة</small>
+                </div>
+              </li>
+              <li class="notification-item">
+                <div class="icon"><i class="pi pi-comment"></i></div>
+                <div class="details">
+                  <p>تعليق جديد على مهمة "تقرير المبيعات"</p>
+                  <small>منذ 3 ساعات</small>
+                </div>
+              </li>
+            </ul>
+            <div class="dropdown-footer">
+              <button class="see-all" (click)="openAllNotifications()">
+                عرض الكل
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="notifications-modal"
+          *ngIf="showAllModal"
+          (click)="closeAllModal()"
+        >
+          <div class="modal-content" (click)="$event.stopPropagation()">
+            <div class="modal-header">
+              <h5>كل الإشعارات</h5>
+              <button class="close-btn" (click)="closeAllModal()">
+                <i class="pi pi-times"></i>
+              </button>
+            </div>
+            <div class="modal-body">
+              <div class="notification-item" *ngFor="let n of allNotifications">
+                <div class="icon"><i class="pi pi-bell"></i></div>
+                <div class="details">
+                  <p class="twxt-blue">{{ n.text }}</p>
+                  <small class="twxt-blue">{{ n.time }}</small>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <a
+          class="profile"
+          routerLink="/settings/user-profile"
+          routerLinkActive="activ"
+        >
+          <!-- <img src="assets/vendors/imgs/omar.jpg" alt="User" /> -->
+          <img
+            *ngIf="userData?.avatarPath"
+            [src]="getImageUrl(userData?.avatarPath)"
+            alt="User"
+          />
+          <img
+            *ngIf="!userData?.avatarPath"
+            src="assets/vendors/imgs/Avatar.png"
+            alt="User"
+          />
+          <span>{{ userName }}</span>
+        </a>
+      </div>
+    </header>
+
+    <main class="content">
+      <div class="container-fluid mt-3">
+        <router-outlet></router-outlet>
+      </div>
+    </main>
+  </div>
+</div>

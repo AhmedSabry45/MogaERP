@@ -1,0 +1,546 @@
+<main id="list-product-setup">
+  <div class="container-fluid mt-4">
+    <!-- Breadcrumb and Add Button -->
+    <div class="top">
+      <div class="d-flex justify-content-between align-items-center">
+        <nav aria-label="breadcrumb">
+          <ol
+            class="breadcrumb mb-0 justify-content-center flex-row-reverse"
+            dir="rtl"
+          >
+            <li class="breadcrumb-item active" aria-current="page">المنتجات</li>
+            <li class="breadcrumb-item">
+              <a routerLink="/dashboard">إدارة الشركة</a>
+            </li>
+          </ol>
+        </nav>
+        <div>
+          <button
+            class="btn-blue"
+            data-bs-toggle="modal"
+            data-bs-target="#addProductModal"
+          >
+            إضافة منتج
+          </button>
+        </div>
+      </div>
+    </div>
+    <p-toast position="top-left"></p-toast>
+    <hr />
+
+    <!-- Search and Actions -->
+    <div class="grid-list">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div class="search-wrapper">
+          <input
+            type="text"
+            class="form-control search-input"
+            [(ngModel)]="searchTerm"
+            (ngModelChange)="search()"
+            placeholder="ابحث برقم المنتج..."
+          />
+          <span class="search-icon">
+            <i class="bi bi-search"></i>
+          </span>
+        </div>
+        <div>
+          <app-table-utility></app-table-utility>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <table class="table table-bordered table-hover">
+        <thead class="table-light">
+          <tr>
+            <th>رقم المنتج</th>
+            <th>اسم المنتج</th>
+            <th>وحدة المنتج</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody *ngIf="products?.length > 0">
+          <tr
+            *ngFor="let product of products; trackBy: trackByProduct"
+            (click)="openProduct(product)"
+          >
+            <td class="id">{{ product.id }}</td>
+            <td>{{ product.productName }}</td>
+            <td>{{ product.unitName }}</td>
+            <td (click)="$event.stopPropagation()" class="text-center">
+              <div class="dropdown">
+                <button
+                  class="btn p-0 border-0 bg-transparent"
+                  type="button"
+                  data-bs-toggle="dropdown"
+                  aria-expanded="false"
+                >
+                  <i
+                    class="bi bi-three-dots fs-5"
+                    style="color: var(--text-blue)"
+                  ></i>
+                </button>
+                <ul
+                  class="dropdown-menu dropdown-menu-end custom-dropdown"
+                  dir="rtl"
+                >
+                  <li>
+                    <button
+                      class="dropdown-item"
+                      (click)="generateProductPDFById(product.id)"
+                    >
+                      طباعة
+                    </button>
+                  </li>
+                  <hr class="m-0" />
+                  <li>
+                    <button
+                      class="dropdown-item"
+                      (click)="editProduct(product.id)"
+                    >
+                      تعديل
+                    </button>
+                  </li>
+                  <hr class="m-0" />
+                  <li>
+                    <button
+                      class="dropdown-item custom-danger"
+                      (click)="deleteProduct(product.id)"
+                    >
+                      حذف
+                    </button>
+                  </li>
+                </ul>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+        <tbody *ngIf="products?.length === 0">
+          <tr>
+            <td colspan="6" class="text-center">لا يوجد منتجات</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Pagination -->
+      <div
+        class="d-flex justify-content-between align-items-center mt-3"
+        *ngIf="totalCount > pageSize"
+      >
+        <nav>
+          <ul class="pagination pagination-sm mb-0">
+            <li class="page-item" [class.disabled]="currentPage === 1">
+              <button class="page-link" (click)="goToPage(currentPage - 1)">
+                &lt;
+              </button>
+            </li>
+            <li
+              class="page-item"
+              *ngFor="
+                let p of [].constructor(math.ceil(totalCount / pageSize));
+                let i = index
+              "
+              [class.active]="currentPage === i + 1"
+            >
+              <button class="page-link" (click)="goToPage(i + 1)">
+                {{ i + 1 }}
+              </button>
+            </li>
+            <li
+              class="page-item"
+              [class.disabled]="
+                currentPage === math.ceil(totalCount / pageSize)
+              "
+            >
+              <button class="page-link" (click)="goToPage(currentPage + 1)">
+                &gt;
+              </button>
+            </li>
+          </ul>
+        </nav>
+        <div class="pagination-counter">
+          <p class="m-0 text-secondary">
+            عرض
+            <span class="mx-1 fw-bold text-blue">{{ currentPage }}</span>
+            من
+            <span class="mx-1 fw-bold text-blue">{{
+              math.ceil(totalCount / pageSize)
+            }}</span>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div
+  class="modal fade"
+  id="addProductModal"
+  tabindex="-1"
+  aria-labelledby="addProductModalLabel"
+  aria-hidden="true"
+  data-bs-backdrop="static"
+  data-bs-keyboard="false"
+>
+  <div
+    class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable"
+  >
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title" id="addProductModalLabel">
+          {{ isEditMode ? "تعديل منتج" : "إضافة منتج جديد" }}
+        </h5>
+      </div>
+
+      <div class="modal-body">
+        <form [formGroup]="addProductForm" (ngSubmit)="addProduct()">
+          <div class="row p-3 mb-3">
+            <div class="col-md-6">
+              <div class="form-group">
+                <label class="form-label">اسم المنتج</label>
+                <input
+                  type="text"
+                  formControlName="ProductName"
+                  class="form-control shadow-none text-end"
+                  placeholder="أدخل اسم المنتج"
+                />
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="form-group">
+                <label class="form-label">الوحدة</label>
+                <select
+                  class="form-select shadow-none"
+                  formControlName="unitId"
+                >
+                  <option disabled selected value="">اختر الوحدة</option>
+                  <option *ngFor="let u of units" [ngValue]="u.id">
+                    {{ u.name }}
+                  </option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div formArrayName="billOfMaterials" class="mt-3 border-top pt-3">
+            <h5 class="text-center mb-3">مكونات المنتج (BOM)</h5>
+
+            <div
+              class="row align-items-end"
+              *ngFor="let bom of billOfMaterials.controls; let i = index"
+              [formGroupName]="i"
+            >
+              <div class="col-md-3">
+                <label class="form-label">الصنف </label>
+                <ng-select
+                  [items]="items"
+                  bindLabel="name"
+                  bindValue="id"
+                  placeholder="اختر الصنف"
+                  formControlName="itemId"
+                  class="text-end shadow-none w-100"
+                  [searchable]="true"
+                  (change)="onItemSelect(i)"
+                >
+                </ng-select>
+              </div>
+
+              <div class="col-md-2">
+                <label class="form-label">الكمية</label>
+                <input
+                  type="number"
+                  class="form-control shadow-none"
+                  formControlName="quantity"
+                  min="0"
+                />
+              </div>
+
+              <div class="col-md-2">
+                <label class="form-label">نسبة الفاقد (%)</label>
+                <input
+                  type="number"
+                  class="form-control shadow-none"
+                  formControlName="lossPercentage"
+                  min="0"
+                  max="100"
+                  step="0.1"
+                />
+              </div>
+
+              <div class="col-md-2">
+                <label class="form-label">الوحدة</label>
+                <select
+                  class="form-select shadow-none"
+                  formControlName="unitId"
+                >
+                  <option disabled selected value="">اختر الوحدة</option>
+                  <option *ngFor="let u of units" [ngValue]="u.id">
+                    {{ u.name }}
+                  </option>
+                </select>
+              </div>
+
+              <div class="col-md-2">
+                <button
+                  type="button"
+                  class="btn btn-success"
+                  (click)="addBomRow()"
+                >
+                  <i class="fa fa-plus"></i> إضافة مكون
+                </button>
+              </div>
+
+              <div class="col-md-1 d-flex align-items-end">
+                <button
+                  type="button"
+                  class="btn btn-danger"
+                  (click)="removeBomRow(i)"
+                  *ngIf="billOfMaterials.length > 1"
+                >
+                  <i class="fa fa-trash"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div formArrayName="operations" class="mt-3 border-top pt-3">
+            <h5 class="text-center mb-3">العمليات</h5>
+
+            <div
+              class="row align-items-end"
+              *ngFor="let operation of operations.controls; let i = index"
+              [formGroupName]="i"
+            >
+              <div class="col-md-3">
+                <label class="form-label text-info fw-bold">
+                  {{ getOperationLabel(i) }}
+                </label>
+              </div>
+
+              <div class="col-md-3">
+                <label class="form-label">اسم العملية </label>
+                <input
+                  type="text"
+                  class="form-control shadow-none"
+                  formControlName="operationName"
+                  placeholder="أدخل اسم العملية"
+                />
+              </div>
+
+              <div class="col-md-2">
+                <label class="form-label"
+                  >المدة المتوقعة
+                  <span class="text-warning">(بالساعات)</span></label
+                >
+                <input
+                  type="number"
+                  class="form-control shadow-none"
+                  formControlName="expectedHours"
+                  min="0"
+                  step="0.1"
+                  placeholder="أدخل المدة المتوقعة"
+                />
+              </div>
+
+              <div class="col-md-2">
+                <button
+                  type="button"
+                  class="btn btn-success"
+                  (click)="addOperationRow()"
+                >
+                  <i class="fa fa-plus"></i> إضافة عملية
+                </button>
+              </div>
+
+              <div class="col-md-1 d-flex align-items-end">
+                <button
+                  type="button"
+                  class="btn btn-danger"
+                  (click)="removeOperationRow(i)"
+                  *ngIf="operations.length > 1"
+                >
+                  <i class="fa fa-trash"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div class="modal-footer justify-content-center">
+        <button
+          type="submit"
+          class="btn-blue px-4"
+          [disabled]="addProductForm.invalid"
+          (click)="addProduct()"
+        >
+          {{ isEditMode ? "حفظ التعديلات" : "إضافة المنتج" }}
+        </button>
+        <button
+          type="button"
+          class="btn-orange mx-2"
+          data-bs-dismiss="modal"
+          (click)="resetForm()"
+        >
+          خروج
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div
+  class="modal fade"
+  id="productDetailsModal"
+  tabindex="-1"
+  aria-labelledby="productDetailsLabel"
+  aria-hidden="true"
+>
+  <div
+    class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable"
+  >
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title" id="productDetailsLabel">تفاصيل المنتج</h5>
+      </div>
+
+      <div id="printableProductDetails" class="modal-body p-4">
+        <h4>📦 بيانات المنتج</h4>
+        <div class="row mb-3">
+          <div class="col-lg-6">
+            <strong>اسم المنتج : </strong>
+            <span>{{ selectedProduct?.productName || "---" }}</span>
+          </div>
+          <div class="col-lg-6">
+            <strong>الوحدة : </strong>
+            <span>{{ selectedProduct?.unitName || "---" }}</span>
+          </div>
+        </div>
+
+        <hr />
+        <h4>🧾 مكونات التصنيع (Bill of Materials)</h4>
+        <div class="table-responsive">
+          <table class="table table-bordered text-center align-middle">
+            <thead class="table-light">
+              <tr>
+                <th>م</th>
+                <th>اسم الصنف</th>
+                <th>الكمية</th>
+                <th>نسبة الفاقد</th>
+                <th>ملاحظات</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                *ngFor="
+                  let item of selectedProduct?.billOfMaterials;
+                  let i = index
+                "
+              >
+                <td>{{ i + 1 }}</td>
+                <td>{{ item.itemName }}</td>
+                <td>{{ item.quantity }} {{ item.unitName }}</td>
+                <td [ngClass]="getLossClass(item.lossPercentage)">
+                  {{ item.lossPercentage }} %
+                </td>
+                <td>{{ item.notes || "-----" }}</td>
+              </tr>
+              <tr *ngIf="!selectedProduct?.billOfMaterials?.length">
+                <td colspan="6" class="text-muted">لا توجد مواد تصنيع</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <hr />
+
+        <h4 class="mb-3">⚙️ عمليات التصنيع (Operations)</h4>
+        <p-steps
+          [model]="operationSteps"
+          [readonly]="true"
+          styleClass="custom-steps"
+        />
+        <div class="row mt-4">
+          <div class="col-md-6 mb-3">
+            <div class="card stat-card">
+              <div class="card-body">
+                <strong>🕐 إجمالي المدة المتوقعة: </strong>
+                <span class="stat-value">{{ totalExpectedHours }} ساعة</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <div class="card stat-card">
+              <div class="card-body">
+                <strong>📊 متوسط مدة العملية: </strong>
+                <span class="stat-value"
+                  >{{ averageOperationHours | number : "1.1-1" }} ساعة</span
+                >
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <div class="card stat-card">
+              <div class="card-body">
+                <strong>🔢 عدد العمليات: </strong>
+                <span class="stat-value">{{ operationsCount }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6 mb-3" *ngIf="longestOperation">
+            <div class="card stat-card">
+              <div class="card-body">
+                <strong>⏳ أطول عملية: </strong>
+                <span class="stat-value"
+                  >{{ longestOperation.operationName }} ({{
+                    longestOperation.expectedHours
+                  }}
+                  ساعة)</span
+                >
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <hr />
+
+        <h4>📝 ملاحظات</h4>
+        <div class="text-muted">
+          <p>
+            {{
+              selectedProduct?.notes
+                ? selectedProduct.notes
+                : "لا توجد ملاحظات خاصة بهذا المنتج"
+            }}
+          </p>
+        </div>
+      </div>
+
+      <div class="modal-footer d-flex flex-wrap justify-content-between gap-2">
+        <button
+          class="btn btn-outline-warning flex-fill"
+          (click)="editProduct(selectedProduct?.id)"
+        >
+          تعديل البيانات
+        </button>
+
+        <button
+          class="btn btn-outline-primary flex-fill"
+          (click)="exportProductToPDF()"
+        >
+          تحويل إلى PDF
+        </button>
+
+        <button
+          class="btn btn-outline-secondary flex-fill"
+          data-bs-dismiss="modal"
+        >
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

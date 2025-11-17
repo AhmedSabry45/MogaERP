@@ -1,0 +1,376 @@
+<main id="list-production-order">
+  <div class="container-fluid mt-4">
+    <!-- Breadcrumb and Add Button -->
+    <div class="top">
+      <div class="d-flex justify-content-between align-items-center">
+        <nav aria-label="breadcrumb">
+          <ol
+            class="breadcrumb mb-0 justify-content-center flex-row-reverse"
+            dir="rtl"
+          >
+            <li class="breadcrumb-item active" aria-current="page">
+              أوامر التصنيع
+            </li>
+            <li class="breadcrumb-item">
+              <a routerLink="/dashboard">إدارة الشركة</a>
+            </li>
+          </ol>
+        </nav>
+        <div>
+          <button
+            class="btn-blue"
+            data-bs-toggle="modal"
+            data-bs-target="#addProductOrderModal"
+          >
+            إضافة أمر تصنيع
+          </button>
+        </div>
+      </div>
+    </div>
+    <p-toast position="top-left"></p-toast>
+    <hr />
+
+    <!-- Search and Actions -->
+    <div class="grid-list">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div class="search-wrapper">
+          <input
+            type="text"
+            class="form-control search-input"
+            [(ngModel)]="searchTerm"
+            (ngModelChange)="search()"
+            placeholder="ابحث برقم أمر التصنيع..."
+          />
+          <span class="search-icon">
+            <i class="bi bi-search"></i>
+          </span>
+        </div>
+        <div>
+          <app-table-utility></app-table-utility>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <table class="table table-bordered table-hover">
+        <thead class="table-light">
+          <tr>
+            <th>رقم أمر التصنيع</th>
+            <th>اسم المنتج</th>
+            <th>الكمية</th>
+            <th>تاريخ الانتهاء المخطط</th>
+            <th>الحالة</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody *ngIf="productOrders?.length > 0">
+          <tr
+            *ngFor="let product of productOrders; trackBy: trackByProductOrder"
+          >
+            <td class="id">{{ product.id }}</td>
+            <td>{{ product.productName }}</td>
+            <td>{{ product.quantity }}</td>
+            <td>{{ product.plannedEndDate | date : "dd/MM/yyyy" }}</td>
+            <td>
+              <span
+                class="status-dot me-2"
+                [ngClass]="getStatusDotClass(product.orderStatus)"
+              ></span>
+              {{ getStatus(product.orderStatus) }}
+            </td>
+            <td class="text-center">
+              <div class="dropdown">
+                <button
+                  class="btn p-0 border-0 bg-transparent"
+                  type="button"
+                  data-bs-toggle="dropdown"
+                  aria-expanded="false"
+                >
+                  <i
+                    class="bi bi-three-dots fs-5"
+                    style="color: var(--text-blue)"
+                  ></i>
+                </button>
+                <ul
+                  class="dropdown-menu dropdown-menu-end custom-dropdown"
+                  dir="rtl"
+                >
+                  <hr class="m-0" />
+                  <li>
+                    <button
+                      class="btn btn-sm btn-primary w-100"
+                      [disabled]="
+                        getNextStatus(product.orderStatus) ===
+                        product.orderStatus
+                      "
+                      (click)="changeToNextStatus(product)"
+                    >
+                      {{ getNextStatusLabel(product.orderStatus) }}
+                    </button>
+                  </li>
+                </ul>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+        <tbody *ngIf="products?.length === 0">
+          <tr>
+            <td colspan="6" class="text-center">لا يوجد منتجات</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Pagination -->
+      <div
+        class="d-flex justify-content-between align-items-center mt-3"
+        *ngIf="totalCount > pageSize"
+      >
+        <nav>
+          <ul class="pagination pagination-sm mb-0">
+            <li class="page-item" [class.disabled]="currentPage === 1">
+              <button class="page-link" (click)="goToPage(currentPage - 1)">
+                &lt;
+              </button>
+            </li>
+            <li
+              class="page-item"
+              *ngFor="
+                let p of [].constructor(math.ceil(totalCount / pageSize));
+                let i = index
+              "
+              [class.active]="currentPage === i + 1"
+            >
+              <button class="page-link" (click)="goToPage(i + 1)">
+                {{ i + 1 }}
+              </button>
+            </li>
+            <li
+              class="page-item"
+              [class.disabled]="
+                currentPage === math.ceil(totalCount / pageSize)
+              "
+            >
+              <button class="page-link" (click)="goToPage(currentPage + 1)">
+                &gt;
+              </button>
+            </li>
+          </ul>
+        </nav>
+        <div class="pagination-counter">
+          <p class="m-0 text-secondary">
+            عرض
+            <span class="mx-1 fw-bold text-blue">{{ currentPage }}</span>
+            من
+            <span class="mx-1 fw-bold text-blue">{{
+              math.ceil(totalCount / pageSize)
+            }}</span>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div
+  class="modal fade"
+  id="addProductOrderModal"
+  tabindex="-1"
+  aria-labelledby="addProductOrderModalLabel"
+  aria-hidden="true"
+  data-bs-backdrop="static"
+  data-bs-keyboard="false"
+>
+  <div
+    class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable"
+  >
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title" id="addProductOrderModalLabel">
+          {{ isEditMode ? "تعديل أمر تصنيع" : "إضافة أمر تصنيع جديد" }}
+        </h5>
+      </div>
+
+      <div class="modal-body">
+        <form [formGroup]="addProductOrderForm" (ngSubmit)="addProductOrder()">
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <div class="form-group">
+                <label class="form-label">اسم المنتج</label>
+                <ng-select
+                  [items]="products"
+                  bindLabel="productName"
+                  bindValue="id"
+                  placeholder="اختر المنتج"
+                  formControlName="productId"
+                  class="text-end shadow-none w-100"
+                  [searchable]="true"
+                >
+                </ng-select>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="form-group">
+                <label class="form-label">الكمية</label>
+                <input
+                  type="number"
+                  formControlName="quantity"
+                  class="form-control shadow-none text-end"
+                  placeholder="أدخل الكمية"
+                />
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group">
+                <label class="form-label">تاريخ البدء</label>
+                <input
+                  type="date"
+                  formControlName="plannedStartDate"
+                  class="form-control shadow-none text-end"
+                  placeholder="أدخل تاريخ البدء"
+                />
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group">
+                <label class="form-label">تاريخ الانتهاء</label>
+                <input
+                  type="date"
+                  formControlName="plannedEndDate"
+                  class="form-control shadow-none text-end"
+                  placeholder="أدخل تاريخ الانتهاء"
+                />
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group">
+                <label class="form-label">المصروفات التشغيلية</label>
+                <input
+                  type="number"
+                  formControlName="totalOperatingExpenses"
+                  class="form-control shadow-none text-end"
+                  placeholder="أدخل المصروفات التشغيلية"
+                />
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group">
+                <label class="form-label">أجور العمال</label>
+                <input
+                  type="number"
+                  formControlName="totalLaborCost"
+                  class="form-control shadow-none text-end"
+                  placeholder="أدخل أجور العمال"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div
+            formArrayName="manufacturingOrderItems"
+            class="mt-3 border-top pt-3"
+          >
+            <h5 class="text-center mb-3">مكونات المنتج (BOM)</h5>
+
+            <div
+              class="row mb-3"
+              *ngFor="let bom of BOMItems.controls; let i = index"
+              [formGroupName]="i"
+            >
+              <div class="col-md-3">
+                <label class="form-label">الصنف</label>
+                <ng-select
+                  [items]="itemList"
+                  bindLabel="name"
+                  bindValue="id"
+                  placeholder="اختر الصنف"
+                  formControlName="itemId"
+                  class="text-end shadow-none w-100"
+                  [searchable]="true"
+                >
+                </ng-select>
+              </div>
+
+              <div class="col-md-2">
+                <label class="form-label">الكمية</label>
+                <input
+                  type="number"
+                  class="form-control shadow-none"
+                  formControlName="quantityRequired"
+                  min="0"
+                />
+              </div>
+
+              <div class="col-md-2">
+                <label class="form-label">نسبة الفاقد (%)</label>
+                <input
+                  type="number"
+                  class="form-control shadow-none"
+                  formControlName="lossPercentage"
+                  min="0"
+                  max="100"
+                  step="0.1"
+                />
+              </div>
+
+              <div class="col-md-2">
+                <label class="form-label">الرصيد في صالة الإنتاج</label>
+                <input
+                  type="number"
+                  class="form-control shadow-none"
+                  formControlName="storeBalance"
+                  [readonly]="true"
+                />
+              </div>
+
+              <div class="col-md-1 d-flex align-items-end">
+                <button
+                  type="button"
+                  class="btn btn-danger"
+                  (click)="removeItemsRow(i)"
+                  *ngIf="BOMItems.length > 1"
+                >
+                  <i class="fa fa-trash"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="text-end mb-3">
+              <button
+                type="button"
+                class="btn btn-success"
+                (click)="addItemsRow()"
+              >
+                <i class="fa fa-plus"></i> إضافة مكون
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div class="modal-footer justify-content-center">
+        <button
+          type="submit"
+          class="btn-blue px-4 mx-2"
+          (click)="addProductOrder()"
+        >
+          {{ isEditMode ? "حفظ التعديلات" : "إنشاء أمر تصنيع" }}
+        </button>
+        <button
+          type="button"
+          class="btn btn-warning mx-2"
+          (click)="onExchangeRequest()"
+        >
+          طلب صرف من مخزن
+        </button>
+        <button
+          type="button"
+          class="btn btn-danger mx-2"
+          data-bs-dismiss="modal"
+          (click)="resetForm()"
+        >
+          خروج
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

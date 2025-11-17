@@ -1,0 +1,14 @@
+﻿using mogaERP.Domain.Contracts.Reports;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace mogaERP.Domain.Interfaces.Reports;
+
+public interface IKpiService
+{
+    Task<ApiResponse<GetKpiResponse>> GetKpiReportAsync(GetKpiRequest request, CancellationToken cancellationToken = default);
+
+}

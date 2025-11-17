@@ -1,0 +1,716 @@
+<main id="tasks">
+  <div class="container-fluid mt-4">
+    <div class="top">
+      <div class="d-flex justify-content-between align-items-center">
+        <nav aria-label="breadcrumb">
+          <ol
+            class="breadcrumb mb-0 justify-content-center flex-row-reverse"
+            dir="rtl"
+          >
+            <li class="breadcrumb-item active" aria-current="page">
+              إدارة المهام
+            </li>
+            <li class="breadcrumb-item">
+              <a routerLink="/dashboard">إدارة الشركة</a>
+            </li>
+          </ol>
+        </nav>
+        <div>
+          <button
+            class="btn-blue"
+            data-bs-toggle="modal"
+            data-bs-target="#addTaskModal"
+            [disabled]="
+              ['موظف', 'متدرب', 'سكرتير', 'عامل'].includes(currentUserLevel)
+            "
+          >
+            إضافة مهمة جديدة
+          </button>
+        </div>
+      </div>
+    </div>
+    <hr />
+    <div class="grid-list">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div class="search-wrapper">
+          <input
+            type="text"
+            [(ngModel)]="searchTerm"
+            (ngModelChange)="search()"
+            class="form-control search-input"
+            placeholder="بحث"
+          />
+          <span class="search-icon">
+            <i class="bi bi-search"></i>
+          </span>
+        </div>
+        <div>
+          <button
+            class="btn btn-outline-secondary gap-1"
+            type="button"
+            (click)="toggleFilter()"
+          >
+            <i class="bi bi-funnel"></i> فلتر
+          </button>
+          <app-table-utility> </app-table-utility>
+        </div>
+      </div>
+      <div *ngIf="isFilterOpen">
+        <app-table-filter
+          [filtersConfig]="filtersConfig"
+          (filtersChanged)="applyLocalFilters($event)"
+        >
+        </app-table-filter>
+      </div>
+      <table class="table table-bordered table-hover">
+        <thead class="table-light">
+          <tr>
+            <th>رقم المهمة</th>
+            <th>اسم المهمة</th>
+            <th>فترة المهمة</th>
+            <th>الحالة</th>
+            <th>الأولوية</th>
+            <th>المسؤول</th>
+            <th>المرفقات</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr
+            *ngFor="let task of filtertasks.length ? filtertasks : tasks"
+            [ngClass]="{ 'deleted-row': task.isDeleted }"
+          >
+            <td class="id">{{ task.taskNumber }}</td>
+            <td>{{ task.title | slice : 0 : 20 }}</td>
+            <td>
+              {{ task.startDate | date : "MM/dd/yyyy" }} -
+              {{ task.endDate | date : "MM/dd/yyyy" }}
+            </td>
+            <td>
+              <span
+                class="status-dot me-2"
+                [ngClass]="getStatusDotClass(task.status)"
+              ></span>
+              {{ task.status }}
+            </td>
+            <td>
+              <span
+                class="status-dot me-2"
+                [ngClass]="getPriorityDotClass(task.priority)"
+              ></span>
+              {{ task.priority }}
+            </td>
+            <td>
+              <span *ngFor="let emp of task.assignees">
+                <img
+                  [src]="
+                    emp.avatarPath
+                      ? apiBaseUrl + emp.avatarPath
+                      : '/assets/vendors/imgs/Avatar.png'
+                  "
+                  class="user-image"
+                  [alt]="emp.fullName"
+                  [title]="emp.fullName"
+                />
+              </span>
+            </td>
+            <td>
+              <span
+                *ngIf="task.files?.length > 0"
+                class="custom-badge bg-success"
+                >{{ task.files?.length }}</span
+              >
+              <span
+                *ngIf="task.files?.length === 0"
+                class="custom-badge bg-secondary"
+                >0</span
+              >
+            </td>
+            <td class="text-center">
+              <div class="dropdown">
+                <button
+                  class="btn p-0 border-0 bg-transparent"
+                  type="button"
+                  data-bs-toggle="dropdown"
+                  aria-expanded="false"
+                  (click)="$event.stopPropagation()"
+                >
+                  <i
+                    class="bi bi-three-dots fs-5"
+                    style="color: var(--text-blue)"
+                  ></i>
+                </button>
+                <ul
+                  class="dropdown-menu dropdown-menu-end custom-dropdown"
+                  dir="rtl"
+                >
+                  <li *ngIf="!task.isRedirected">
+                    <button
+                      class="dropdown-item"
+                      data-bs-toggle="modal"
+                      data-bs-target="#addTaskModal"
+                      (click)="redirectTask(task)"
+                      [disabled]="task.isDeleted"
+                    >
+                      إعادة توجيه
+                    </button>
+                  </li>
+                  <hr class="m-0" *ngIf="!task.isRedirected" />
+                  <li>
+                    <button
+                      class="dropdown-item"
+                      (click)="openTaskModal(task.id)"
+                      [disabled]="task.isDeleted"
+                    >
+                      تحديث حالة المهمة
+                    </button>
+                  </li>
+                  <hr class="m-0" />
+                  <li *ngIf="!task.isDeleted">
+                    <button
+                      class="dropdown-item custom-danger"
+                      (click)="deleteTask(task.id)"
+                    >
+                      حذف
+                    </button>
+                  </li>
+                  <li *ngIf="task.isDeleted">
+                    <button
+                      class="dropdown-item custom-warning"
+                      (click)="deleteTask(task.id); $event.stopPropagation()"
+                    >
+                      استعادة
+                    </button>
+                  </li>
+                </ul>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+        <tbody *ngIf="tasks.length === 0">
+          <tr>
+            <td colspan="6" class="text-center">لا يوجد مهمات</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Pagination -->
+      <div
+        class="d-flex justify-content-between align-items-center mt-3"
+        *ngIf="totalCount > pageSize"
+      >
+        <nav>
+          <ul class="pagination pagination-sm mb-0">
+            <li class="page-item" [class.disabled]="currentPage === 1">
+              <button class="page-link" (click)="goToPage(currentPage - 1)">
+                &lt;
+              </button>
+            </li>
+            <li
+              class="page-item"
+              *ngFor="
+                let p of [].constructor(math.ceil(totalCount / pageSize));
+                let i = index
+              "
+              [class.active]="currentPage === i + 1"
+            >
+              <button class="page-link" (click)="goToPage(i + 1)">
+                {{ i + 1 }}
+              </button>
+            </li>
+            <li
+              class="page-item"
+              [class.disabled]="
+                currentPage === math.ceil(totalCount / pageSize)
+              "
+            >
+              <button class="page-link" (click)="goToPage(currentPage + 1)">
+                &gt;
+              </button>
+            </li>
+          </ul>
+        </nav>
+        <div class="pagination-counter">
+          <p class="m-0 text-secondary">
+            عرض
+            <span class="mx-1 fw-bold text-blue">{{ currentPage }}</span>
+            من
+            <span class="mx-1 fw-bold text-blue">{{
+              math.ceil(totalCount / pageSize)
+            }}</span>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+<!--///////////////////////////////////// task-Details-Modal ///////////////////////////////////-->
+<div
+  class="modal fade"
+  id="taskDetailsModal"
+  tabindex="-1"
+  aria-labelledby="taskDetailsLabel"
+  aria-hidden="true"
+>
+  <div
+    class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable"
+  >
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title fw-bold" id="taskDetailsLabel">تفاصيل المهمة</h5>
+      </div>
+      <div class="modal-body p-4">
+        <h4 class="mb-3">📌 المعلومات الأساسية</h4>
+        <div class="row mb-3 gy-3">
+          <div class="col-lg-4">
+            <strong>رقم المهمة:</strong> {{ selectedTask?.taskNumber || "---" }}
+          </div>
+          <div class="col-lg-4">
+            <strong>اسم المهمة:</strong> {{ selectedTask?.title || "---" }}
+          </div>
+          <div class="col-lg-4">
+            <strong>الحالة:</strong> {{ selectedTask?.status || "---" }}
+          </div>
+          <div class="col-lg-4">
+            <strong>الأولوية:</strong> {{ selectedTask?.priority || "---" }}
+          </div>
+          <div class="col-lg-4">
+            <strong>تاريخ البداية:</strong>
+            {{
+              selectedTask?.startDate
+                ? (selectedTask.startDate | date : "MM/dd/yyyy")
+                : "---"
+            }}
+          </div>
+          <div class="col-lg-4">
+            <strong>تاريخ التسليم:</strong>
+            {{
+              selectedTask?.endDate
+                ? (selectedTask.endDate | date : "MM/dd/yyyy")
+                : "---"
+            }}
+          </div>
+          <div class="col-lg-4">
+            <strong>عدد المرفقات:</strong>
+            {{ selectedTask?.files?.length || "0" }}
+          </div>
+        </div>
+        <hr />
+        <h4 class="mb-3">👥 المسؤولون</h4>
+        <div class="row mb-3 gy-3">
+          <div class="col-lg-4" *ngFor="let emp of selectedTask?.assignees">
+            <div class="d-flex align-items-center">
+              <img
+                [src]="apiBaseUrl + emp.avatarPath"
+                class="rounded-circle me-2"
+                width="55"
+                height="55"
+              />
+              <span>{{ emp.fullName }}</span>
+            </div>
+          </div>
+          <div *ngIf="!selectedTask?.assignees?.length" class="text-muted ps-3">
+            لا يوجد مسؤولون
+          </div>
+        </div>
+        <hr />
+        <h4 class="mb-3">📝 الوصف</h4>
+        <div class="bg-subtle border rounded-3 p-3">
+          {{ selectedTask?.description || "لا يوجد وصف" }}
+        </div>
+        <hr />
+        <h4 class="mb-3">📎 المرفقات</h4>
+        <div *ngIf="selectedTask?.files?.length > 0; else noFiles">
+          <div class="row g-3">
+            <div class="col-md-4" *ngFor="let file of selectedTask.files">
+              <div class="border rounded-3 p-3 text-center h-100">
+                <div class="mb-2">
+                  <i
+                    *ngIf="file.fileType === 'application/pdf'"
+                    class="fa-solid fa-file-pdf fa-2x text-danger"
+                  ></i>
+                  <i
+                    *ngIf="file.fileType?.startsWith('image/')"
+                    class="fa-solid fa-file-image fa-2x text-primary"
+                  ></i>
+                  <i
+                    *ngIf="
+                      !file.fileType?.startsWith('image/') &&
+                      file.fileType !== 'application/pdf'
+                    "
+                    class="fa-solid fa-file fa-2x text-secondary"
+                  ></i>
+                </div>
+                <div class="text-truncate mb-2" title="{{ file.fileName }}">
+                  {{ file.fileName }}
+                </div>
+                <a
+                  [href]="apiBaseUrl + file.filePath"
+                  target="_blank"
+                  class="btn btn-outline-primary btn-sm px-3"
+                >
+                  <i class="fa-solid fa-eye"></i> عرض
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <ng-template #noFiles>
+          <p class="text-center py-3">لا توجد مرفقات لهذه المهمة.</p>
+        </ng-template>
+        <hr />
+        <h4 class="mb-3">📄 النتيجة</h4>
+
+        <div
+          *ngIf="selectedTask?.textResults?.length; else noResult"
+          class="mb-3"
+        >
+          <ng-container
+            *ngFor="let text of selectedTask.textResults; let i = index"
+          >
+            <div
+              class="result-message"
+              [ngClass]="i % 2 === 0 ? 'left' : 'right'"
+            >
+              <p class="message-text text-muted">{{ text }}</p>
+              <small class="text-muted d-block text-start">
+                بواسطة: {{ selectedTask.resultUsers[i] }} | في:
+                {{ selectedTask.resultDates[i] | date : "dd/MM/yyyy HH:mm" }}
+              </small>
+            </div>
+          </ng-container>
+        </div>
+        <div *ngIf="selectedTask?.fileResultPath" class="mt-3">
+          <strong>الملف المرفق:</strong>
+          <div class="mt-2">
+            <a
+              [href]="apiBaseUrl + selectedTask.fileResultPath"
+              target="_blank"
+              class="btn btn-outline-primary btn-sm px-3"
+            >
+              <i class="fa-solid fa-eye"></i> عرض الملف
+            </a>
+          </div>
+        </div>
+
+        <ng-template #noResult>
+          <p class="text-center py-3">لا توجد نتيجة لهذه المهمة بعد.</p>
+        </ng-template>
+      </div>
+      <form
+        [formGroup]="taskForm"
+        (ngSubmit)="submitTaskResult(selectedTask.id)"
+      >
+        <div *ngIf="showResultFields" class="mt-4 p-3 border rounded-3">
+          <div class="mb-3">
+            <label
+              class="form-label d-flex align-items-center"
+              for="taskResult"
+            >
+              <span>نتيجة المهمة</span>
+              <span class="text-danger fw-bold fs-5 ms-1">*</span>
+            </label>
+            <input
+              type="text"
+              class="form-control shadow-none text-end"
+              formControlName="taskResult"
+              placeholder="اكتب نتيجة المهمة"
+            />
+            <div
+              *ngIf="
+                taskForm.get('taskResult')?.invalid &&
+                taskForm.get('taskResult')?.touched
+              "
+              class="text-danger"
+            >
+              <ng-container
+                *ngIf="taskForm.get('taskResult')?.errors?.['required']"
+                >نتيجة المهمة مطلوبة</ng-container
+              >
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">مرفق النتيجة</label>
+            <input
+              type="file"
+              (change)="onResultFileSelected($event)"
+              class="form-control"
+              formControlName="fileResult"
+            />
+          </div>
+
+          <button
+            type="submit"
+            class="btn btn-success mt-3"
+            data-bs-dismiss="modal"
+            [disabled]="
+              taskForm.get('taskResult')?.invalid ||
+              taskForm.get('taskResult')?.value.trim() === ''
+            "
+          >
+            إرسال النتيجة
+          </button>
+        </div>
+      </form>
+      <div class="text-center pb-4">
+        <button
+          type="button"
+          class="btn-orange px-5"
+          data-bs-dismiss="modal"
+          (click)="closeResultFields()"
+        >
+          إغلاق
+        </button>
+        <button
+          type="button"
+          class="btn btn-primary btn-sm m-2"
+          (click)="toggleResultFields()"
+        >
+          النتيجة
+        </button>
+
+        <button
+          class="btn btn-success btn-sm m-2"
+          (click)="updateStatus(selectedTask.id)"
+        >
+          تحديث حالة المهمة
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!--///////////////////////////////////// task-add-Modal ///////////////////////////////////-->
+<div
+  class="modal fade"
+  id="addTaskModal"
+  tabindex="-1"
+  aria-labelledby="addTaskModalLabel"
+  aria-hidden="true"
+  data-bs-backdrop="static"
+  data-bs-keyboard="false"
+>
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+      <form [formGroup]="addTaskForm" (ngSubmit)="submitTask()">
+        <div class="modal-header justify-content-center">
+          <h5 class="modal-title fw-bold" id="addTaskModalLabel">
+            إضافة مهمة جديدة
+          </h5>
+        </div>
+
+        <div class="modal-body">
+          <div class="p-3 mb-3">
+            <div class="row gy-3">
+              <div class="col-md-6">
+                <label class="form-label d-flex align-items-center gap-1">
+                  <span>عنوان المهمة</span>
+                  <span class="text-danger fw-bold fs-5">*</span>
+                </label>
+                <input
+                  type="text"
+                  class="form-control shadow-none text-end"
+                  formControlName="title"
+                  placeholder="اكتب عنوان المهمة"
+                />
+                <div
+                  class="text-danger small mt-1"
+                  *ngIf="
+                    addTaskForm.get('title')?.touched &&
+                    addTaskForm.get('title')?.hasError('required')
+                  "
+                >
+                  يجب إدخال عنوان المهمة
+                </div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label d-flex align-items-center gap-1">
+                  <span>تاريخ التسليم</span>
+                  <span class="text-danger fw-bold fs-5">*</span>
+                </label>
+                <input
+                  type="date"
+                  class="form-control shadow-none text-end"
+                  formControlName="due_date"
+                  [min]="today"
+                />
+                <div
+                  class="text-danger small mt-1"
+                  *ngIf="
+                    addTaskForm.get('due_date')?.touched &&
+                    addTaskForm.get('due_date')?.hasError('required')
+                  "
+                >
+                  يجب اختيار تاريخ التسليم
+                </div>
+              </div>
+
+              <!-- الوصف -->
+              <div class="col-md-12">
+                <label class="form-label d-flex align-items-center gap-1">
+                  <span>الوصف</span>
+                  <span class="text-danger fw-bold fs-5">*</span>
+                </label>
+                <textarea
+                  rows="3"
+                  class="form-control shadow-none text-end"
+                  formControlName="description"
+                  placeholder="تفاصيل إضافية"
+                ></textarea>
+                <div
+                  class="text-danger small mt-1"
+                  *ngIf="
+                    addTaskForm.get('description')?.touched &&
+                    addTaskForm.get('description')?.hasError('required')
+                  "
+                >
+                  يجب إدخال الوصف
+                </div>
+              </div>
+
+              <!-- الموظف المسؤول -->
+              <div class="col-md-6">
+                <label class="form-label d-flex align-items-center gap-1">
+                  <span>الموظف المسؤول</span>
+                  <span class="text-danger fw-bold fs-5">*</span>
+                </label>
+                <ng-select
+                  [items]="staff"
+                  bindLabel="fullName"
+                  bindValue="id"
+                  formControlName="assigned_to"
+                  [multiple]="true"
+                  placeholder="اختر الموظفين"
+                  class="text-end shadow-none w-100"
+                ></ng-select>
+                <div
+                  class="text-danger small mt-1"
+                  *ngIf="
+                    addTaskForm.get('assigned_to')?.touched &&
+                    addTaskForm.get('assigned_to')?.hasError('required')
+                  "
+                >
+                  يجب اختيار شخص واحد على الأقل
+                </div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label d-flex align-items-center gap-1">
+                  <span>الأولوية</span>
+                  <span class="text-danger fw-bold fs-5">*</span>
+                </label>
+                <select
+                  class="form-select shadow-none text-end"
+                  formControlName="priority"
+                >
+                  <option selected disabled value="">اختر الأولوية</option>
+                  <option value="منخفضة">منخفضة</option>
+                  <option value="متوسطة">متوسطة</option>
+                  <option value="عالية">عالية</option>
+                </select>
+                <div
+                  class="text-danger small mt-1"
+                  *ngIf="
+                    addTaskForm.get('priority')?.touched &&
+                    addTaskForm.get('priority')?.hasError('required')
+                  "
+                >
+                  يجب اختيار أولوية
+                </div>
+              </div>
+
+              <!-- المرفقات -->
+              <div class="col-md-12">
+                <label
+                  class="form-label d-flex align-items-center gap-1 mb-2"
+                  for="Files"
+                >
+                  <span>المرفقات</span>
+                </label>
+                <div
+                  class="upload-box border rounded-3 text-center p-4"
+                  (click)="fileInput.click()"
+                  (dragover)="onDragOver($event)"
+                  (drop)="onDrop($event)"
+                >
+                  <img
+                    src="assets/vendors/imgs/input.png"
+                    class="img-fluid mb-2"
+                    alt="رفع الملفات"
+                    width="80"
+                  />
+                  <p class="m-0">اسحب الملفات هنا أو اضغط للرفع</p>
+                  <input
+                    type="file"
+                    #fileInput
+                    id="Files"
+                    class="d-none"
+                    (change)="onFileSelected($event)"
+                    multiple
+                    accept=".png,.jpg,.jpeg,.pdf"
+                  />
+                </div>
+
+                <div
+                  class="preview mt-3 d-flex flex-wrap justify-content-start"
+                >
+                  <ng-container
+                    *ngFor="let file of selectedFiles; let i = index"
+                  >
+                    <div
+                      class="file-preview position-relative border rounded-3 p-2 bg-body-tertiary me-2 mb-2 d-flex align-items-center"
+                      style="
+                        width: 150px;
+                        height: 130px;
+                        flex-direction: column;
+                        justify-content: center;
+                      "
+                    >
+                      <button
+                        type="button"
+                        class="btn-close position-absolute top-0 end-0"
+                        (click)="removeFile(i)"
+                      ></button>
+
+                      <div
+                        *ngIf="file.type.startsWith('image/')"
+                        class="img-preview text-center"
+                      >
+                        <img
+                          [src]="file.preview"
+                          [alt]="file.name"
+                          class="img-fluid rounded shadow-sm"
+                          style="max-height: 90px"
+                        />
+                      </div>
+
+                      <div
+                        *ngIf="!file.type.startsWith('image/')"
+                        class="file-box small text-center text-truncate mt-2"
+                      >
+                        📄 {{ file.name }}
+                      </div>
+                    </div>
+                  </ng-container>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="text-center pb-3">
+          <button
+            type="submit"
+            class="btn-blue px-5 mx-2"
+            [disabled]="addTaskForm.invalid"
+          >
+            إضافة المهمة
+          </button>
+          <button type="button" class="btn-orange mx-2" data-bs-dismiss="modal">
+            خروج
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

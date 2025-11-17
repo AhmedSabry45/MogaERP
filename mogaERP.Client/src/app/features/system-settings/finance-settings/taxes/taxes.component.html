@@ -1,0 +1,285 @@
+<main id="list-taxes">
+  <div class="container-fluid mt-4">
+    <!-- Breadcrumb and Add Button -->
+    <div class="top">
+      <div class="d-flex justify-content-between align-items-center">
+        <nav aria-label="breadcrumb">
+          <ol
+            class="breadcrumb mb-0 justify-content-center flex-row-reverse"
+            dir="rtl"
+          >
+            <li class="breadcrumb-item active" aria-current="page">
+              الضرائب والخصومات
+            </li>
+            <li class="breadcrumb-item">
+              <a routerLink="/dashboard">إدارة الشركة</a>
+            </li>
+          </ol>
+        </nav>
+        <div>
+          <button
+            class="btn-blue"
+            data-bs-toggle="modal"
+            data-bs-target="#addTaxModal"
+          >
+            إضافة ضريبة
+          </button>
+        </div>
+      </div>
+    </div>
+    <p-toast position="top-left"></p-toast>
+
+    <hr />
+
+    <!-- Search and Actions -->
+    <div class="grid-list">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div class="search-wrapper">
+          <input
+            type="text"
+            class="form-control search-input"
+            [(ngModel)]="searchTerm"
+            (ngModelChange)="search()"
+            placeholder="ابحث بإسم الضريبة..."
+          />
+          <span class="search-icon">
+            <i class="bi bi-search"></i>
+          </span>
+        </div>
+        <div>
+          <!-- <i class="fa-solid fs-5 fa-print me-2"></i> -->
+          <app-table-utility></app-table-utility>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <table class="table table-bordered table-hover">
+        <thead class="table-light">
+          <tr>
+            <th>رقم الضريبة</th>
+            <th>إسم الضريبة</th>
+            <th>نسبة الضريبة</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody *ngIf="taxes">
+          <tr *ngFor="let tax of taxes; trackBy: trackByTax">
+            <td class="id">{{ tax.id }}</td>
+            <td>{{ tax.name }}</td>
+            <td>{{ tax.percentage }} %</td>
+            <td class="text-center">
+              <div class="dropdown">
+                <button
+                  class="btn p-0 border-0 bg-transparent"
+                  type="button"
+                  data-bs-toggle="dropdown"
+                  aria-expanded="false"
+                >
+                  <i
+                    class="bi bi-three-dots fs-5"
+                    style="color: var(--text-blue)"
+                  ></i>
+                </button>
+                <ul
+                  class="dropdown-menu dropdown-menu-end custom-dropdown"
+                  dir="rtl"
+                >
+                  <li>
+                    <button class="dropdown-item" (click)="editTax(tax.id)">
+                      تعديل
+                    </button>
+                  </li>
+                  <hr class="m-0" />
+                  <li>
+                    <button
+                      class="dropdown-item custom-danger"
+                      (click)="deleteTax(tax.id)"
+                    >
+                      حذف
+                    </button>
+                  </li>
+                </ul>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+        <tbody *ngIf="taxes?.length === 0">
+          <tr>
+            <td colspan="4" class="text-center">لا يوجد ضرائب</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Pagination -->
+      <div
+        class="d-flex justify-content-between align-items-center mt-3"
+        *ngIf="totalCount > pageSize"
+      >
+        <nav>
+          <ul class="pagination pagination-sm mb-0">
+            <li class="page-item" [class.disabled]="currentPage === 1">
+              <button class="page-link" (click)="goToPage(currentPage - 1)">
+                &lt;
+              </button>
+            </li>
+            <li
+              class="page-item"
+              *ngFor="
+                let p of [].constructor(math.ceil(totalCount / pageSize));
+                let i = index
+              "
+              [class.active]="currentPage === i + 1"
+            >
+              <button class="page-link" (click)="goToPage(i + 1)">
+                {{ i + 1 }}
+              </button>
+            </li>
+            <li
+              class="page-item"
+              [class.disabled]="
+                currentPage === math.ceil(totalCount / pageSize)
+              "
+            >
+              <button class="page-link" (click)="goToPage(currentPage + 1)">
+                &gt;
+              </button>
+            </li>
+          </ul>
+        </nav>
+        <div class="pagination-counter">
+          <p class="m-0 text-secondary">
+            عرض
+            <span class="mx-1 fw-bold text-blue">{{ currentPage }}</span>
+            من
+            <span class="mx-1 fw-bold text-blue">{{
+              math.ceil(totalCount / pageSize)
+            }}</span>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div
+  class="modal fade"
+  id="addTaxModal"
+  tabindex="-1"
+  aria-labelledby="addTaxModalLabel"
+  aria-hidden="true"
+  data-bs-backdrop="static"
+  data-bs-keyboard="false"
+>
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title" id="addTaxModalLabel">
+          {{ isEditMode ? "تعديل ضريبة" : "إضافة ضريبة" }}
+        </h5>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="addTaxForm" (ngSubmit)="addTax()">
+          <div class="row">
+            <div class="col-lg-4">
+              <div class="form-group">
+                <label class="form-label" for="accountId">الحساب</label>
+                <ng-select
+                  [items]="accounts"
+                  bindLabel="nameAR"
+                  bindValue="id"
+                  placeholder="اختر الحساب"
+                  formControlName="accountId"
+                  class="text-end shadow-none w-100"
+                  [searchable]="true"
+                >
+                </ng-select>
+                <div
+                  *ngIf="
+                    addTaxForm.get('accountId')?.invalid &&
+                    addTaxForm.get('accountId')?.touched
+                  "
+                  class="text-danger"
+                >
+                  <ng-container
+                    *ngIf="addTaxForm.get('accountId')?.errors?.['required']"
+                    >الحساب مطلوب</ng-container
+                  >
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-4">
+              <div class="form-group">
+                <label class="form-label" for="name">اسم الضريبة</label>
+                <input
+                  type="text"
+                  class="form-control shadow-none"
+                  formControlName="name"
+                  id="name"
+                  placeholder="أدخل إسم الضريبة"
+                />
+                <div
+                  *ngIf="
+                    addTaxForm.get('name')?.invalid &&
+                    addTaxForm.get('name')?.touched
+                  "
+                  class="text-danger"
+                >
+                  <ng-container
+                    *ngIf="addTaxForm.get('name')?.errors?.['required']"
+                    >اسم نوع القيد مطلوب</ng-container
+                  >
+                  <ng-container
+                    *ngIf="addTaxForm.get('name')?.errors?.['minlength']"
+                    >اسم نوع القيد يجب أن يكون أكثر من 3 حروف</ng-container
+                  >
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-4">
+              <div class="form-group">
+                <label class="form-label" for="percentage">نسبة الضريبة</label>
+                <input
+                  type="number"
+                  class="form-control shadow-none"
+                  formControlName="percentage"
+                  id="percentage"
+                  placeholder="أدخل نسبة الضريبة"
+                />
+                <div
+                  *ngIf="
+                    addTaxForm.get('percentage')?.invalid &&
+                    addTaxForm.get('percentage')?.touched
+                  "
+                  class="text-danger"
+                >
+                  <ng-container
+                    *ngIf="addTaxForm.get('percentage')?.errors?.['required']"
+                    >نسبة الضريبة مطلوب</ng-container
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="text-center mt-3">
+            <button
+              type="submit"
+              class="btn-blue"
+              [disabled]="addTaxForm.invalid"
+            >
+              {{ isEditMode ? "تعديل ضريبة" : "إضافة ضريبة" }}
+            </button>
+            <button
+              type="button"
+              class="btn-orange mx-2"
+              data-bs-dismiss="modal"
+              (click)="resetForm()"
+            >
+              خروج
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

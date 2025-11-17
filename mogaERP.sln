@@ -1,0 +1,57 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36301.6
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "mogaERP.API", "mogaERP.API\mogaERP.API.csproj", "{B256D412-1876-402F-80DF-ED113F05DF83}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "mogaERP.Domain", "mogaERP.Domian\mogaERP.Domain.csproj", "{5C8EBC7C-B340-4304-ADD7-5DABF1B4C085}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "mogaERP.Infrastructure", "mogaERP.Infrastructure\mogaERP.Infrastructure.csproj", "{E4E06EC4-922C-40BA-A796-65BEE807E9F9}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "mogaERP.Services", "mogaERP.Services\mogaERP.Services.csproj", "{3E63213B-67F1-4CD9-A14C-5A7E68AE5928}"
+EndProject
+Project("{54A90642-561A-4BB1-A94E-469ADEE60C69}") = "mogaERP.Client", "mogaERP.Client\mogaERP.Client.esproj", "{05C4C76D-F941-4E6C-A62C-9BB72FF544C0}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "mogaERP.Tests", "mogaERP.Tests\mogaERP.Tests.csproj", "{B0F316A2-6105-4AA2-8FD4-BEE56F03902C}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{B256D412-1876-402F-80DF-ED113F05DF83}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B256D412-1876-402F-80DF-ED113F05DF83}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B256D412-1876-402F-80DF-ED113F05DF83}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B256D412-1876-402F-80DF-ED113F05DF83}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5C8EBC7C-B340-4304-ADD7-5DABF1B4C085}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5C8EBC7C-B340-4304-ADD7-5DABF1B4C085}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5C8EBC7C-B340-4304-ADD7-5DABF1B4C085}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5C8EBC7C-B340-4304-ADD7-5DABF1B4C085}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E4E06EC4-922C-40BA-A796-65BEE807E9F9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E4E06EC4-922C-40BA-A796-65BEE807E9F9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E4E06EC4-922C-40BA-A796-65BEE807E9F9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E4E06EC4-922C-40BA-A796-65BEE807E9F9}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3E63213B-67F1-4CD9-A14C-5A7E68AE5928}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3E63213B-67F1-4CD9-A14C-5A7E68AE5928}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3E63213B-67F1-4CD9-A14C-5A7E68AE5928}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3E63213B-67F1-4CD9-A14C-5A7E68AE5928}.Release|Any CPU.Build.0 = Release|Any CPU
+		{05C4C76D-F941-4E6C-A62C-9BB72FF544C0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{05C4C76D-F941-4E6C-A62C-9BB72FF544C0}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{05C4C76D-F941-4E6C-A62C-9BB72FF544C0}.Debug|Any CPU.Deploy.0 = Debug|Any CPU
+		{05C4C76D-F941-4E6C-A62C-9BB72FF544C0}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{05C4C76D-F941-4E6C-A62C-9BB72FF544C0}.Release|Any CPU.Build.0 = Release|Any CPU
+		{05C4C76D-F941-4E6C-A62C-9BB72FF544C0}.Release|Any CPU.Deploy.0 = Release|Any CPU
+		{B0F316A2-6105-4AA2-8FD4-BEE56F03902C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B0F316A2-6105-4AA2-8FD4-BEE56F03902C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B0F316A2-6105-4AA2-8FD4-BEE56F03902C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B0F316A2-6105-4AA2-8FD4-BEE56F03902C}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {68DF34A1-C010-4905-82F1-083CB67E26EE}
+	EndGlobalSection
+EndGlobal

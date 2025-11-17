@@ -1,0 +1,34 @@
+﻿using mogaERP.Domain.Contracts.Common;
+
+namespace mogaERP.Domain.Contracts.AccountingModule.DailyRestriction;
+public class DailyRestrictionResponse : AuditResponse
+{
+    public int Id { get; set; }
+    public string RestrictionNumber { get; set; }
+    public DateTime? RestrictionDate { get; set; }
+    public string? RestrictionType { get; set; }
+    //public string? RestrictionTypeName { get; set; }
+
+    public string? AccountingGuidance { get; set; }
+    //public string? AccountingGuidanceName { get; set; }
+    public string? Description { get; set; }
+
+    public bool IsDeleted { get; set; }
+    public bool IsFromTransaction { get; set; }
+
+    public bool IsPosted { get; set; }
+    public DateTime? PostedDate { get; set; }
+
+    public List<DailyRestrictionDetailResponse> Details { get; set; } = [];
+}
+public class DailyRestrictionDetailResponse
+{
+    public int Id { get; set; }
+    public int? AccountId { get; set; }
+    public string AccountName { get; set; } = string.Empty;
+    public decimal? Debit { get; set; }
+    public decimal? Credit { get; set; }
+    public int? CostCenterId { get; set; }
+    public string? CostCenterName { get; set; }
+    public string? Note { get; set; }
+}

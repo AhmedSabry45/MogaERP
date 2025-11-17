@@ -1,0 +1,594 @@
+<main id="list-items">
+  <div class="container-fluid mt-4">
+    <!-- Breadcrumb and Add Button -->
+    <div class="top">
+      <div class="d-flex justify-content-between align-items-center">
+        <nav aria-label="breadcrumb">
+          <ol
+            class="breadcrumb mb-0 justify-content-center flex-row-reverse"
+            dir="rtl"
+          >
+            <li class="breadcrumb-item active" aria-current="page">الاصناف</li>
+            <li class="breadcrumb-item">
+              <a routerLink="/dashboard">إدارة الشركة</a>
+            </li>
+          </ol>
+        </nav>
+        <div>
+          <button
+            class="btn-blue"
+            data-bs-toggle="modal"
+            data-bs-target="#addItemModal"
+          >
+            إضافة صنف جديد
+          </button>
+        </div>
+      </div>
+    </div>
+    <p-toast position="top-left"></p-toast>
+
+    <hr />
+
+    <!-- Search and Actions -->
+    <div class="grid-list">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div class="search-wrapper">
+          <input
+            type="text"
+            class="form-control search-input"
+            [(ngModel)]="searchTerm"
+            (ngModelChange)="search()"
+            placeholder="ابحث بإسم الصنف..."
+          />
+          <span class="search-icon">
+            <i class="bi bi-search"></i>
+          </span>
+        </div>
+        <div>
+          <button
+            class="btn btn-outline-secondary gap-1"
+            type="button"
+            (click)="toggleFilter()"
+          >
+            <i class="bi bi-funnel"></i> فلتر
+          </button>
+          <app-table-utility> </app-table-utility>
+        </div>
+      </div>
+      <div *ngIf="isFilterOpen">
+        <app-table-filter
+          [filtersConfig]="filtersConfig"
+          (filtersChanged)="applyLocalFilters($event)"
+        >
+        </app-table-filter>
+      </div>
+      <!-- Table -->
+      <table class="table table-bordered table-hover">
+        <thead class="table-light">
+          <tr>
+            <th>رقم الصنف</th>
+            <th>إسم الصنف</th>
+            <th>مجموعة الأصناف</th>
+            <th>نوع الصنف</th>
+            <th>حد الطلب</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody *ngIf="items.length > 0">
+          <tr
+            *ngFor="let item of filteritems.length ? filteritems : items"
+            [ngClass]="{ 'deleted-row': item.isDeleted }"
+          >
+            <td>{{ item.id }}</td>
+            <td>{{ item.name }}</td>
+            <td>{{ item.groupName || "----" }}</td>
+            <td>
+              {{
+                item.type === "Raw"
+                  ? "خامات"
+                  : item.type === "Service"
+                  ? "خدمات"
+                  : item.type === "Product"
+                  ? "منتج تام"
+                  : "غير محدد"
+              }}
+            </td>
+            <td
+              *ngIf="
+                item.type === 'Raw' ||
+                item.type === 'Service' ||
+                item.type === null
+              "
+            >
+              {{ item.orderLimit }} {{ item.unitName }}
+            </td>
+            <td *ngIf="item.type === 'Product'">-----</td>
+            <td class="text-center">
+              <div class="dropdown">
+                <button
+                  class="btn p-0 border-0 bg-transparent"
+                  type="button"
+                  data-bs-toggle="dropdown"
+                  aria-expanded="false"
+                >
+                  <i
+                    class="bi bi-three-dots fs-5"
+                    style="color: var(--text-blue)"
+                  ></i>
+                </button>
+                <ul
+                  class="dropdown-menu dropdown-menu-end custom-dropdown"
+                  dir="rtl"
+                >
+                  <li
+                    *ngIf="item.openingBalance <= 0 && item.type !== 'Product'"
+                  >
+                    <button
+                      class="dropdown-item"
+                      (click)="openOpeningBalanceModal(item)"
+                    >
+                      إضافة رصيد افتتاحي
+                    </button>
+                  </li>
+                  <hr class="m-0" />
+                  <li *ngIf="!item.isDeleted">
+                    <button class="dropdown-item" (click)="editItem(item.id)">
+                      تعديل
+                    </button>
+                  </li>
+                  <hr class="m-0" />
+                  <li *ngIf="!item.isDeleted">
+                    <button
+                      class="dropdown-item custom-danger"
+                      (click)="deleteItem(item.id)"
+                    >
+                      حذف
+                    </button>
+                  </li>
+
+                  <li *ngIf="item.isDeleted">
+                    <button
+                      class="dropdown-item custom-danger"
+                      (click)="restoreItem(item.id)"
+                    >
+                      إلغاء الحذف
+                    </button>
+                  </li>
+                </ul>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+        <tbody *ngIf="items.length === 0">
+          <tr>
+            <td colspan="5" class="text-center">لا يوجد أصناف</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Pagination -->
+      <div
+        class="d-flex justify-content-between align-items-center mt-3"
+        *ngIf="totalCount > pageSize"
+      >
+        <nav>
+          <ul class="pagination pagination-sm mb-0">
+            <li class="page-item" [class.disabled]="currentPage === 1">
+              <button class="page-link" (click)="goToPage(currentPage - 1)">
+                &lt;
+              </button>
+            </li>
+            <li
+              class="page-item"
+              *ngFor="
+                let p of [].constructor(math.ceil(totalCount / pageSize));
+                let i = index
+              "
+              [class.active]="currentPage === i + 1"
+            >
+              <button class="page-link" (click)="goToPage(i + 1)">
+                {{ i + 1 }}
+              </button>
+            </li>
+            <li
+              class="page-item"
+              [class.disabled]="
+                currentPage === math.ceil(totalCount / pageSize)
+              "
+            >
+              <button class="page-link" (click)="goToPage(currentPage + 1)">
+                &gt;
+              </button>
+            </li>
+          </ul>
+        </nav>
+        <div class="pagination-counter">
+          <p class="m-0 text-secondary">
+            عرض
+            <span class="mx-1 fw-bold text-blue">{{ currentPage }}</span>
+            من
+            <span class="mx-1 fw-bold text-blue">{{
+              math.ceil(totalCount / pageSize)
+            }}</span>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div
+  class="modal fade"
+  id="addItemModal"
+  tabindex="-1"
+  aria-labelledby="addItemModalLabel"
+  aria-hidden="true"
+  data-bs-backdrop="static"
+  data-bs-keyboard="false"
+>
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title" id="addItemModalLabel">
+          {{ isEditMode ? "تعديل صنف" : "إضافة صنف جديد" }}
+        </h5>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="itemForm" (ngSubmit)="addItem()">
+          <div class="row">
+            <div class="col-md-4 mb-2">
+              <label for="name" class="form-label">اسم الصنف</label>
+              <span class="text-danger fw-bold fs-5">*</span>
+              <input
+                type="text"
+                class="form-control shadow-none"
+                formControlName="name"
+                id="name"
+                placeholder="اسم الصنف"
+              />
+              <div
+                *ngIf="
+                  itemForm.get('name')?.invalid && itemForm.get('name')?.touched
+                "
+                class="text-danger"
+              >
+                <ng-container *ngIf="itemForm.get('name')?.errors?.['required']"
+                  >هذا الحقل مطلوب</ng-container
+                >
+              </div>
+            </div>
+
+            <div class="col-md-4 mb-2">
+              <label for="groupId" class="form-label">المجموعة</label>
+              <span class="text-danger fw-bold fs-5">*</span>
+              <ng-select
+                [items]="groups"
+                formControlName="groupId"
+                placeholder="اختر المجموعة"
+                bindLabel="name"
+                bindValue="id"
+                class="text-end shadow-none w-100"
+                [searchable]="true"
+              >
+              </ng-select>
+              <div
+                *ngIf="
+                  itemForm.get('groupId')?.invalid &&
+                  itemForm.get('groupId')?.touched
+                "
+                class="text-danger"
+              >
+                <ng-container
+                  *ngIf="itemForm.get('groupId')?.errors?.['required']"
+                  >هذا الحقل مطلوب</ng-container
+                >
+              </div>
+            </div>
+
+            <div class="col-md-4 mb-2">
+              <label for="unit" class="form-label">الوحدة</label>
+              <span class="text-danger fw-bold fs-5">*</span>
+              <ng-select
+                [items]="units"
+                formControlName="unitId"
+                placeholder="اختر الوحدة"
+                bindLabel="name"
+                bindValue="id"
+                class="text-end shadow-none w-100"
+                [searchable]="true"
+              >
+              </ng-select>
+              <div
+                *ngIf="
+                  itemForm.get('unitId')?.invalid &&
+                  itemForm.get('unitId')?.touched
+                "
+                class="text-danger"
+              >
+                <ng-container
+                  *ngIf="itemForm.get('unitId')?.errors?.['required']"
+                  >هذا الحقل مطلوب</ng-container
+                >
+              </div>
+            </div>
+
+            <div class="col-md-4 mb-2">
+              <label for="unit" class="form-label">النوع</label>
+              <span class="text-danger fw-bold fs-5">*</span>
+              <select
+                class="form-select shadow-none"
+                formControlName="type"
+                name="type"
+                id=""
+              >
+                <option value="" selected disabled>اختر النوع</option>
+                <option value="Raw">خامات</option>
+                <option value="Service">خدمات</option>
+              </select>
+              <div
+                *ngIf="
+                  itemForm.get('type')?.invalid && itemForm.get('type')?.touched
+                "
+                class="text-danger"
+              >
+                <ng-container *ngIf="itemForm.get('type')?.errors?.['required']"
+                  >هذا الحقل مطلوب</ng-container
+                >
+              </div>
+            </div>
+
+            <div class="col-md-4 mb-2">
+              <label for="orderLimit" class="form-label">حد الطلب</label>
+              <span class="text-danger fw-bold fs-5">*</span>
+              <input
+                type="number"
+                class="form-control shadow-none"
+                formControlName="orderLimit"
+                id="orderLimit"
+                placeholder="حد الطلب"
+              />
+              <div
+                *ngIf="
+                  itemForm.get('orderLimit')?.invalid &&
+                  itemForm.get('orderLimit')?.touched
+                "
+                class="text-danger"
+              >
+                <ng-container
+                  *ngIf="itemForm.get('orderLimit')?.errors?.['required']"
+                  >هذا الحقل مطلوب</ng-container
+                >
+              </div>
+            </div>
+
+            <div class="col-md-4 mb-2">
+              <label for="cost" class="form-label">التكلفة</label>
+              <span class="text-danger fw-bold fs-5">*</span>
+              <input
+                type="number"
+                class="form-control shadow-none"
+                formControlName="cost"
+                id="cost"
+                placeholder="التكلفة"
+              />
+              <div
+                *ngIf="
+                  itemForm.get('cost')?.invalid && itemForm.get('cost')?.touched
+                "
+                class="text-danger"
+              >
+                <ng-container *ngIf="itemForm.get('cost')?.errors?.['required']"
+                  >هذا الحقل مطلوب</ng-container
+                >
+              </div>
+            </div>
+
+            <div class="col-md-4 mb-2">
+              <label for="salesTax" class="form-label">ضريبة المبيعات</label>
+              <span class="text-danger fw-bold fs-5">*</span>
+              <input
+                type="number"
+                class="form-control shadow-none"
+                formControlName="salesTax"
+                id="salesTax"
+                placeholder="الضريبة %"
+              />
+              <div
+                *ngIf="
+                  itemForm.get('salesTax')?.invalid &&
+                  itemForm.get('salesTax')?.touched
+                "
+                class="text-danger"
+              >
+                <ng-container
+                  *ngIf="itemForm.get('salesTax')?.errors?.['required']"
+                  >هذا الحقل مطلوب</ng-container
+                >
+              </div>
+            </div>
+
+            <div class="col-md-4 mb-2">
+              <label for="price" class="form-label">السعر</label>
+              <span class="text-danger fw-bold fs-5">*</span>
+              <input
+                type="number"
+                class="form-control shadow-none"
+                formControlName="price"
+                id="price"
+                placeholder="السعر"
+              />
+              <div
+                *ngIf="
+                  itemForm.get('price')?.invalid &&
+                  itemForm.get('price')?.touched
+                "
+                class="text-danger"
+              >
+                <ng-container
+                  *ngIf="itemForm.get('price')?.errors?.['required']"
+                  >هذا الحقل مطلوب</ng-container
+                >
+              </div>
+            </div>
+
+            <div class="col-md-6 mb-2">
+              <label class="form-label d-block">له باركود؟</label>
+              <div class="form-check form-check-inline">
+                <input
+                  class="form-check-input"
+                  type="radio"
+                  id="hasBarcodeYes"
+                  [value]="true"
+                  formControlName="hasBarcode"
+                />
+                <label class="form-check-label" for="hasBarcodeYes">نعم</label>
+              </div>
+              <div class="form-check form-check-inline">
+                <input
+                  class="form-check-input"
+                  type="radio"
+                  id="hasBarcodeNo"
+                  [value]="false"
+                  formControlName="hasBarcode"
+                />
+                <label class="form-check-label" for="hasBarcodeNo">لا</label>
+              </div>
+            </div>
+
+            <div class="col-md-6 mb-2">
+              <label class="form-label d-block">له تاريخ انتهاء؟</label>
+              <div class="form-check form-check-inline">
+                <input
+                  class="form-check-input"
+                  type="radio"
+                  id="hasExpiryDateYes"
+                  [value]="true"
+                  formControlName="hasExpiryDate"
+                />
+                <label class="form-check-label" for="hasExpiryDateYes"
+                  >نعم</label
+                >
+              </div>
+              <div class="form-check form-check-inline">
+                <input
+                  class="form-check-input"
+                  type="radio"
+                  id="hasExpiryDateNo"
+                  [value]="false"
+                  formControlName="hasExpiryDate"
+                />
+                <label class="form-check-label" for="hasExpiryDateNo">لا</label>
+              </div>
+            </div>
+
+            <!-- <div class="col-md-6 mb-2">
+              <label for="typeId" class="form-label">نوع الصنف</label>
+              <select class="form-select shadow-none" formControlName="typeId" id="typeId">
+                <option selected disabled value="">اختر نوع الصنف</option>
+                <option [value]="1">منتج</option>
+                <option [value]="2">خدمة</option>
+              </select>
+              <div *ngIf="itemForm.get('typeId')?.invalid && itemForm.get('typeId')?.touched" class="text-danger">
+                <ng-container *ngIf="itemForm.get('typeId')?.errors?.['required']">هذا الحقل مطلوب</ng-container>
+              </div>
+            </div> -->
+          </div>
+
+          <div class="text-center mt-3">
+            <button
+              type="submit"
+              class="btn-blue"
+              [disabled]="itemForm.invalid"
+            >
+              {{ isEditMode ? "حفظ التعديلات" : "إضافة الصنف" }}
+            </button>
+            <button
+              type="button"
+              class="btn-orange mx-2"
+              data-bs-dismiss="modal"
+              (click)="resetForm()"
+            >
+              خروج
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div
+  class="modal fade"
+  id="addOpeningBalanceModal"
+  tabindex="-1"
+  aria-labelledby="addOpeningBalanceModalLabel"
+  aria-hidden="true"
+  data-bs-backdrop="static"
+  data-bs-keyboard="false"
+>
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title" id="addOpeningBalanceModalLabel">
+          إضافة رصيد افتتاحي
+        </h5>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="openingBalanceForm" (ngSubmit)="addOpeningBalance()">
+          <div class="row">
+            <div class="col-md-12 mb-2">
+              <label for="openingBalance" class="form-label">الكمية</label>
+              <input
+                type="number"
+                class="form-control shadow-none"
+                formControlName="openingBalance"
+                id="openingBalance"
+                placeholder="الكمية"
+              />
+            </div>
+
+            <div class="col-md-6 mb-2" *ngIf="hasExpiryDate">
+              <label for="productionDate" class="form-label"
+                >تاريخ الانتاج</label
+              >
+              <input
+                type="date"
+                class="form-control shadow-none"
+                formControlName="productionDate"
+                id="productionDate"
+              />
+            </div>
+
+            <div class="col-md-6 mb-2" *ngIf="hasExpiryDate">
+              <label for="expiryDate" class="form-label">تاريخ الانتهاء</label>
+              <input
+                type="date"
+                class="form-control shadow-none"
+                formControlName="expiryDate"
+                id="expiryDate"
+              />
+            </div>
+          </div>
+
+          <div class="text-center mt-3">
+            <button
+              type="submit"
+              class="btn-blue"
+              [disabled]="openingBalanceForm.invalid"
+            >
+              إضافة
+            </button>
+            <button
+              type="button"
+              class="btn-orange mx-2"
+              data-bs-dismiss="modal"
+              (click)="resetForm()"
+            >
+              خروج
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

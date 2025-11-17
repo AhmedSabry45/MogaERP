@@ -1,0 +1,505 @@
+<main id="list-returns">
+  <div class="container-fluid mt-4">
+    <!-- Breadcrumb and Add Button -->
+    <div class="top">
+      <div class="d-flex justify-content-between align-items-center">
+        <nav aria-label="breadcrumb">
+          <ol
+            class="breadcrumb mb-0 justify-content-center flex-row-reverse"
+            dir="rtl"
+          >
+            <li class="breadcrumb-item active" aria-current="page">مرتجعات</li>
+            <li class="breadcrumb-item">
+              <a routerLink="/dashboard">إدارة الشركة</a>
+            </li>
+          </ol>
+        </nav>
+        <div>
+          <button
+            class="btn-blue"
+            data-bs-toggle="modal"
+            data-bs-target="#addReturnModal"
+          >
+            إضافة بيان مرتجع
+          </button>
+        </div>
+      </div>
+    </div>
+    <p-toast position="top-left"></p-toast>
+    <hr />
+
+    <!-- Search and Actions -->
+    <div class="grid-list">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div class="search-wrapper">
+          <input
+            type="text"
+            class="form-control search-input"
+            [(ngModel)]="searchTerm"
+            (ngModelChange)="search()"
+            placeholder="ابحث برقم البيان..."
+          />
+          <span class="search-icon">
+            <i class="bi bi-search"></i>
+          </span>
+        </div>
+        <div>
+          <button
+            class="btn btn-outline-secondary gap-1"
+            type="button"
+            (click)="toggleFilter()"
+          >
+            <i class="bi bi-funnel"></i> فلتر
+          </button>
+          <app-table-utility> </app-table-utility>
+        </div>
+      </div>
+      <div *ngIf="isFilterOpen">
+        <app-table-filter
+          [filtersConfig]="filtersConfig"
+          (filtersChanged)="applyLocalFilters($event)"
+        >
+        </app-table-filter>
+      </div>
+      <!-- Table -->
+      <table class="table table-bordered table-hover">
+        <thead class="table-light">
+          <tr>
+            <th>رقم البيان</th>
+            <th>تاريخ البيان</th>
+            <th>اسم العميل</th>
+            <th>رقم الفاتورة</th>
+            <th>السعر الإجمالي</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody *ngIf="returns">
+          <tr
+            *ngFor="
+              let return of filterreturns.length ? filterreturns : returns;
+              trackBy: trackByReturn
+            "
+            [ngClass]="{
+              'deleted-row': return.isDeleted
+            }"
+          >
+            <td class="id">{{ return.returnNumber }}</td>
+            <td>
+              {{ return.returnDate | date : "dd/MM/yyyy, hh:mm a" }}
+            </td>
+            <td>{{ return.customerName }}</td>
+            <td>{{ return.invoiceNumber }}</td>
+            <td>{{ return.totalAmount | number : "1.2-2" }} جنيه</td>
+            <td class="text-center">
+              <div class="dropdown">
+                <button
+                  class="btn p-0 border-0 bg-transparent"
+                  type="button"
+                  data-bs-toggle="dropdown"
+                  aria-expanded="false"
+                >
+                  <i
+                    class="bi bi-three-dots fs-5"
+                    style="color: var(--text-blue)"
+                  ></i>
+                </button>
+                <ul
+                  class="dropdown-menu dropdown-menu-end custom-dropdown"
+                  dir="rtl"
+                >
+                  <li>
+                    <button
+                      class="dropdown-item"
+                      (click)="generateReturnPDFById(return.id)"
+                    >
+                      طباعة
+                    </button>
+                  </li>
+                  <hr class="m-0" />
+                  <li *ngIf="!return.isDeleted">
+                    <button
+                      class="dropdown-item"
+                      (click)="editReturn(return.id)"
+                    >
+                      تعديل
+                    </button>
+                  </li>
+                  <hr class="m-0" />
+                  <li *ngIf="!return.isDeleted">
+                    <button
+                      class="dropdown-item custom-danger"
+                      (click)="deleteReturn(return.id)"
+                    >
+                      حذف
+                    </button>
+                  </li>
+                  <li *ngIf="return.isDeleted">
+                    <button
+                      class="dropdown-item custom-danger"
+                      (click)="restoreReturn(return.id)"
+                    >
+                      الغاء الحذف
+                    </button>
+                  </li>
+                </ul>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+        <tbody *ngIf="returns.length === 0">
+          <tr>
+            <td colspan="6" class="text-center">لا يوجد مرتجعات</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Pagination -->
+      <div
+        class="d-flex justify-content-between align-items-center mt-3"
+        *ngIf="totalCount > pageSize"
+      >
+        <nav *ngIf="returns">
+          <ul class="pagination pagination-sm mb-0">
+            <li class="page-item" [class.disabled]="currentPage === 1">
+              <button class="page-link" (click)="goToPage(currentPage - 1)">
+                &lt;
+              </button>
+            </li>
+            <li
+              class="page-item"
+              *ngFor="
+                let p of [].constructor(math.ceil(totalCount / pageSize));
+                let i = index
+              "
+              [class.active]="currentPage === i + 1"
+            >
+              <button class="page-link" (click)="goToPage(i + 1)">
+                {{ i + 1 }}
+              </button>
+            </li>
+            <li
+              class="page-item"
+              [class.disabled]="
+                currentPage === math.ceil(totalCount / pageSize)
+              "
+            >
+              <button class="page-link" (click)="goToPage(currentPage + 1)">
+                &gt;
+              </button>
+            </li>
+          </ul>
+        </nav>
+        <div class="pagination-counter">
+          <p class="m-0 text-secondary">
+            عرض
+            <span class="mx-1 fw-bold text-blue">{{ currentPage }}</span>
+            من
+            <span class="mx-1 fw-bold text-blue">{{
+              math.ceil(totalCount / pageSize)
+            }}</span>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div
+  class="modal fade"
+  id="addReturnModal"
+  tabindex="-1"
+  aria-labelledby="addReturnModalLabel"
+  aria-hidden="true"
+  data-bs-backdrop="static"
+  data-bs-keyboard="false"
+>
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title" id="addReturnModalLabel">
+          {{ isEditMode ? "تعديل بيان مرتجع" : "إضافة بيان مرتجع" }}
+        </h5>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="returnForm" (ngSubmit)="addReturn()">
+          <div class="row align-items-end p-3 mb-3">
+            <div class="col-md-4">
+              <div class="form-group">
+                <label class="form-label">تاريخ المرتجع</label>
+                <input
+                  type="datetime-local"
+                  formControlName="returnDate"
+                  class="form-control shadow-none text-end"
+                />
+
+                <div
+                  class="text-danger"
+                  *ngIf="returnForm.get('returnDate')?.errors?.['notToday'] && returnForm.get('returnDate')?.touched"
+                >
+                  لا يمكن اختيار تاريخ سابق
+                </div>
+              </div>
+            </div>
+
+            <div class="col-lg-4">
+              <div class="form-group">
+                <label class="form-label">رقم الفاتورة</label>
+                <ng-select
+                  [items]="allInvoices"
+                  bindLabel="invoiceNumber"
+                  bindValue="id"
+                  placeholder="اختر الفاتورة"
+                  formControlName="invoiceId"
+                  class="text-end shadow-none w-100"
+                  [searchable]="true"
+                  (change)="onInvoiceChange($event.id)"
+                >
+                </ng-select>
+              </div>
+            </div>
+
+            <div class="col-md-4">
+              <div class="form-group">
+                <label class="form-label">اسم العميل</label>
+                <select
+                  class="form-select shadow-none"
+                  formControlName="customerId"
+                  aria-readonly="true"
+                >
+                  <option disabled selected value="">اختر العميل</option>
+                  <option *ngFor="let c of customers" [value]="c.id">
+                    {{ c.name }}
+                  </option>
+                </select>
+              </div>
+            </div>
+
+            <div class="col-md-12 mt-3">
+              <div class="form-group">
+                <label class="form-label">السبب</label>
+                <textarea
+                  formControlName="description"
+                  class="form-control shadow-none text-end"
+                ></textarea>
+              </div>
+            </div>
+
+            <div formArrayName="items" class="mt-3">
+              <div
+                class="row mb-3"
+                *ngFor="let item of items.controls; let i = index"
+                [formGroupName]="i"
+              >
+                <div
+                  class="col-md-1 d-flex justify-content-center align-items-end"
+                >
+                  <input
+                    type="checkbox"
+                    formControlName="isSelected"
+                    class="form-check-input mb-2"
+                    (change)="onItemSelectionChange(i)"
+                  />
+                </div>
+
+                <div class="col-md-3">
+                  <label class="form-label">الصنف</label>
+                  <select
+                    class="form-select shadow-none"
+                    formControlName="itemId"
+                    [disabled]="!item.get('isSelected')?.value"
+                  >
+                    <option [ngValue]="null" disabled>اختر الصنف</option>
+                    <option *ngFor="let opt of allItems" [ngValue]="opt.id">
+                      {{ opt.name }}
+                    </option>
+                  </select>
+                </div>
+
+                <div class="col-md-2">
+                  <label class="form-label">الكمية الأصلية</label>
+                  <input
+                    type="number"
+                    class="form-control shadow-none"
+                    formControlName="originalQuantity"
+                    readonly
+                  />
+                </div>
+
+                <div class="col-md-2">
+                  <label class="form-label">الكمية المرتجعة</label>
+                  <input
+                    type="number"
+                    class="form-control shadow-none"
+                    formControlName="quantity"
+                    (input)="onReturnQuantityChange(i)"
+                    [attr.max]="item.get('originalQuantity')?.value"
+                    [readonly]="!item.get('isSelected')?.value"
+                  />
+                </div>
+
+                <div class="col-md-2">
+                  <label class="form-label">السعر</label>
+                  <input
+                    type="number"
+                    class="form-control shadow-none"
+                    formControlName="unitPrice"
+                    readonly
+                  />
+                </div>
+
+                <div class="col-md-2">
+                  <label class="form-label">السعر الاجمالي</label>
+                  <input
+                    type="number"
+                    class="form-control shadow-none"
+                    formControlName="totalPrice"
+                    readonly
+                  />
+                </div>
+
+                <div class="col-12">
+                  <div
+                    class="text-danger small mt-1"
+                    *ngIf="
+                      item.get('quantity')?.hasError('greaterThanOriginal') &&
+                      item.get('quantity')?.touched
+                    "
+                  >
+                    لا يمكن اختيار كمية أكبر من الكمية الأصلية
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="text-center">
+            <button
+              type="submit"
+              class="btn-blue px-4"
+              [disabled]="returnForm.invalid"
+            >
+              {{ isEditMode ? "حفظ التعديلات" : "إضافة بيان مرتجع" }}
+            </button>
+            <button
+              type="button"
+              class="btn-orange mx-2"
+              data-bs-dismiss="modal"
+              (click)="resetForm()"
+            >
+              خروج
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="d-none">
+  <div id="printableReturn" dir="rtl" class="invoice-box">
+    <div class="invoice-header">
+      <div class="invoice-title px-4">
+        <h3 class="fw-bold">مرتجع مبيعات</h3>
+        <small class="t-b">
+          <span class="fw-bold">رقم المرتجع</span> :
+          {{ returnData?.returnNumber }}
+        </small>
+        <br />
+        <small class="t-b">
+          <span class="fw-bold">تاريخ المرتجع</span> :
+          {{ returnData?.returnDate | date : "dd/MM/yyyy" }}
+        </small>
+      </div>
+
+      <div class="logo">
+        <img src="assets/vendors/imgs/header.png" width="450" alt="logo" />
+      </div>
+    </div>
+
+    <div class="table-responsive mt-4 px-4">
+      <table
+        class="table table-striped"
+        style="border-collapse: collapse; width: 100%"
+      >
+        <thead>
+          <tr>
+            <th class="text-center serial">م</th>
+            <th>الصنف</th>
+            <th class="th-blue text-center">السعر</th>
+            <th class="th-blue text-center">الكمية</th>
+            <th class="th-blue text-center">الإجمالي</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of returnData?.items; let i = index">
+            <td class="text-center id-table">{{ i + 1 | number : "2.0" }}</td>
+            <td>{{ item.itemName }}</td>
+            <td class="text-center">{{ item.unitPrice | number : "1.2-2" }}</td>
+            <td class="text-center">{{ item.quantity }}</td>
+            <td class="text-center">
+              {{ item.totalBeforeTax | number : "1.2-2" }}
+            </td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr>
+            <th colspan="4" class="text-center">الإجمالي قبل الضريبة</th>
+            <th class="text-center">
+              {{ returnData?.totalBeforeTax | number : "1.2-2" }}
+            </th>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <div class="row align-items-start px-4">
+      <div class="col-lg-6">
+        <div class="signature text-center mt-4 px-4">
+          <p>التوقيع المعتمد</p>
+          <div class="line"></div>
+        </div>
+      </div>
+
+      <div class="col-lg-6 text-start total-box">
+        <p *ngIf="returnData?.totalWithholdingTaxAmount">
+          ضرائب الخصم:
+          <span class="fw-bold">{{
+            returnData?.totalWithholdingTaxAmount | number : "1.2-2"
+          }}</span>
+        </p>
+        <p *ngIf="returnData?.totalTaxAmount">
+          الضريبة (14%):
+          <span class="fw-bold">{{
+            returnData?.totalTaxAmount | number : "1.2-2"
+          }}</span>
+        </p>
+        <h5 class="m-0">
+          الإجمالي بعد الضريبة :
+          <span class="fw-bold">{{
+            returnData?.totalAmount | number : "1.2-2"
+          }}</span>
+        </h5>
+      </div>
+    </div>
+
+    <p class="terms mt-5 px-4" *ngIf="returnData?.description">
+      <strong>السبب:</strong><br />
+      <br />
+      <span>
+        {{ returnData?.description || "" }}
+      </span>
+    </p>
+
+    <div class="footer d-flex justify-content-between align-items-center t-b">
+      <div>
+        <i class="bi bi-telephone fs-5"></i>
+        <span dir="ltr">+20 100 0201 499</span>
+      </div>
+      <div>
+        <i class="bi bi-geo-alt fs-5"></i> 252 ترعة الجبل - حدائق الزيتون -
+        القاهرة
+      </div>
+      <div><i class="bi bi-envelope fs-5"></i> info&#64;mogasoft.net</div>
+    </div>
+  </div>
+</div>

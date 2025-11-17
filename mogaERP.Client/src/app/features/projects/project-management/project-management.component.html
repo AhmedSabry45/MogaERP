@@ -1,0 +1,668 @@
+<main id="list-projects">
+  <div class="container-fluid mt-4">
+    <!-- Breadcrumb and Add Button -->
+    <div class="top">
+      <div class="d-flex justify-content-between align-items-center">
+        <nav aria-label="breadcrumb">
+          <ol
+            class="breadcrumb mb-0 justify-content-center flex-row-reverse"
+            dir="rtl"
+          >
+            <li class="breadcrumb-item active" aria-current="page">
+              إدارة المشاريع
+            </li>
+            <li class="breadcrumb-item">
+              <a routerLink="/dashboard">إدارة الشركة</a>
+            </li>
+          </ol>
+        </nav>
+        <div>
+          <button
+            class="btn-blue"
+            data-bs-toggle="modal"
+            data-bs-target="#addProjectModal"
+          >
+            إضافة مشروع
+          </button>
+        </div>
+      </div>
+    </div>
+    <p-toast position="top-left"></p-toast>
+    <hr />
+    <!-- Search and Actions -->
+    <div class="grid-list">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div class="search-wrapper">
+          <input
+            type="text"
+            class="form-control search-input"
+            [(ngModel)]="searchTerm"
+            (ngModelChange)="search()"
+            placeholder="ابحث بإسم المشروع..."
+          />
+          <span class="search-icon">
+            <i class="bi bi-search"></i>
+          </span>
+        </div>
+        <div>
+                    <app-table-utility></app-table-utility>
+        </div>
+      </div>
+      <!-- Table -->
+      <table class="table table-bordered table-hover table">
+        <thead class="table-light">
+          <tr>
+            <th>رقم المشروع</th>
+            <th>إسم المشروع</th>
+            <th>اسم العميل</th>
+            <th>تاريخ البداية</th>
+            <th>تاريخ النهاية</th>
+            <th>الميزانية</th>
+
+            <th class="text-center"></th>
+          </tr>
+        </thead>
+        <tbody *ngIf="projects">
+          <tr
+            *ngFor="let project of projects; trackBy: trackByProject"
+            (click)="viewProject(project.id)"
+            style="cursor: pointer"
+            class="hover-row"
+          >
+            <td class="id">{{ project.id }}</td>
+            <td>{{ project.name }}</td>
+            <td>{{ project.customerName || "-" }}</td>
+            <td>{{ project.startDate | date : "dd/MM/yyyy" }}</td>
+            <td>{{ project.endDate | date : "dd/MM/yyyy" }}</td>
+            <td>{{ project.budget | number : "1.2-2" }} جنيه</td>
+
+            <td
+              class="text-center"
+              (click)="openActionsMenu(project.id, $event)"
+            >
+              <div class="dropdown">
+                <button
+                  class="btn p-0 border-0 bg-transparent"
+                  type="button"
+                  data-bs-toggle="dropdown"
+                  aria-expanded="false"
+                >
+                  <i
+                    class="bi bi-three-dots fs-5"
+                    style="color: var(--text-blue)"
+                  ></i>
+                </button>
+                <ul
+                  class="dropdown-menu dropdown-menu-end custom-dropdown"
+                  dir="rtl"
+                >
+                  <li>
+                    <button
+                      class="dropdown-item"
+                      (click)="editProject(project.id)"
+                    >
+                      تعديل
+                    </button>
+                  </li>
+                  <hr class="m-0" />
+                  <li>
+                    <button
+                      class="dropdown-item custom-danger"
+                      (click)="deleteProject(project.id)"
+                    >
+                      حذف
+                    </button>
+                  </li>
+                </ul>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Pagination -->
+      <div
+        class="d-flex justify-content-between align-items-center mt-3"
+        *ngIf="totalCount > pageSize"
+      >
+        <nav>
+          <ul class="pagination pagination-sm mb-0">
+            <li class="page-item" [class.disabled]="currentPage === 1">
+              <button class="page-link" (click)="goToPage(currentPage - 1)">
+                &lt;
+              </button>
+            </li>
+
+            <li
+              class="page-item"
+              *ngFor="
+                let p of [].constructor(math.ceil(totalCount / pageSize));
+                let i = index
+              "
+              [class.active]="currentPage === i + 1"
+            >
+              <button class="page-link" (click)="goToPage(i + 1)">
+                {{ i + 1 }}
+              </button>
+            </li>
+
+            <li
+              class="page-item"
+              [class.disabled]="
+                currentPage === math.ceil(totalCount / pageSize)
+              "
+            >
+              <button class="page-link" (click)="goToPage(currentPage + 1)">
+                &gt;
+              </button>
+            </li>
+          </ul>
+        </nav>
+
+        <div class="pagination-counter">
+          <p class="m-0 text-secondary">
+            عرض
+            <span class="mx-1 fw-bold text-blue">{{ currentPage }}</span>
+            من
+            <span class="mx-1 fw-bold text-blue">
+              {{ math.ceil(totalCount / pageSize) }}
+            </span>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div
+  class="modal fade"
+  id="addProjectModal"
+  tabindex="-1"
+  aria-labelledby="addProjectLabel"
+  aria-hidden="true"
+  data-bs-backdrop="static"
+  data-bs-keyboard="false"
+>
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title" id="addProjectLabel">
+          {{ isEditMode ? "تعديل المشروع" : "إضافة المشروع" }}
+        </h5>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="addProjectForm" (ngSubmit)="addProject()">
+          <div class="row">
+            <div class="col-lg-12 mb-2">
+              <div class="form-group">
+                <label class="form-label" for="name">إسم المشروع</label>
+                <input
+                  type="text"
+                  class="form-control shadow-none"
+                  formControlName="name"
+                  id="name"
+                  placeholder="أدخل إسم المشروع"
+                />
+                <div
+                  *ngIf="
+                    addProjectForm.get('name')?.invalid &&
+                    addProjectForm.get('name')?.touched
+                  "
+                  class="text-danger"
+                >
+                  <ng-container
+                    *ngIf="addProjectForm.get('name')?.errors?.['required']"
+                    >إسم المشروع مطلوب</ng-container
+                  >
+                  <ng-container
+                    *ngIf="addProjectForm.get('name')?.errors?.['minlength']"
+                    >إسم المشروع يجب أن يكون أكثر من 3 حروف</ng-container
+                  >
+                </div>
+              </div>
+            </div>
+
+            <div class="col-lg-12 mb-2">
+              <div class="form-group">
+                <label class="form-label" for="startDate">تاريخ البداية</label>
+                <input
+                  type="date"
+                  class="form-control shadow-none"
+                  formControlName="startDate"
+                  id="startDate"
+                  placeholder="أدخل تاريخ البداية"
+                />
+                <div
+                  *ngIf="
+                    addProjectForm.get('startDate')?.invalid &&
+                    addProjectForm.get('startDate')?.touched
+                  "
+                  class="text-danger"
+                >
+                  <ng-container
+                    *ngIf="addProjectForm.get('startDate')?.errors?.['required']"
+                    >تاريخ البداية مطلوب</ng-container
+                  >
+                </div>
+              </div>
+            </div>
+
+            <div class="col-lg-12 mb-2">
+              <div class="form-group">
+                <label class="form-label" for="endDate">تاريخ النهاية</label>
+                <input
+                  type="date"
+                  class="form-control shadow-none"
+                  formControlName="endDate"
+                  id="endDate"
+                  placeholder="أدخل تاريخ النهاية"
+                />
+                <div
+                  *ngIf="
+                    addProjectForm.get('endDate')?.invalid &&
+                    addProjectForm.get('endDate')?.touched
+                  "
+                  class="text-danger"
+                >
+                  <ng-container
+                    *ngIf="addProjectForm.get('endDate')?.errors?.['required']"
+                    >تاريخ النهاية مطلوب</ng-container
+                  >
+                </div>
+              </div>
+            </div>
+
+            <div class="col-lg-12 mb-2">
+              <div class="form-group">
+                <label class="form-label" for="budget">الميزانية</label>
+                <input
+                  type="number"
+                  class="form-control shadow-none"
+                  formControlName="budget"
+                  id="budget"
+                  placeholder="أدخل الميزانية"
+                />
+                <div
+                  *ngIf="
+                    addProjectForm.get('budget')?.invalid &&
+                    addProjectForm.get('budget')?.touched
+                  "
+                  class="text-danger"
+                >
+                  <ng-container
+                    *ngIf="addProjectForm.get('budget')?.errors?.['required']"
+                    >الميزانية مطلوبة</ng-container
+                  >
+                  <ng-container
+                    *ngIf="addProjectForm.get('budget')?.errors?.['min']"
+                    >الميزانية يجب أن تكون أكبر من 0</ng-container
+                  >
+                </div>
+              </div>
+            </div>
+            <!-- نوع المشروع -->
+            <div class="col-md-6 mb-2">
+              <div class="form-group">
+                <label class="form-label" for="type">نوع المشروع</label>
+                <ng-select
+                  [items]="projectTypes"
+                  bindLabel="label"
+                  bindValue="type"
+                  placeholder="اختر نوع المشروع"
+                  formControlName="type"
+                ></ng-select>
+                <div
+                  *ngIf="
+                    addProjectForm.get('type')?.invalid &&
+                    addProjectForm.get('type')?.touched
+                  "
+                  class="text-danger"
+                >
+                  <ng-container
+                    *ngIf="addProjectForm.get('type')?.errors?.['required']"
+                  >
+                    نوع المشروع مطلوب
+                  </ng-container>
+                </div>
+              </div>
+            </div>
+
+            <!-- حالة المشروع -->
+            <div class="col-md-6 mb-2">
+              <div class="form-group">
+                <label class="form-label" for="status">حالة المشروع</label>
+                <ng-select
+                  [items]="projectStatuses"
+                  bindLabel="label"
+                  bindValue="status"
+                  placeholder="اختر حالة المشروع"
+                  formControlName="status"
+                ></ng-select>
+                <div
+                  *ngIf="
+                    addProjectForm.get('status')?.invalid &&
+                    addProjectForm.get('status')?.touched
+                  "
+                  class="text-danger"
+                >
+                  <ng-container
+                    *ngIf="addProjectForm.get('status')?.errors?.['required']"
+                  >
+                    حالة المشروع مطلوبة
+                  </ng-container>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-lg-12 mb-2">
+              <div class="form-group">
+                <label class="form-label" for="customerId">اسم العميل</label>
+                <ng-select
+                  [items]="customers"
+                  [searchable]="true"
+                  bindLabel="name"
+                  bindValue="id"
+                  placeholder="اختر العميل"
+                  formControlName="customerId"
+                ></ng-select>
+                <div
+                  *ngIf="
+                    addProjectForm.get('customerId')?.invalid &&
+                    addProjectForm.get('customerId')?.touched
+                  "
+                  class="text-danger"
+                >
+                  >
+                </div>
+              </div>
+            </div>
+
+            <!-- Upload Image -->
+            <div class="col-lg-6 mb-3">
+              <label class="form-label" for="image">صورة المشروع</label>
+              <input
+                type="file"
+                id="image"
+                class="form-control"
+                accept="image/*"
+                (change)="onImageSelected($event)"
+              />
+              <div *ngIf="selectedImageName" class="text-muted mt-1 small">
+                الصورة المختارة: {{ selectedImageName }}
+              </div>
+            </div>
+
+            <!-- Upload Attachments -->
+            <div class="col-lg-6 mb-3">
+              <label class="form-label" for="attachments">مرفقات المشروع</label>
+              <input
+                type="file"
+                id="attachments"
+                class="form-control"
+                multiple
+                (change)="onAttachmentsSelected($event)"
+              />
+              <div
+                *ngIf="selectedAttachmentsNames.length > 0"
+                class="text-muted mt-1 small"
+              >
+                المرفقات المختارة:
+                <ul class="mb-0">
+                  <li *ngFor="let fileName of selectedAttachmentsNames">
+                    {{ fileName }}
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Team Members -->
+
+            <div class="col-lg-12 mb-2">
+              <div class="form-group">
+                <label class="form-label" for="teamMemberIds"
+                  >أعضاء الفريق</label
+                >
+                <ng-select
+                  [items]="staffMembers"
+                  bindLabel="fullName"
+                  bindValue="id"
+                  [multiple]="true"
+                  [searchable]="true"
+                  placeholder="اختر أعضاء الفريق"
+                  formControlName="teamMemberIds"
+                ></ng-select>
+              </div>
+            </div>
+
+            <div class="col-lg-12">
+              <div class="form-group">
+                <label class="form-label" for="description">الوصف</label>
+                <textarea
+                  class="form-control shadow-none"
+                  formControlName="description"
+                  id="description"
+                  placeholder="أدخل الوصف"
+                ></textarea>
+              </div>
+            </div>
+
+            <div class="text-center mt-3">
+              <button
+                type="submit"
+                class="btn-blue"
+                [disabled]="addProjectForm.invalid"
+              >
+                {{ isEditMode ? "تعديل المشروع" : "إضافة المشروع" }}
+              </button>
+              <button
+                type="button"
+                class="btn-orange mx-2"
+                data-bs-dismiss="modal"
+              >
+                خروج
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- View Project Modal -->
+<div
+  class="modal fade"
+  id="projectDetailsModal"
+  tabindex="-1"
+  aria-labelledby="projectDetailsLabel"
+  aria-hidden="true"
+>
+  <div
+    class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable"
+  >
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title" id="projectDetailsLabel">تفاصيل المشروع</h5>
+      </div>
+
+      <div class="modal-body p-4">
+        <h4>📋 البيانات الأساسية</h4>
+        <div class="row mb-3">
+          <div class="col-lg-4">
+            <strong>اسم المشروع:</strong>
+            <span>{{ selectedProject?.name || "---" }}</span>
+          </div>
+          <div class="col-lg-4">
+            <strong>نوع المشروع:</strong>
+            <span>{{ selectedProject?.type || "---" }}</span>
+          </div>
+          <div class="col-lg-4">
+            <strong>حالة المشروع:</strong>
+            <span>{{ selectedProject?.status || "---" }}</span>
+          </div>
+        </div>
+
+        <hr />
+
+        <h4>💰 تفاصيل التمويل</h4>
+        <div class="row mb-3">
+          <div class="col-lg-4">
+            <strong>الميزانية:</strong>
+            <span>{{ selectedProject?.budget | number : "1.2-2" }} جنيه</span>
+          </div>
+          <div class="col-lg-4">
+            <strong>تاريخ البداية:</strong>
+            <span>{{ selectedProject?.startDate | date }}</span>
+          </div>
+          <div class="col-lg-4">
+            <strong>تاريخ النهاية:</strong>
+            <span>{{ selectedProject?.endDate | date }}</span>
+          </div>
+        </div>
+
+        <hr />
+
+        <h4>👤 العميل</h4>
+        <div class="row mb-3">
+          <div class="col-lg-4">
+            <strong>اسم العميل:</strong>
+            <span>{{ selectedProject?.customerName || "---" }}</span>
+          </div>
+          <div class="col-lg-4">
+            <strong>رقم الهاتف:</strong>
+            <span>{{ selectedProject?.customerPhone || "---" }}</span>
+          </div>
+          <div class="col-lg-4">
+            <strong>البريد الإلكتروني:</strong>
+            <span>{{ selectedProject?.customerEmail || "---" }}</span>
+          </div>
+        </div>
+
+        <hr />
+
+        <h4>👥 أعضاء الفريق</h4>
+        <div class="row mb-3">
+          <div
+            class="col-12"
+            *ngIf="selectedProject?.teamMembers?.length > 0; else noTeam"
+          >
+            <ul>
+              <li *ngFor="let member of selectedProject?.teamMembers">
+                {{ member.name }}
+              </li>
+            </ul>
+          </div>
+          <ng-template #noTeam>
+            <span class="text-muted">لم يتم تحديد أعضاء الفريق بعد</span>
+          </ng-template>
+        </div>
+
+        <hr />
+
+        <h4>📝 الوصف والملاحظات</h4>
+        <p class="text-muted">
+          {{ selectedProject?.description || "لا يوجد وصف" }}
+        </p>
+
+        <hr />
+
+        <!-- صورة المشروع -->
+        <h4 class="mb-3">🖼️ صورة المشروع</h4>
+        <div *ngIf="selectedProject?.imageUrl; else noImage">
+          <div class="row g-3">
+            <div class="col-md-4">
+              <div class="border rounded-3 p-3 text-center h-100">
+                <div class="mb-2">
+                  <i class="fa-solid fa-image fa-2x text-primary"></i>
+                </div>
+                <div
+                  class="text-truncate mb-2"
+                  title="{{ getFileName(selectedProject.imagePath) }}"
+                >
+                  {{ getFileName(selectedProject.imagePath) }}
+                </div>
+                <a
+                  [href]="selectedProject.imageUrl"
+                  target="_blank"
+                  class="btn btn-outline-primary btn-sm px-3"
+                >
+                  <i class="fa-solid fa-eye"></i> عرض
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+        <ng-template #noImage>
+          <span class="text-muted">لا توجد صورة</span>
+        </ng-template>
+
+        <hr />
+
+        <h4 class="mb-3">📎 المرفقات</h4>
+
+        <div
+          *ngIf="selectedProject?.attachments?.length > 0; else noAttachments"
+        >
+          <div class="row g-3">
+            <div
+              class="col-md-4"
+              *ngFor="let file of selectedProject.attachments"
+            >
+              <div class="border rounded-3 p-3 text-center h-100">
+                <div class="mb-2">
+                  <i
+                    *ngIf="isPdf(file.fileName)"
+                    class="fa-solid fa-file-pdf fa-2x text-danger"
+                  ></i>
+                  <i
+                    *ngIf="isImage(file.fileName)"
+                    class="fa-solid fa-image fa-2x text-primary"
+                  ></i>
+                  <i
+                    *ngIf="!isImage(file.fileName) && !isPdf(file.fileName)"
+                    class="fa-solid fa-file fa-2x text-secondary"
+                  ></i>
+                </div>
+
+                <div class="text-truncate mb-2" title="{{ file.fileName }}">
+                  {{ file.fileName }}
+                </div>
+
+                <a
+                  [href]="file.fileUrl"
+                  target="_blank"
+                  class="btn btn-outline-primary btn-sm px-3"
+                >
+                  <i class="fa-solid fa-eye"></i> عرض
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <ng-template #noAttachments>
+          <span class="text-muted">لا توجد مرفقات</span>
+        </ng-template>
+        <div class="modal-footer row">
+          <div class="col-6 m-0">
+            <button
+              class="btn col-12 btn-outline-warning"
+              (click)="editProject(selectedProject.id)"
+            >
+              تعديل البيانات
+            </button>
+          </div>
+
+          <div class="col-6 m-0">
+            <button
+              class="btn col-12 btn-outline-secondary"
+              data-bs-dismiss="modal"
+            >
+              إغلاق
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

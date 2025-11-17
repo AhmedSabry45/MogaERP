@@ -1,0 +1,77 @@
+<main id="user-profile">
+  <div class="container-fluid">
+    <div class="row">
+      <div class="col-lg-4">
+        <div class="imag">
+          <img
+            *ngIf="userData?.avatarPath"
+            [src]="getImageUrl(userData?.avatarPath)"
+            class="img-fluid"
+            width="350"
+            alt=""
+          />
+          <img
+            *ngIf="!userData?.avatarPath"
+            src="assets/vendors/imgs/user-gradient-icon-free-png.webp"
+            class="img-fluid"
+            width="350"
+            alt=""
+          />
+          <div class="edit">
+            <i class="fa-solid fa-camera fs-4"></i>
+          </div>
+        </div>
+        <hr />
+        <h4>المشروعات الأخيرة</h4>
+        <p class="text-blue fw-bold">
+          {{ userData?.projects || "لا توجد حاليًا" }}
+        </p>
+      </div>
+      <div class="col-lg-8">
+        <h2 class="fw-bold">{{ userData?.fullName }}</h2>
+        <h6 class="text-blue">{{ userData?.jobTitleName }}</h6>
+        <div class="d-flex justify-content-end align-items-center mb-3">
+          <label class="theme-switch">
+            <input
+              type="checkbox"
+              id="themeToggle"
+              (change)="toggleDarkMode()"
+            />
+            <span class="slider"></span>
+          </label>
+        </div>
+        <hr />
+        <h4>معلومات الاتصال</h4>
+        <p>
+          <span class="fw-bold">البريد الالكتروني</span> : {{ userData?.email }}
+        </p>
+        <p><span class="fw-bold">العنوان</span> : {{ userData?.address }}</p>
+        <p>
+          <span class="fw-bold">رقم الهاتف</span> :
+          <span class="text-blue">{{ userData?.phoneNumber }}</span>
+        </p>
+        <hr />
+        <h4>معلومات اساسية</h4>
+        <p>
+          <span class="fw-bold">تاريخ الميلاد</span> :
+          {{ userData?.birthDate | date : "dd-MM-yyyy" }}
+        </p>
+        <p>
+          <span class="fw-bold">النوع</span> : {{ getGender(userData?.gender) }}
+        </p>
+        <hr />
+        <h4>العمل</h4>
+        <p>
+          <span class="fw-bold">القسم</span> : {{ userData?.jobDepartmentName }}
+        </p>
+        <p>
+          <span class="fw-bold">الوظيفة</span> : {{ userData?.jobTitleName }}
+        </p>
+        <p>
+          <span class="fw-bold">تاريخ التعيين</span> :
+          {{ userData?.hireDate | date : "dd-MM-yyyy" }}
+        </p>
+      </div>
+    </div>
+  </div>
+</main>

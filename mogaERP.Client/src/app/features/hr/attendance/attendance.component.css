@@ -1,0 +1,15 @@
+.filter-wrapper {
+  display: none !important;
+}
+
+.filter-wrapper.show {
+  display: block !important;
+  opacity: 1 !important;
+  max-height: none !important;
+  overflow: visible !important;
+  transform: none !important;
+  visibility: visible !important;
+}
+#attendance {
+  min-height: 100vh;
+}

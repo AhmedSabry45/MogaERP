@@ -1,0 +1,532 @@
+<main id="list-providers">
+  <div class="container-fluid mt-4">
+    <!-- Breadcrumb and Add Button -->
+    <div class="top">
+      <div class="d-flex justify-content-between align-items-center">
+        <nav aria-label="breadcrumb">
+          <ol
+            class="breadcrumb mb-0 justify-content-center flex-row-reverse"
+            dir="rtl"
+          >
+            <li class="breadcrumb-item active" aria-current="page">الموردين</li>
+            <li class="breadcrumb-item">
+              <a routerLink="/dashboard">إدارة الشركة</a>
+            </li>
+          </ol>
+        </nav>
+        <div>
+          <button class="btn-blue" (click)="openAddProvidersModal()">
+            إضافة مورد
+          </button>
+        </div>
+      </div>
+    </div>
+    <p-toast position="top-left"></p-toast>
+
+    <hr />
+
+    <!-- Search and Actions -->
+    <div class="grid-list">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div class="search-wrapper">
+          <input
+            type="text"
+            class="form-control search-input"
+            [(ngModel)]="searchTerm"
+            (ngModelChange)="search()"
+            placeholder="ابحث بإسم المورد..."
+          />
+          <span class="search-icon">
+            <i class="bi bi-search"></i>
+          </span>
+        </div>
+        <div>
+          <button
+            class="btn btn-outline-secondary gap-1"
+            type="button"
+            (click)="toggleFilter()"
+          >
+            <i class="bi bi-funnel"></i> فلتر
+          </button>
+          <app-table-utility> </app-table-utility>
+        </div>
+      </div>
+      <div *ngIf="isFilterOpen">
+        <app-table-filter
+          [filtersConfig]="filtersConfig"
+          (filtersChanged)="applyLocalFilters($event)"
+        >
+        </app-table-filter>
+      </div>
+      <!-- Table -->
+      <table class="table table-bordered table-hover">
+        <thead class="table-light">
+          <tr>
+            <th>رقم المورد</th>
+            <th>إسم المورد</th>
+            <th>إسم المسئول</th>
+            <th>رقم الهاتف</th>
+            <th>الإجراءات</th>
+          </tr>
+        </thead>
+        <tbody *ngIf="providers">
+          <tr
+            *ngFor="
+              let provider of filterproviders.length
+                ? filterproviders
+                : providers;
+              trackBy: trackByProvider
+            "
+            [ngClass]="{ 'deleted-row': provider.isDeleted }"
+          >
+            <td class="id">{{ provider.id }}</td>
+            <td>{{ provider.name }}</td>
+            <td>{{ provider.responsibleName1 }}</td>
+            <td>{{ provider.phone1 }}</td>
+            <td class="text-center">
+              <div class="dropdown">
+                <button
+                  class="btn p-0 border-0 bg-transparent"
+                  type="button"
+                  data-bs-toggle="dropdown"
+                  aria-expanded="false"
+                >
+                  <i
+                    class="bi bi-three-dots fs-5"
+                    style="color: var(--text-blue)"
+                  ></i>
+                </button>
+                <ul
+                  class="dropdown-menu dropdown-menu-end custom-dropdown"
+                  dir="rtl"
+                >
+                  <li>
+                    <button
+                      class="dropdown-item"
+                      (click)="editProvider(provider.id)"
+                    >
+                      تعديل
+                    </button>
+                  </li>
+                  <hr class="m-0" />
+                  <li *ngIf="!provider.isDeleted">
+                    <button
+                      class="dropdown-item custom-danger"
+                      (click)="deleteProvider(provider.id)"
+                    >
+                      حذف
+                    </button>
+                  </li>
+
+                  <li *ngIf="provider.isDeleted">
+                    <button
+                      class="dropdown-item custom-warning"
+                      (click)="restoreProvider(provider.id)"
+                    >
+                      إلغاء الحذف
+                    </button>
+                  </li>
+                </ul>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+        <tbody *ngIf="providers?.length === 0">
+          <tr>
+            <td colspan="6" class="text-center">لا يوجد موردين</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- <div dir="rtl">
+          <p-paginator
+          [rows]="pageSize"
+          [totalRecords]="totalCount"
+          [rowsPerPageOptions]=""
+          [showFirstLastIcon]="true"
+          [showJumpToPageDropdown]="false"
+          [showPageLinks]="true"
+          [pageLinkSize]="5"
+          [dir]="'rtl'"
+          [currentPageReportTemplate]="'عرض {first} إلى {last} من {totalRecords}'"
+          (onPageChange)="onPageChange($event)">
+        </p-paginator>
+        </div> -->
+
+      <!-- Pagination -->
+      <div
+        class="d-flex justify-content-between align-items-center mt-3"
+        *ngIf="totalCount > pageSize"
+      >
+        <nav>
+          <ul class="pagination pagination-sm mb-0">
+            <li class="page-item" [class.disabled]="currentPage === 1">
+              <button class="page-link" (click)="goToPage(currentPage - 1)">
+                &lt;
+              </button>
+            </li>
+            <li
+              class="page-item"
+              *ngFor="
+                let p of [].constructor(math.ceil(totalCount / pageSize));
+                let i = index
+              "
+              [class.active]="currentPage === i + 1"
+            >
+              <button class="page-link" (click)="goToPage(i + 1)">
+                {{ i + 1 }}
+              </button>
+            </li>
+            <li
+              class="page-item"
+              [class.disabled]="
+                currentPage === math.ceil(totalCount / pageSize)
+              "
+            >
+              <button class="page-link" (click)="goToPage(currentPage + 1)">
+                &gt;
+              </button>
+            </li>
+          </ul>
+        </nav>
+        <div class="pagination-counter">
+          <p class="m-0 text-secondary">
+            عرض
+            <span class="mx-1 fw-bold text-blue">{{ currentPage }}</span>
+            من
+            <span class="mx-1 fw-bold text-blue">{{
+              math.ceil(totalCount / pageSize)
+            }}</span>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div
+  class="modal fade"
+  id="addProviderModal"
+  tabindex="-1"
+  aria-labelledby="addProviderModalLabel"
+  aria-hidden="true"
+  data-bs-backdrop="static"
+  data-bs-keyboard="false"
+>
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title" id="addProviderModalLabel">
+          {{ isEditMode ? "تعديل مورد" : "إضافة مورد" }}
+        </h5>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="providersForm" (ngSubmit)="addProvider()">
+          <div class="row p-3 mb-3">
+            <div class="col-md-3">
+              <div class="form-group">
+                <label class="form-label">تكويد الحسابات</label>
+                <span class="text-danger fw-bold fs-5">*</span>
+                <!-- <input type="text" formControlName="accountCode" class="form-control shadow-none text-end"> -->
+                <ng-select
+                  [items]="accounts"
+                  bindLabel="nameAR"
+                  bindValue="id"
+                  placeholder="اختر الحساب"
+                  formControlName="accountId"
+                  class="text-end shadow-none w-100"
+                  [searchable]="true"
+                >
+                </ng-select>
+                <ng-container
+                  *ngIf="
+                    providersForm.get('accountId')?.hasError('required') &&
+                    (providersForm.get('accountId')?.touched ||
+                      providersForm.get('accountId')?.dirty)
+                  "
+                >
+                  <small class="text-danger">الحساب مطلوب</small>
+                </ng-container>
+              </div>
+            </div>
+
+            <div class="col-md-9">
+              <div class="form-group">
+                <label class="form-label">اسم المورد</label>
+                <span class="text-danger fw-bold fs-5">*</span>
+                <input
+                  type="text"
+                  formControlName="name"
+                  class="form-control shadow-none text-end"
+                  placeholder="أدخل اسم المورد"
+                />
+                <ng-container
+                  *ngIf="
+                    providersForm.get('name')?.hasError('required') &&
+                    (providersForm.get('name')?.touched ||
+                      providersForm.get('name')?.dirty)
+                  "
+                >
+                  <small class="text-danger">اسم المورد مطلوب</small>
+                </ng-container>
+              </div>
+            </div>
+
+            <div class="col-md-12 mt-3">
+              <div class="form-group">
+                <label class="form-label">العنوان</label>
+                <span class="text-danger fw-bold fs-5">*</span>
+                <input
+                  type="text"
+                  formControlName="address"
+                  class="form-control shadow-none text-end"
+                />
+                <ng-container
+                  *ngIf="
+                    providersForm.get('address')?.hasError('required') &&
+                    (providersForm.get('address')?.touched ||
+                      providersForm.get('address')?.dirty)
+                  "
+                >
+                  <small class="text-danger">العنوان مطلوب</small>
+                </ng-container>
+              </div>
+            </div>
+
+            <div class="col-md-6 mt-3">
+              <div class="form-group">
+                <label class="form-label">اسم المسئول</label>
+                <span class="text-danger fw-bold fs-5">*</span>
+
+                <input
+                  type="text"
+                  formControlName="responsibleName1"
+                  class="form-control shadow-none text-end"
+                />
+                <ng-container
+                  *ngIf="
+                    providersForm
+                      .get('responsibleName1')
+                      ?.hasError('required') &&
+                    (providersForm.get('responsibleName1')?.touched ||
+                      providersForm.get('responsibleName1')?.dirty)
+                  "
+                >
+                  <small class="text-danger">اسم المسئول مطلوب</small>
+                </ng-container>
+              </div>
+            </div>
+
+            <div class="col-md-6 mt-3">
+              <div class="form-group">
+                <label class="form-label">اسم المسئول 2</label>
+                <input
+                  type="text"
+                  formControlName="responsibleName2"
+                  class="form-control shadow-none text-end"
+                />
+              </div>
+            </div>
+
+            <div class="col-md-6 mt-3">
+              <div class="form-group">
+                <label class="form-label">هاتف العميل</label>
+                <span class="text-danger fw-bold fs-5">*</span>
+                <input
+                  type="text"
+                  formControlName="phone1"
+                  class="form-control shadow-none text-end"
+                />
+                <ng-container
+                  *ngIf="
+                    providersForm.get('phone1')?.hasError('required') &&
+                    (providersForm.get('phone1')?.touched ||
+                      providersForm.get('phone1')?.dirty)
+                  "
+                >
+                  <small class="text-danger">هاتف العميل مطلوب</small>
+                </ng-container>
+                <ng-container
+                  *ngIf="
+                    providersForm.get('phone1')?.hasError('pattern') &&
+                    (providersForm.get('phone1')?.touched ||
+                      providersForm.get('phone1')?.dirty)
+                  "
+                >
+                  <small class="text-danger">رقم الهاتف غير صحيح</small>
+                </ng-container>
+              </div>
+            </div>
+
+            <div class="col-md-6 mt-3">
+              <div class="form-group">
+                <label class="form-label">هاتف العميل 2</label>
+                <input
+                  type="text"
+                  formControlName="phone2"
+                  class="form-control shadow-none text-end"
+                />
+                <ng-container
+                  *ngIf="
+                    providersForm.get('phone2')?.hasError('pattern') &&
+                    (providersForm.get('phone2')?.touched ||
+                      providersForm.get('phone2')?.dirty)
+                  "
+                >
+                  <small class="text-danger">رقم الهاتف غير صحيح</small>
+                </ng-container>
+              </div>
+            </div>
+
+            <div class="col-md-6 mt-3">
+              <div class="form-group">
+                <label class="form-label">الرقم الضريبي</label>
+                <span class="text-danger fw-bold fs-5">*</span>
+                <input
+                  type="text"
+                  formControlName="taxNumber"
+                  class="form-control shadow-none text-end"
+                />
+
+                <ng-container
+                  *ngIf="
+                    providersForm.get('taxNumber')?.hasError('required') &&
+                    (providersForm.get('taxNumber')?.touched ||
+                      providersForm.get('taxNumber')?.dirty)
+                  "
+                >
+                  <small class="text-danger">هذا الحقل مطلوب</small>
+                </ng-container>
+
+                <ng-container
+                  *ngIf="
+                    providersForm.get('taxNumber')?.hasError('pattern') &&
+                    (providersForm.get('taxNumber')?.touched ||
+                      providersForm.get('taxNumber')?.dirty)
+                  "
+                >
+                  <small class="text-danger"
+                    >الرقم خاطئ من فضلك تأكد من صحته</small
+                  >
+                </ng-container>
+              </div>
+            </div>
+
+            <div class="col-md-6 mt-3">
+              <div class="form-group">
+                <label class="form-label">الفاكس</label>
+                <input
+                  type="number"
+                  formControlName="fax1"
+                  class="form-control shadow-none text-end"
+                />
+              </div>
+            </div>
+
+            <div class="col-md-6 mt-3">
+              <div class="form-group">
+                <label class="form-label">طريقة الدفع</label>
+                <span class="text-danger fw-bold fs-5">*</span>
+                <select
+                  formControlName="paymentType"
+                  class="form-select shadow-none text-end"
+                >
+                  <option value="Cash">كاش</option>
+                  <option value="Credit">آجل</option>
+                </select>
+                <ng-container
+                  *ngIf="
+                    providersForm.get('paymentType')?.hasError('required') &&
+                    (providersForm.get('paymentType')?.touched ||
+                      providersForm.get('paymentType')?.dirty)
+                  "
+                >
+                  <small class="text-danger">طريقة الدفع مطلوبة</small>
+                </ng-container>
+              </div>
+            </div>
+            <div class="col-md-6 mt-3">
+              <div class="form-group">
+                <label class="form-label">حد الإئتمان</label>
+                <input
+                  type="number"
+                  formControlName="creditLimit"
+                  class="form-control shadow-none text-end"
+                />
+              </div>
+            </div>
+          </div>
+          <div class="row p-3 mb-3">
+            <div class="col-md-12">
+              <div class="form-group">
+                <label class="form-label">البريد الإلكتروني</label>
+                <span class="text-danger fw-bold fs-5">*</span>
+                <input
+                  type="email"
+                  formControlName="email"
+                  class="form-control shadow-none text-end"
+                />
+                <ng-container
+                  *ngIf="
+                    providersForm.get('email')?.hasError('required') &&
+                    (providersForm.get('email')?.touched ||
+                      providersForm.get('email')?.dirty)
+                  "
+                >
+                  <small class="text-danger">البريد الإلكتروني مطلوب</small>
+                </ng-container>
+                <ng-container
+                  *ngIf="
+                    providersForm.get('email')?.hasError('email') &&
+                    (providersForm.get('email')?.touched ||
+                      providersForm.get('email')?.dirty)
+                  "
+                >
+                  <small class="text-danger">البريد الإلكتروني غير صحيح</small>
+                </ng-container>
+              </div>
+            </div>
+
+            <div class="col-md-12 mt-3">
+              <div class="form-group">
+                <label class="form-label">الموقع على الشبكة</label>
+                <input
+                  type="text"
+                  formControlName="website"
+                  class="form-control shadow-none text-end"
+                />
+              </div>
+            </div>
+
+            <div class="col-md-12 mt-3">
+              <div class="form-group">
+                <label class="form-label">ملاحظات</label>
+                <textarea
+                  formControlName="notes"
+                  class="form-control shadow-none text-end"
+                ></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="text-center">
+            <button
+              type="submit"
+              class="btn-blue px-4"
+              [disabled]="providersForm.invalid"
+            >
+              {{ isEditMode ? "حفظ التعديلات" : "إضافة المورد" }}
+            </button>
+            <button
+              class="btn-orange mx-2"
+              data-bs-dismiss="modal"
+              (click)="resetForm()"
+            >
+              خروج
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

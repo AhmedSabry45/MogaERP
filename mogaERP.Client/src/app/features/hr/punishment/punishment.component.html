@@ -1,0 +1,316 @@
+<main id="list-punishments">
+  <div class="container-fluid mt-4">
+    <div class="top">
+      <div class="d-flex justify-content-between align-items-center">
+        <nav aria-label="breadcrumb">
+          <ol
+            class="breadcrumb mb-0 justify-content-center flex-row-reverse"
+            dir="rtl"
+          >
+            <li class="breadcrumb-item active" aria-current="page">العقوبات</li>
+            <li class="breadcrumb-item">
+              <a routerLink="/dashboard">إدارة الشركة</a>
+            </li>
+          </ol>
+        </nav>
+        <div>
+          <button
+            class="btn-blue"
+            data-bs-toggle="modal"
+            data-bs-target="#addPunishmentModal"
+            (click)="resetForm()"
+          >
+            إضافة عقوبة
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <p-toast position="top-left"></p-toast>
+    <hr />
+    <div class="grid-list">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div class="search-wrapper">
+          <input
+            type="text"
+            class="form-control search-input"
+            [(ngModel)]="searchText"
+            (ngModelChange)="onSearch()"
+            placeholder="ابحث باسم الموظف..."
+          />
+          <span class="search-icon">
+            <i class="bi bi-search"></i>
+          </span>
+        </div>
+        <div>
+          <button
+            class="btn btn-outline-secondary gap-1"
+            type="button"
+            (click)="toggleFilter()"
+          >
+            <i class="bi bi-funnel"></i> فلتر
+          </button>
+          <app-table-utility></app-table-utility>
+        </div>
+      </div>
+
+      <div *ngIf="isFilterOpen">
+        <app-table-filter
+          [filtersConfig]="filtersConfig"
+          (filtersChanged)="applyLocalFilters($event)"
+        ></app-table-filter>
+      </div>
+      <table class="table table-bordered table-hover table">
+        <thead class="table-light">
+          <tr>
+            <th>رقم العقوبة</th>
+            <th>الموظف</th>
+            <th>نوع العقوبة</th>
+            <th>الخصم</th>
+            <th>السبب</th>
+            <th>التاريخ</th>
+          </tr>
+        </thead>
+        <tbody *ngIf="punishments">
+          <tr
+            *ngFor="
+              let punishment of filterPunishments.length
+                ? filterPunishments
+                : punishments;
+              trackBy: trackByPunishment
+            "
+            [ngClass]="{ 'deleted-row': punishment.isDeleted }"
+          >
+            <td>{{ punishment.id }}</td>
+            <td>{{ punishment.staffName }}</td>
+            <td>{{ getpunishmentType(punishment.punishmentType) }}</td>
+            <td>{{ punishment.deductionAmount | number : "1.2-2" }} جنيه</td>
+            <td>{{ punishment.deductionReason }}</td>
+            <td>
+              {{ punishment.punishmentDate | date : "dd/MM/yyyy, hh:mm a" }}
+            </td>
+            <td class="text-center">
+              <div class="dropdown">
+                <button
+                  class="btn p-0 border-0 bg-transparent"
+                  type="button"
+                  data-bs-toggle="dropdown"
+                  aria-expanded="false"
+                >
+                  <i
+                    class="bi bi-three-dots fs-5"
+                    style="color: var(--text-blue)"
+                  ></i>
+                </button>
+                <ul
+                  class="dropdown-menu dropdown-menu-end custom-dropdown"
+                  dir="rtl"
+                >
+                  <li>
+                    <button
+                      class="dropdown-item"
+                      (click)="editPunishment(punishment.id)"
+                    >
+                      تعديل
+                    </button>
+                  </li>
+                  <hr class="m-0" />
+                  <li *ngIf="!punishment.isDeleted">
+                    <button
+                      class="dropdown-item custom-danger"
+                      (click)="deletePunishment(punishment.id)"
+                    >
+                      حذف
+                    </button>
+                  </li>
+                  <li *ngIf="punishment.isDeleted">
+                    <button
+                      class="dropdown-item custom-success"
+                      (click)="restorePunishment(punishment.id)"
+                    >
+                      استعادة
+                    </button>
+                  </li>
+                </ul>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+        <tbody *ngIf="punishments.length === 0">
+          <tr>
+            <td colspan="7" class="text-center">لا توجد عقوبات</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+<div
+  class="modal fade"
+  id="addPunishmentModal"
+  tabindex="-1"
+  aria-labelledby="addPunishmentModalLabel"
+  aria-hidden="true"
+  data-bs-backdrop="static"
+  data-bs-keyboard="false"
+>
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title" id="addPunishmentModalLabel">
+          {{ isEditMode ? "تعديل العقوبة" : "إضافة عقوبة" }}
+        </h5>
+      </div>
+      <div class="modal-body">
+        <form
+          [formGroup]="addPunishmentForm"
+          (ngSubmit)="addOrEditPunishment()"
+        >
+          <div class="row">
+            <div class="col-lg-6 mb-2">
+              <div class="form-group">
+                <label class="form-label" for="dateTime">التاريخ</label>
+                <span class="text-danger fw-bold fs-5">*</span>
+                <input
+                  type="datetime-local"
+                  class="form-control shadow-none"
+                  formControlName="date"
+                  id="dateTime"
+                />
+                <div
+                  *ngIf="
+                    addPunishmentForm.get('date')?.invalid &&
+                    addPunishmentForm.get('date')?.touched
+                  "
+                  class="text-danger"
+                >
+                  التاريخ مطلوب
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-6 mb-2">
+              <div class="form-group">
+                <label class="form-label" for="staffId">الموظف</label>
+                <span class="text-danger fw-bold fs-5">*</span>
+                <select
+                  class="form-control shadow-none"
+                  formControlName="staffId"
+                  id="staffId"
+                >
+                  <option value="">اختر الموظف</option>
+                  <option *ngFor="let emp of employees" [value]="emp.id">
+                    {{ emp.fullName }}
+                  </option>
+                </select>
+
+                <div
+                  *ngIf="
+                    addPunishmentForm.get('staffId')?.invalid &&
+                    addPunishmentForm.get('staffId')?.touched
+                  "
+                  class="text-danger"
+                >
+                  الموظف مطلوب
+                </div>
+              </div>
+            </div>
+
+            <div class="col-lg-6 mb-2">
+              <div class="form-group">
+                <label class="form-label" for="punishmentType"
+                  >نوع العقوبة</label
+                >
+                <span class="text-danger fw-bold fs-5">*</span>
+                <select
+                  class="form-control shadow-none"
+                  formControlName="punishmentType"
+                  id="punishmentType"
+                >
+                  <option value="">اختر نوع العقوبة</option>
+                  <option value="Warning">لفت نظر</option>
+                  <option value="Deduction">خصم</option>
+                </select>
+                <div
+                  *ngIf="
+                    addPunishmentForm.get('punishmentType')?.invalid &&
+                    addPunishmentForm.get('punishmentType')?.touched
+                  "
+                  class="text-danger"
+                >
+                  نوع العقوبة مطلوب
+                </div>
+              </div>
+            </div>
+
+            <div class="col-lg-6 mb-2">
+              <div class="form-group">
+                <label class="form-label" for="deductionAmount">المبلغ</label>
+                <span class="text-danger fw-bold fs-5">*</span>
+
+                <input
+                  type="number"
+                  id="deductionAmount"
+                  formControlName="deductionAmount"
+                  class="form-control shadow-none"
+                  [class.disabled-input]="
+                    addPunishmentForm.get('deductionAmount')?.disabled
+                  "
+                  placeholder="أدخل قيمة الخصم"
+                />
+                <div
+                  *ngIf="
+                    addPunishmentForm.get('deductionAmount')?.invalid &&
+                    addPunishmentForm.get('deductionAmount')?.touched
+                  "
+                  class="text-danger"
+                >
+                  المبلغ مطلوب ويجب أن يكون رقم صحيح
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-12 mb-2">
+              <div class="form-group">
+                <label class="form-label" for="reason">السبب</label>
+                <span class="text-danger fw-bold fs-5">*</span>
+
+                <textarea
+                  class="form-control shadow-none"
+                  formControlName="reason"
+                  id="reason"
+                  placeholder="أدخل السبب"
+                ></textarea>
+                <div
+                  *ngIf="
+                    addPunishmentForm.get('reason')?.invalid &&
+                    addPunishmentForm.get('reason')?.touched
+                  "
+                  class="text-danger"
+                >
+                  السبب مطلوب
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="text-center mt-3">
+            <button
+              type="submit"
+              class="btn-blue"
+              [disabled]="addPunishmentForm.invalid"
+            >
+              {{ isEditMode ? "تعديل العقوبة" : "إضافة العقوبة" }}
+            </button>
+            <button
+              type="button"
+              class="btn-orange mx-2"
+              data-bs-dismiss="modal"
+              (click)="resetForm()"
+            >
+              خروج
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

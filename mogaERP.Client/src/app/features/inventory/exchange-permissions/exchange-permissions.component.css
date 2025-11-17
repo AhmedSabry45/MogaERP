@@ -1,0 +1,7 @@
+#list-exchange-permissions{
+    min-height: 100vh;
+}
+
+.col-lg-2{
+    width: calc(100% / 5);
+}

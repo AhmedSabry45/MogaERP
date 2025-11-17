@@ -1,0 +1,624 @@
+<div class="col-12">
+  <h4 class="fw-bold border-bottom pb-2">
+    <i class="fa-solid text-blue fa-cart-shopping mx-2"></i> تقارير المبيعات
+    والعملاء
+  </h4>
+</div>
+
+<div class="row">
+  <div
+    class="col-lg-4 mt-3"
+    *ngFor="
+      let report of [
+        {
+          key: 'invoiceFilter',
+          modal: '#invoiceFilterModal',
+          icon: 'fa-file-invoice-dollar',
+          title: 'فواتير البيع'
+        },
+        {
+          key: 'newCustomers',
+          modal: '#newCustomersModal',
+          icon: 'fa-user-plus',
+          title: 'العملاء الجدد'
+        },
+        {
+          isDisabled: true,
+          modal: '#commissionsModal',
+          icon: 'fa-percent',
+          title: 'العمولات'
+        },
+        {
+          modal: '#mostSellingItemsFilter',
+          icon: 'fa-boxes',
+          title: 'أكثر المنتجات مبيعًا'
+        },
+        {
+          modal: '#overDueCustomersFilter',
+          icon: 'fa-clock',
+          title: 'العملاء المتأخرين في السداد'
+        },
+        {
+          isDisabled: true,
+          modal: '#salesRepsModal',
+          icon: 'fa-user-tie',
+          title: 'أداء مندوبي المبيعات'
+        }
+      ]
+    "
+  >
+    <a
+      (click)="openReport(report)"
+      data-bs-toggle="modal"
+      [attr.data-bs-target]="report.modal"
+      class="report-card card text-decoration-none"
+      [ngClass]="{ 'disabled-card': report.isDisabled }"
+      [attr.data-bs-toggle]="report.isDisabled ? null : 'modal'"
+      [attr.data-bs-target]="report.isDisabled ? null : report.modal"
+    >
+      <div class="card-body">
+        <i class="fa-solid {{ report.icon }} fa-2x mb-2"></i>
+        <h5 class="card-title">{{ report.title }}</h5>
+      </div>
+    </a>
+  </div>
+</div>
+
+<!-- ======================================================== تقرير فواتير البيع =================================================================== -->
+
+<div
+  class="modal fade"
+  id="invoiceFilterModal"
+  tabindex="-1"
+  aria-labelledby="invoiceFilterModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title" id="invoiceFilterModalLabel">
+          <i class="fa-solid fa-filter mx-2 text-primary"></i>
+          تقرير الفواتير
+        </h5>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="invoiceFilterForm">
+          <div class="mb-3">
+            <label class="form-label">من تاريخ</label>
+            <input
+              type="date"
+              class="form-control"
+              formControlName="fromDate"
+            />
+            <div
+              *ngIf="
+                invoiceFilterForm.get('fromDate')?.invalid &&
+                invoiceFilterForm.get('fromDate')?.touched
+              "
+              class="text-danger small"
+            >
+              مطلوب
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">إلى تاريخ</label>
+            <input type="date" class="form-control" formControlName="toDate" />
+            <div
+              *ngIf="
+                invoiceFilterForm.get('toDate')?.invalid &&
+                invoiceFilterForm.get('toDate')?.touched
+              "
+              class="text-danger small"
+            >
+              مطلوب
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">العميل</label>
+            <select class="form-select" formControlName="customerId">
+              <option selected disabled value="">اختر العميل</option>
+              <option *ngFor="let customer of customers" [value]="customer.id">
+                {{ customer.name }}
+              </option>
+            </select>
+          </div>
+        </form>
+      </div>
+
+      <div class="modal-footer justify-content-center">
+        <button
+          type="button"
+          class="btn btn-primary"
+          [disabled]="invoiceFilterForm.invalid"
+          (click)="applyInvoiceFilter()"
+          data-bs-dismiss="modal"
+        >
+          <i class="fa-solid fa-eye mx-2"></i>
+          عرض النتائج
+        </button>
+        <button
+          type="button"
+          class="btn btn-secondary"
+          data-bs-dismiss="modal"
+          (click)="resetinvoiceFilter()"
+        >
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div
+  class="modal fade"
+  id="invoiceReportModal"
+  tabindex="-1"
+  aria-labelledby="invoiceReportModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title" id="invoiceReportModalLabel">
+          نتائج تقرير الفواتير
+        </h5>
+      </div>
+      <div class="modal-body">
+        <div *ngIf="filteratedInvoices?.length; else noData">
+          <div class="table-responsive">
+            <table class="table table-bordered text-center align-middle">
+              <thead class="table-light">
+                <tr>
+                  <th>رقم الفاتورة</th>
+                  <th>تاريخ الفاتورة</th>
+                  <th>اسم العميل</th>
+                  <th>إجمالي السعر</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let p of filteratedInvoices">
+                  <td>{{ p.invoiceNumber }}</td>
+                  <td>{{ p.invoiceDate | date : "yyyy-MM-dd" }}</td>
+                  <td>{{ p.customerName }}</td>
+                  <td>{{ p.totalWithTax | number : "1.2-2" }} جنيه</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <ng-template #noData>
+          <div class="text-center py-4 text-muted">
+            <i class="fa-solid fa-circle-exclamation fa-2x"></i>
+            <p>لا توجد بيانات حالياً</p>
+          </div>
+        </ng-template>
+      </div>
+      <div class="modal-footer justify-content-center">
+        <button type="button" class="btn btn-primary" (click)="downloadPdf()">
+          <i class="fa fa-print me-2"></i> طباعة التقرير
+        </button>
+        <button
+          type="button"
+          class="btn btn-secondary"
+          data-bs-dismiss="modal"
+          (click)="resetinvoiceFilter()"
+        >
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================================================== تقرير فواتير البيع =================================================================== -->
+
+<!-- ======================================================== تقرير أكثر المنتجات مبيعًا =================================================================== -->
+
+<div
+  class="modal fade"
+  id="mostSellingItemsFilter"
+  tabindex="-1"
+  aria-labelledby="mostSellingItemsModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title" id="mostSellingItemsModalLabel">
+          <i class="fa-solid fa-filter text-primary mx-2"></i>
+          تقرير أكثر المنتجات مبيعًا
+        </h5>
+      </div>
+      <div class="modal-body">
+        <form
+          [formGroup]="mostSellingItemsForm"
+          (ngSubmit)="getMostSellingItems()"
+        >
+          <div class="mb-3">
+            <label for="fromDate">من تاريخ</label>
+            <input
+              type="date"
+              id="fromDate"
+              formControlName="fromDate"
+              class="form-control"
+            />
+          </div>
+          <div class="mb-3">
+            <label for="toDate">إلى تاريخ</label>
+            <input
+              type="date"
+              id="toDate"
+              formControlName="toDate"
+              class="form-control"
+            />
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer justify-content-center">
+        <button
+          type="button"
+          class="btn btn-primary"
+          data-bs-dismiss="modal"
+          data-bs-toggle="modal"
+          data-bs-target="#mostSellingItemsModal"
+          (click)="getMostSellingItems()"
+          [disabled]="mostSellingItemsForm.invalid"
+        >
+          <i class="fa fa-eye me-2"></i> عرض النتائج
+        </button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div
+  class="modal fade"
+  id="mostSellingItemsModal"
+  tabindex="-1"
+  aria-labelledby="mostSellingItemsModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title" id="mostSellingItemsModalLabel">
+          تقرير أكثر المنتجات مبيعًا
+        </h5>
+      </div>
+
+      <div class="modal-body">
+        <div *ngIf="mostSellingItems?.length; else noItems">
+          <div class="row">
+            <div class="col-md-12">
+              <table
+                class="table table-bordered text-center align-middle"
+                id="printMostSellingItems"
+              >
+                <thead class="table-light">
+                  <tr>
+                    <th>اسم الصنف</th>
+                    <th>المجموعة الرئيسية</th>
+                    <th>مجموعة الأصناف</th>
+                    <th>الكمية المباعة</th>
+                    <th>عدد الفواتير</th>
+                    <th>إجمالي المبيعات</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let item of mostSellingItems">
+                    <td>{{ item.itemName }}</td>
+                    <td>{{ item.mainGroupName }}</td>
+                    <td>{{ item.itemGroupName }}</td>
+                    <td>{{ item.quantitySold }}</td>
+                    <td>{{ item.numberInInvoices }}</td>
+                    <td>{{ item.totalSales | number : "1.2-2" }} جنيه</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="col-md-12">
+              <div id="mostSellingItemsChart" style="height: 350px"></div>
+            </div>
+          </div>
+        </div>
+
+        <ng-template #noItems>
+          <div class="text-center py-4 text-muted">
+            <i class="fa-solid fa-circle-exclamation fa-2x"></i>
+            <p>لا توجد بيانات حالياً</p>
+          </div>
+        </ng-template>
+      </div>
+
+      <div class="modal-footer justify-content-center">
+        <button type="button" class="btn btn-primary" (click)="downloadPdf()">
+          <i class="fa fa-print me-2"></i> طباعة التقرير
+        </button>
+        <button
+          type="button"
+          class="btn btn-secondary"
+          data-bs-dismiss="modal"
+          (click)="resetMostSellingItemsFilter()"
+        >
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================================================== تقرير أكثر المنتجات مبيعًا ================================================================= -->
+
+<!-- ======================================================== تقرير العملاء المتأخرين في السداد ========================================================= -->
+<div
+  class="modal fade"
+  id="overDueCustomersFilter"
+  tabindex="-1"
+  aria-labelledby="overDueCustomersModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title" id="overDueCustomersModalLabel">
+          تقرير العملاء المتأخرين في السداد
+        </h5>
+      </div>
+      <div class="modal-body">
+        <form
+          [formGroup]="overDueCustomersForm"
+          (ngSubmit)="getOverDueCustomers()"
+        >
+          <div class="row p-0">
+            <div class="col-md-6">
+              <label for="fromDate">من تاريخ</label>
+              <input
+                type="date"
+                id="fromDate"
+                formControlName="fromDate"
+                class="form-control"
+              />
+            </div>
+            <div class="col-md-6">
+              <label for="toDate">إلى تاريخ</label>
+              <input
+                type="date"
+                id="toDate"
+                formControlName="toDate"
+                class="form-control"
+              />
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer justify-content-center">
+        <button
+          type="button"
+          class="btn btn-primary"
+          data-bs-dismiss="modal"
+          data-bs-toggle="modal"
+          data-bs-target="#overDueCustomersModal"
+          (click)="getOverDueCustomers()"
+          [disabled]="overDueCustomersForm.invalid"
+        >
+          <i class="fa fa-eye me-2"></i> عرض النتائج
+        </button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div
+  class="modal fade"
+  id="overDueCustomersModal"
+  tabindex="-1"
+  aria-labelledby="overDueCustomersModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title" id="overDueCustomersModalLabel">
+          تقرير العملاء المتأخرين في السداد
+        </h5>
+      </div>
+
+      <div class="modal-body">
+        <div *ngIf="overDueCustomers?.length; else noData">
+          <div class="table-responsive mt-3">
+            <table class="table table-bordered align-middle text-center">
+              <thead class="table-light">
+                <tr>
+                  <th>اسم العميل</th>
+                  <th>عدد الفواتير</th>
+                  <th>إجمالي المديونية</th>
+                  <th>متوسط التأخير (يوم)</th>
+                  <th>تفاصيل</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                <ng-container
+                  *ngFor="let customer of overDueCustomers; let i = index"
+                >
+                  <tr>
+                    <td>{{ customer.customerName }}</td>
+
+                    <td>{{ customer.invoices?.length || 0 }}</td>
+
+                    <td>
+                      {{ customer.totalDueAmount | number : "1.2-2" }} جنيه
+                    </td>
+                    <td>{{ customer.averageDelayDays }}</td>
+                    <td>
+                      <button
+                        class="btn btn-sm btn-outline-info"
+                        (click)="toggleDetails(i)"
+                      >
+                        <i
+                          class="fa"
+                          [ngClass]="{
+                            'fa-chevron-down': expandedIndex !== i,
+                            'fa-chevron-up': expandedIndex === i
+                          }"
+                        ></i>
+                      </button>
+                    </td>
+                  </tr>
+
+                  <tr *ngIf="expandedIndex === i">
+                    <td colspan="7" class="p-0 border-0">
+                      <div
+                        class="details-container"
+                        [class.expanded]="expandedIndex === i"
+                      >
+                        <div class="table-responsive p-2">
+                          <table class="table table-sm table-striped mb-0">
+                            <thead class="table-secondary">
+                              <tr>
+                                <th>رقم الفاتورة</th>
+                                <th>تاريخ الفاتورة</th>
+                                <th>المبلغ المتبقي</th>
+                                <th>أيام التأخير</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              <tr *ngFor="let invoice of customer.invoices">
+                                <td>{{ invoice.invoiceNumber }}</td>
+                                <td>
+                                  {{
+                                    invoice.invoiceDate | date : "yyyy-MM-dd"
+                                  }}
+                                </td>
+                                <td>
+                                  {{
+                                    invoice.remainingAmount | number : "1.2-2"
+                                  }}
+                                  جنيه
+                                </td>
+                                <td>{{ invoice.daysDelayed }}</td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+                </ng-container>
+
+                <tr class="table-info fw-bold">
+                  <td>الإجمالي</td>
+                  <td>{{ overDueTotals.totalInvoices }}</td>
+                  <td>
+                    {{ overDueTotals.totalAmount | number : "1.2-2" }} جنيه
+                  </td>
+                  <td colspan="3"></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <ng-template #noData>
+          <div class="text-center py-4 text-muted">
+            <i class="fa-solid fa-circle-exclamation fa-2x"></i>
+            <p>لا توجد بيانات حالياً</p>
+          </div>
+        </ng-template>
+
+        <ng-template #noData>
+          <div class="text-center text-muted py-3">لا توجد بيانات متاحة</div>
+        </ng-template>
+      </div>
+
+      <div class="modal-footer justify-content-center">
+        <button type="button" class="btn btn-primary" (click)="downloadPdf()">
+          <i class="fa fa-print me-2"></i> طباعة التقرير
+        </button>
+        <button
+          type="button"
+          class="btn btn-secondary"
+          data-bs-dismiss="modal"
+          (click)="resetFilters()"
+        >
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================================================== تقرير العملاء المتأخرين في السداد ======================================================= -->
+
+<!-- ======================================================== تقرير العملاء الجدد =================================================================== -->
+
+<div
+  class="modal fade"
+  id="newCustomersModal"
+  tabindex="-1"
+  aria-labelledby="newCustomersModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title" id="newCustomersModalLabel">
+          العملاء الجدد (آخر 14 يوم)
+        </h5>
+      </div>
+      <div class="modal-body">
+        <div
+          id="printNewCustomers"
+          *ngIf="filteredNewCustomers?.length; else noCustomers"
+        >
+          <table class="table table-bordered text-center align-middle">
+            <thead class="table-light">
+              <tr>
+                <th>الاسم</th>
+                <th>البريد الإلكتروني</th>
+                <th>رقم الهاتف</th>
+                <th>تاريخ الإضافة</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let c of filteredNewCustomers">
+                <td>{{ c.name }}</td>
+                <td>{{ c.email || "-" }}</td>
+                <td>{{ c.phoneNumber || "-" }}</td>
+                <td>{{ c.createdOn | date : "yyyy-MM-dd" }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <ng-template #noCustomers>
+          <div class="text-center py-4 text-muted">
+            <i class="fa-solid fa-circle-exclamation fa-2x"></i>
+            <p>لا توجد بيانات حالياً</p>
+          </div>
+        </ng-template>
+      </div>
+
+      <div class="modal-footer justify-content-center">
+        <button type="button" class="btn btn-primary" (click)="downloadPdf()">
+          <i class="fa fa-print me-2"></i> طباعة التقرير
+        </button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================================================== تقرير العملاء الجدد =================================================================== -->

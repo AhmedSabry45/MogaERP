@@ -1,0 +1,4 @@
+<app-loader></app-loader>
+<app-layout *ngIf="!isLoginRoute"></app-layout>
+<router-outlet *ngIf="isLoginRoute"></router-outlet>
+<app-whats-new *ngIf="isLoggedIn"></app-whats-new>

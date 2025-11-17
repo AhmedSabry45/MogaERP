@@ -1,0 +1,28 @@
+#list-projects {
+  min-height: 100vh;
+}
+
+.hover-row:hover {
+  background-color: #f6f8fa;
+  transition: 0.2s;
+}
+
+.table-hover tbody tr:hover td:not(:last-child) {
+  background-color: #f2f6ff;
+  cursor: pointer;
+}
+
+/* سلاسة في الانتقال */
+.table-hover tbody tr {
+  transition: background-color 0.2s ease;
+}
+
+/* ما تعملش hover على آخر عمود */
+.table-hover tbody tr:hover td:last-child {
+  background-color: transparent;
+}
+
+/* آخر عمود مش clickable */
+.table-hover tbody tr td:last-child {
+  cursor: default;
+}

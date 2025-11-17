@@ -1,0 +1,269 @@
+<main id="list-item-groups">
+  <div class="container-fluid mt-4">
+    <!-- Breadcrumb and Add Button -->
+    <div class="top">
+      <div class="d-flex justify-content-between align-items-center">
+        <nav aria-label="breadcrumb">
+          <ol
+            class="breadcrumb mb-0 justify-content-center flex-row-reverse"
+            dir="rtl"
+          >
+            <li class="breadcrumb-item active" aria-current="page">
+              مجموعات الأصناف
+            </li>
+            <li class="breadcrumb-item">
+              <a routerLink="/dashboard">إدارة الشركة</a>
+            </li>
+          </ol>
+        </nav>
+        <div>
+          <button
+            class="btn-blue"
+            data-bs-toggle="modal"
+            data-bs-target="#addItemGroupModal"
+          >
+            إضافة مجموعة
+          </button>
+        </div>
+      </div>
+    </div>
+    <p-toast position="top-left"></p-toast>
+
+    <hr />
+
+    <!-- Search and Actions -->
+    <div class="grid-list">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div class="search-wrapper">
+          <input
+            type="text"
+            class="form-control search-input"
+            [(ngModel)]="searchTerm"
+            (ngModelChange)="search()"
+            placeholder="ابحث بإسم المجموعة..."
+          />
+          <span class="search-icon">
+            <i class="bi bi-search"></i>
+          </span>
+        </div>
+        <div>
+          <button
+            class="btn btn-outline-secondary gap-1"
+            type="button"
+            (click)="toggleFilter()"
+          >
+            <i class="bi bi-funnel"></i> فلتر
+          </button>
+          <app-table-utility> </app-table-utility>
+        </div>
+      </div>
+      <div *ngIf="isFilterOpen">
+        <app-table-filter
+          [filtersConfig]="filtersConfig"
+          (filtersChanged)="applyLocalFilters($event)"
+        >
+        </app-table-filter>
+      </div>
+      <!-- Table -->
+      <table class="table table-bordered table-hover">
+        <thead class="table-light">
+          <tr>
+            <th>كود الحساب</th>
+            <th>إسم المجموعة</th>
+            <th>إسم المجموعة الرئيسية</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody *ngIf="itemsGroups?.length > 0">
+          <tr
+            *ngFor="let itemsGroup of itemsGroups; trackBy: trackByItemsGroup"
+            [ngClass]="{ 'deleted-row': itemsGroup.isDeleted }"
+          >
+            <td class="id">{{ itemsGroup.id }}</td>
+            <td>{{ itemsGroup.name }}</td>
+            <td>{{ itemsGroup.mainGroupName }}</td>
+            <td class="text-center">
+              <div class="dropdown">
+                <button
+                  class="btn p-0 border-0 bg-transparent"
+                  type="button"
+                  data-bs-toggle="dropdown"
+                  aria-expanded="false"
+                >
+                  <i
+                    class="bi bi-three-dots fs-5"
+                    style="color: var(--text-blue)"
+                  ></i>
+                </button>
+                <ul
+                  class="dropdown-menu dropdown-menu-end custom-dropdown"
+                  dir="rtl"
+                >
+                  <li *ngIf="!itemsGroup.isDeleted">
+                    <button
+                      class="dropdown-item"
+                      (click)="editItemGroupForm(itemsGroup.id)"
+                    >
+                      تعديل
+                    </button>
+                  </li>
+                  <hr class="m-0" />
+                  <li *ngIf="!itemsGroup.isDeleted">
+                    <button
+                      class="dropdown-item custom-danger"
+                      (click)="deleteItemGroup(itemsGroup.id)"
+                    >
+                      حذف
+                    </button>
+                  </li>
+                  <li *ngIf="itemsGroup.isDeleted">
+                    <button
+                      class="dropdown-item custom-danger"
+                      (click)="restoreItemGroup(itemsGroup.id)"
+                    >
+                      إلغاء الحذف
+                    </button>
+                  </li>
+                </ul>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+        <tbody *ngIf="itemsGroups?.length === 0">
+          <tr>
+            <td colspan="3" class="text-center">لا يوجد مجموعات</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<div
+  class="modal fade"
+  id="addItemGroupModal"
+  tabindex="-1"
+  aria-labelledby="addItemGroupModalLabel"
+  aria-hidden="true"
+  data-bs-backdrop="static"
+  data-bs-keyboard="false"
+>
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title" id="addItemGroupModalLabel">
+          {{ isEditMode ? "تعديل مجموعة أصناف" : "إضافة مجموعة أصناف" }}
+        </h5>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="itemGroupForm" (ngSubmit)="addItemGroupForm()">
+          <div class="row">
+            <div class="col-lg-6">
+              <div class="form-group">
+                <label class="form-label" for="name">إسم المجموعة</label>
+                <span class="text-danger fw-bold fs-5">*</span>
+                <input
+                  type="text"
+                  class="form-control shadow-none"
+                  formControlName="name"
+                  id="name"
+                  placeholder="أدخل إسم المجموعة"
+                />
+                <div
+                  *ngIf="
+                    itemGroupForm.get('name')?.invalid &&
+                    itemGroupForm.get('name')?.touched
+                  "
+                  class="text-danger"
+                >
+                  <ng-container
+                    *ngIf="itemGroupForm.get('name')?.errors?.['required']"
+                    >إسم المجموعة مطلوب</ng-container
+                  >
+                  <ng-container
+                    *ngIf="itemGroupForm.get('name')?.errors?.['minlength']"
+                    >إسم المجموعة يجب أن يكون أكثر من 3 حروف</ng-container
+                  >
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-6">
+              <div class="form-group">
+                <label class="form-label" for="mainGroupId"
+                  >المجموعة الرئيسية</label
+                >
+                <select
+                  class="form-select shadow-none"
+                  formControlName="mainGroupId"
+                  id="mainGroupId"
+                  placeholder="أدخل المجموعة الرئيسية"
+                >
+                  <option value="">اختر المجموعة الرئيسية</option>
+                  <option
+                    *ngFor="let mainGroup of mainGroups"
+                    [value]="mainGroup.id"
+                  >
+                    {{ mainGroup.name }}
+                  </option>
+                </select>
+                <div
+                  *ngIf="
+                    itemGroupForm.get('mainGroupId')?.invalid &&
+                    itemGroupForm.get('mainGroupId')?.touched
+                  "
+                  class="text-danger"
+                >
+                  <ng-container
+                    *ngIf="itemGroupForm.get('mainGroupId')?.errors?.['required']"
+                    >المجموعة الرئيسية مطلوبة</ng-container
+                  >
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-12">
+              <div class="form-group">
+                <label class="form-label" for="description">الوصف</label>
+                <textarea
+                  class="form-control shadow-none"
+                  formControlName="description"
+                  id="description"
+                  placeholder="أدخل الوصف"
+                ></textarea>
+                <div
+                  *ngIf="
+                    itemGroupForm.get('description')?.invalid &&
+                    itemGroupForm.get('description')?.touched
+                  "
+                  class="text-danger"
+                >
+                  <ng-container
+                    *ngIf="itemGroupForm.get('description')?.errors?.['required']"
+                    >الوصف مطلوب</ng-container
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="text-center mt-3">
+            <button
+              type="submit"
+              class="btn-blue"
+              [disabled]="itemGroupForm.invalid"
+            >
+              {{ isEditMode ? "تعديل المجموعة" : "إضافة المجموعة" }}
+            </button>
+            <button
+              type="button"
+              class="btn-orange mx-2"
+              data-bs-dismiss="modal"
+              (click)="resetForm()"
+            >
+              خروج
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

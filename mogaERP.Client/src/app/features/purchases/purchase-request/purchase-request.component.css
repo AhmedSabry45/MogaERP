@@ -1,0 +1,66 @@
+#list-purchase-request {
+  min-height: 100vh;
+}
+.text-blue {
+  color: var(--text-blue);
+}
+.status-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.fa-solid {
+  cursor: pointer;
+}
+.badge {
+  border-radius: 100% !important;
+  font-size: 14px !important;
+}
+.custom-badge {
+  width: 30px;
+  height: 30px;
+  line-height: 30px;
+  text-align: center;
+  border-radius: 50%;
+  font-size: 16px;
+  display: inline-block;
+  padding: 0;
+  font-weight: 500;
+  color: white;
+}
+.bg-success {
+  background-color: #52c41a !important;
+}
+.bg-danger {
+  background-color: #ff4d4d !important;
+}
+.custom-dropdown {
+  min-width: 175px;
+  color: black;
+  border: none;
+  border-radius: 2px;
+  box-shadow: 0px 2px 8px 0px #00000026;
+}
+.custom-dropdown .dropdown-item {
+  text-align: right;
+  font-size: 16px;
+  font-weight: 500;
+  transition: background-color 0.2s ease;
+  cursor: pointer;
+}
+.custom-dropdown .dropdown-item:hover {
+  background-color: #f1f1f1;
+}
+:host ::ng-deep .p-float-label {
+  width: 100%;
+}
+:host ::ng-deep .p-float-label label {
+  right: 10px;
+  left: auto;
+}
+:host ::ng-deep .p-inputtext {
+  height: 40px;
+  padding: 4px 8px;
+  font-size: 1rem;
+}

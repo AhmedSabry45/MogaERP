@@ -1,0 +1,14 @@
+#list-calls{
+    min-height: 100vh;
+}
+
+.outgoing-call {
+  color: var(--text-blue) !important;
+  font-weight: bold !important;
+}
+
+.incoming-call {
+  color: var(--second-color) !important;
+  font-weight: bold !important;
+}
+

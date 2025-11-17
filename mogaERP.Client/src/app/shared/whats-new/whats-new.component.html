@@ -1,0 +1,119 @@
+<div class="modal-backdrop fade show" *ngIf="showModal"></div>
+
+<div
+  class="modal fade"
+  id="whatsNewModal"
+  tabindex="-1"
+  aria-labelledby="whatsNewLabel"
+  aria-hidden="true"
+  [ngClass]="{ show: showModal }"
+  [ngStyle]="{ display: showModal ? 'block' : 'none' }"
+>
+  <div
+    class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable"
+  >
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title fw-bold text-primary" id="whatsNewLabel">
+          الجديد في هذا التحديث (v{{ version }})
+        </h5>
+      </div>
+
+      <div class="modal-body p-4">
+        <div class="mb-4 text-center">
+          <p>
+            إليك نظرة سريعة على أبرز التحسينات والإضافات الجديدة في هذا الإصدار
+            👇
+          </p>
+        </div>
+
+        <div class="row gy-4">
+          <div class="col-lg-6" *ngFor="let item of updates">
+            <div class="p-3 rounded border shadow-sm h-100">
+              <h5 class="text-blue fw-bold mb-2">{{ item.title }}</h5>
+              <p class="mb-0">{{ item.description }}</p>
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="p-3 rounded border shadow-sm h-100">
+              <h5 class="text-blue fw-bold mb-2">
+                تحديث إشعارات الإضافة والخصم
+              </h5>
+              <p class="mb-0">
+                تم تعديل منطق إشعارات الإضافة والخصم وربطها بالفواتير لضمان دقة
+                التسوية بين العملاء والفواتير.
+              </p>
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="p-3 rounded border shadow-sm h-100">
+              <h5 class="text-blue fw-bold mb-2">تحسين عمليات الحذف</h5>
+              <p class="mb-0">
+                أصبحت عمليات <strong>الحذف</strong> مرتبطة بما يسبقها من حركات،
+                لضمان سلامة تسلسل البيانات وعدم حدوث أخطاء في الحسابات.
+              </p>
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="p-3 rounded border shadow-sm h-100">
+              <h5 class="text-blue fw-bold mb-2">
+                تظبيط القيود اليومية للمبيعات
+              </h5>
+              <p class="mb-0">
+                تم تحسين إنشاء القيود اليومية الخاصة بالمبيعات لضمان الترحيل
+                الصحيح للحسابات.
+              </p>
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="p-3 rounded border shadow-sm h-100">
+              <h5 class="text-blue fw-bold mb-2">تحسين حركة الخزينة</h5>
+              <p class="mb-0">
+                تم إصلاح وتحسين منطق حركة الخزينة لعرض العمليات بدقة وربطها
+                بقيود اليومية.
+              </p>
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="p-3 rounded border shadow-sm h-100">
+              <h5 class="text-blue fw-bold mb-2">تحسينات على التقارير</h5>
+              <p class="mb-0">
+                تم تحسين أداء ودقة التقارير المالية وتقارير الحركة لتكون أسرع
+                وأكثر وضوحًا.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <hr class="my-4" />
+
+        <div>
+          <h5 class="fw-bold mb-3">⚙️ تحسينات عامة :</h5>
+          <ul class="list-unstyled ps-3">
+            <li class="mb-2">
+              <i class="bi bi-check-circle-fill text-success me-2"></i>
+              تحسين أداء النظام العام وتقليل زمن تحميل الصفحات.
+            </li>
+            <li class="mb-2">
+              <i class="bi bi-check-circle-fill text-success me-2"></i>
+              تحسين واجهة المستخدم لتجربة أكثر سلاسة.
+            </li>
+            <li class="mb-2">
+              <i class="bi bi-check-circle-fill text-success me-2"></i>
+              إصلاحات طفيفة على عرض البيانات داخل الجداول والنوافذ.
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="modal-footer justify-content-center">
+        <button class="btn-blue px-5" (click)="closeModal()">حسنًا</button>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,20 @@
+.compound-entry {
+  border-right: 5px solid var(--second-color) !important;
+}
+
+.normal-entry {
+  border-right: 5px solid var(--primary-color) !important;
+}
+.num-col {
+  width: 140px; /* 👈 غيّر الرقم حسب ما يناسب التصميم */
+  min-width: 140px;
+  max-width: 140px;
+  /* text-align: end !important; */
+  white-space: nowrap;
+}
+@media (max-width: 768px) {
+  .num-col {
+    width: 100px;
+    min-width: 100px;
+  }
+}

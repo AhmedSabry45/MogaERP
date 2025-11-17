@@ -1,0 +1,69 @@
+#treasury-index {
+  min-height: 100vh;
+  /* background-color: #e8e5e938; */
+  .row {
+    padding: 20px;
+    .card {
+      background-color: var(--card-bg);
+      color: var(--text-color-2);
+      border: none;
+      border-radius: 16px !important;
+      box-shadow: none !important;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      &:hover {
+        background-color: var(--card-bg);
+        i {
+          color: var(--main-color);
+        }
+      }
+      h5 {
+        font-weight: 700;
+        margin-top: 10px;
+      }
+      i {
+        font-size: 25px;
+        color: var(--second-color);
+        background-color: #3d5da721;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 50px;
+        height: 50px;
+        padding: 10px;
+        border-radius: 50%;
+        transition: 0.3s;
+      }
+    }
+  }
+}
+h3 {
+  color: var(--main-color);
+  font-weight: 600;
+}
+
+#openTreasuryReportModal .modal-xl {
+  max-width: 95%;
+}
+
+#openTreasuryReportModal .modal-content {
+  border-radius: 16px;
+  border: none;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+#openTreasuryReportModal .table th {
+  border-top: none;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+#openTreasuryReportModal .card {
+  background: transparent !important;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+#openTreasuryReportModal .card-header {
+  border-bottom: none;
+}

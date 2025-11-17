@@ -1,0 +1,15 @@
+﻿using mogaERP.Domain.Contracts.AccountingModule.AccountTree;
+using mogaERP.Domain.Contracts.HR.EmployeeAdvance;
+
+namespace mogaERP.Domain.Interfaces.HR_Module;
+public interface IVacationService
+{
+    Task<ApiResponse<PagedResponse<EmployeeVacationDto>>> GetAllEmployeeVacationsDataAsync(
+        SearchRequest searchRequest,
+        CancellationToken cancellationToken = default);
+    List<EmployeeVacationDto> GetVacationsByEmployeeId(int employeeId, SearchRequest SearchModel);
+    Task<ApiResponse<string>> AddNewEmployeeVacation(int EmployeeId, EmployeeVacationDto model, CancellationToken cancellationToken = default);
+    Task<ApiResponse<string>> EditVacation(int EmployeeId, EmployeeVacationDto model);
+    Task<ApiResponse<string>> DeleteVacation(int id, CancellationToken cancellationToken = default);
+    Task<ApiResponse<string>> ApproveEmployeeVacation(int VacationId, int EmployeeId, bool ApproveStatus);
+}

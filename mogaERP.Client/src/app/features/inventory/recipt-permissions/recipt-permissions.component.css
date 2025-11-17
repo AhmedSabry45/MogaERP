@@ -1,0 +1,7 @@
+#list-recipt-permissions {
+  min-height: 100vh;
+}
+
+.return-row {
+  border-right: 5px solid var(--second-color) !important;
+}

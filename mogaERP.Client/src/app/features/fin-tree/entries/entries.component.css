@@ -1,0 +1,7 @@
+#list-entries {
+  min-height: 100vh;
+}
+
+.from-transaction-row {
+  border-right: 5px solid var(--second-color) !important;
+}

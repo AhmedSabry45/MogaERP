@@ -1,0 +1,274 @@
+<main id="list-addition">
+  <div class="container-fluid mt-4">
+    <!-- Breadcrumb and Add Button -->
+    <div class="top">
+      <div class="d-flex justify-content-between align-items-center">
+        <nav aria-label="breadcrumb">
+          <ol
+            class="breadcrumb mb-0 justify-content-center flex-row-reverse"
+            dir="rtl"
+          >
+            <li class="breadcrumb-item active" aria-current="page">
+              إشعار إضافة
+            </li>
+            <li class="breadcrumb-item">
+              <a routerLink="/dashboard">إدارة الشركة</a>
+            </li>
+          </ol>
+        </nav>
+        <div>
+          <button
+            class="btn-blue"
+            data-bs-toggle="modal"
+            data-bs-target="#addnoticePermissionModal"
+          >
+            إضافة إشعار إضافة
+          </button>
+        </div>
+      </div>
+    </div>
+    <p-toast position="top-left"></p-toast>
+    <hr />
+
+    <!-- Search and Actions -->
+    <div class="grid-list">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div class="search-wrapper">
+          <input
+            type="text"
+            class="form-control search-input"
+            [(ngModel)]="searchTerm"
+            (ngModelChange)="search()"
+            placeholder="ابحث برقم الإشعار..."
+          />
+          <span class="search-icon">
+            <i class="bi bi-search"></i>
+          </span>
+        </div>
+        <div>
+          <button
+            class="btn btn-outline-secondary gap-1"
+            type="button"
+            (click)="toggleFilter()"
+          >
+            <i class="bi bi-funnel"></i> فلتر
+          </button>
+          <app-table-utility> </app-table-utility>
+        </div>
+      </div>
+      <div *ngIf="isFilterOpen">
+        <app-table-filter
+          [filtersConfig]="filtersConfig"
+          (filtersChanged)="applyLocalFilters($event)"
+        >
+        </app-table-filter>
+      </div>
+      <!-- Table -->
+      <table class="table table-bordered table-hover table">
+        <thead class="table-light">
+          <tr>
+            <th>رقم الاشعار</th>
+            <th>التاريخ</th>
+            <th>البنك</th>
+            <th>المبلغ</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody *ngIf="additionNotifications">
+          <tr
+            *ngFor="
+              let order of filteradditionNotifications.length
+                ? filteradditionNotifications
+                : additionNotifications;
+              trackBy: trackByAdditionNotification
+            "
+            [ngClass]="{ 'deleted-row': order.isDeleted }"
+          >
+            <td class="id">{{ order.additionNoticeNumber }}</td>
+            <td>
+              {{ order.date | date : "dd/MM/yyyy, hh:mm a" }}
+            </td>
+            <td>{{ order.bankName }}</td>
+            <td>{{ order.amount | number : "1.2-2" }} جنيه</td>
+            <td class="text-center">
+              <div class="dropdown">
+                <button
+                  class="btn p-0 border-0 bg-transparent"
+                  type="button"
+                  data-bs-toggle="dropdown"
+                  aria-expanded="false"
+                >
+                  <i
+                    class="bi bi-three-dots fs-5"
+                    style="color: var(--text-blue)"
+                  ></i>
+                </button>
+                <ul
+                  class="dropdown-menu dropdown-menu-end custom-dropdown"
+                  dir="rtl"
+                >
+                  <li>
+                    <button
+                      class="dropdown-item"
+                      (click)="generateAdditionNotificationPDFById(order.id)"
+                    >
+                      طباعة
+                    </button>
+                  </li>
+                  <hr class="m-0" />
+                  <li *ngIf="!order.isDeleted">
+                    <button
+                      class="dropdown-item"
+                      (click)="editAdditionNotification(order.id)"
+                    >
+                      تعديل
+                    </button>
+                  </li>
+                  <hr class="m-0" />
+                  <li *ngIf="!order.isDeleted">
+                    <button
+                      class="dropdown-item custom-danger"
+                      (click)="deleteAdditionNotification(order.id)"
+                    >
+                      حذف
+                    </button>
+                  </li>
+                  <li *ngIf="order.isDeleted">
+                    <button
+                      class="dropdown-item custom-danger"
+                      (click)="restoreAdditionNotification(order.id)"
+                    >
+                      الغاء الحذف
+                    </button>
+                  </li>
+                </ul>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+        <tbody *ngIf="additionNotifications?.length === 0">
+          <tr>
+            <td colspan="5" class="text-center">لا يوجد إشعارات إضافة</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<div
+  class="modal fade"
+  id="addnoticePermissionModal"
+  tabindex="-1"
+  aria-labelledby="addnoticePermissionModalLabel"
+  aria-hidden="true"
+  data-bs-backdrop="static"
+  data-bs-keyboard="false"
+>
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title" id="addnoticePermissionModalLabel">
+          {{ isEditMode ? "تعديل إشعار إضافة" : "إشعار إضافة جديد" }}
+        </h5>
+      </div>
+      <div class="modal-body">
+        <form
+          [formGroup]="addDebitNotificationForm"
+          (ngSubmit)="addAdditionNotification()"
+        >
+          <div class="p-3 mb-3">
+            <div class="row gy-3">
+              <div class="col-md-4">
+                <label class="form-label">التاريخ</label>
+                <input
+                  type="datetime-local"
+                  class="form-control shadow-none text-end"
+                  formControlName="date"
+                />
+                <div
+                  class="text-danger"
+                  *ngIf="addDebitNotificationForm.get('date')?.errors?.['notToday'] && addDebitNotificationForm.get('date')?.touched"
+                >
+                  لا يمكن اختيار تاريخ سابق
+                </div>
+              </div>
+
+              <div class="col-md-4">
+                <label class="form-label">اسم البنك</label>
+                <ng-select
+                  [items]="banks"
+                  bindLabel="name"
+                  bindValue="id"
+                  placeholder="اختر البنك"
+                  formControlName="bankId"
+                  class="text-end shadow-none w-100"
+                  [searchable]="true"
+                >
+                </ng-select>
+              </div>
+
+              <div class="col-md-4">
+                <label class="form-label">اسم الحساب</label>
+                <ng-select
+                  [items]="accounts"
+                  bindLabel="nameAR"
+                  bindValue="id"
+                  placeholder="اختر الحساب"
+                  formControlName="accountId"
+                  class="text-end shadow-none w-100"
+                  [searchable]="true"
+                >
+                </ng-select>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">المبلغ</label>
+                <input
+                  type="number"
+                  class="form-control shadow-none text-end"
+                  formControlName="amount"
+                />
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">رقم الشيك</label>
+                <input
+                  type="text"
+                  class="form-control shadow-none text-end"
+                  formControlName="checkNumber"
+                />
+              </div>
+
+              <div class="col-md-12">
+                <label class="form-label">ملاحظات</label>
+                <textarea
+                  rows="3"
+                  class="form-control shadow-none text-end"
+                  formControlName="notes"
+                ></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="text-center">
+            <button
+              type="submit"
+              class="btn-blue"
+              [disabled]="addDebitNotificationForm.invalid"
+            >
+              {{ isEditMode ? "تعديل" : "إضافة" }}
+            </button>
+            <button
+              class="btn-orange mx-2"
+              data-bs-dismiss="modal"
+              (click)="resetForm()"
+            >
+              خروج
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
