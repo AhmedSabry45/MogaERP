@@ -60,13 +60,23 @@ export class DebitNotificationsComponent {
     private messageService: MessageService
   ) {
     this.addDebitNotificationForm = this.fb.group({
-      date: [new Date().toISOString().substring(0, 10)],
+      date: [this.formatDateTimeLocal(new Date())],
       bankId: ['', Validators.required],
       accountId: ['', Validators.required],
       checkNumber: ['', Validators.required],
       amount: [0, Validators.required],
       notes: [''],
     });
+  }
+  private formatDateTimeLocal(date: Date): string {
+    const pad = (n: number) => n.toString().padStart(2, '0');
+    const yyyy = date.getFullYear();
+    const MM = pad(date.getMonth() + 1);
+    const dd = pad(date.getDate());
+    const hh = pad(date.getHours());
+    const mm = pad(date.getMinutes());
+
+    return `${yyyy}-${MM}-${dd}T${hh}:${mm}`;
   }
   ngOnInit() {
     this.loadDebitNotifications();
@@ -353,7 +363,7 @@ export class DebitNotificationsComponent {
     });
   }
   //
-  generateDebitNotificationPDFById(id: number) {}
+  generateDebitNotificationPDFById(id: number) { }
   get math() {
     return Math;
   }

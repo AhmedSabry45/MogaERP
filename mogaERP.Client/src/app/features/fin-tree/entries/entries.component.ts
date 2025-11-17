@@ -81,12 +81,22 @@ export class EntriesComponent {
     private messageService: MessageService
   ) {
     this.addEntryForm = this.fb.group({
-      restrictionDate: [new Date().toISOString().substring(0, 10)],
+      restrictionDate: [this.formatDateTimeLocal(new Date()), Validators.required],
       restrictionType: ['', Validators.required],
       accountingGuidance: ['', Validators.required],
       description: ['', Validators.required],
       details: this.fb.array([this.createdetilsGroup()]),
     });
+  }
+  private formatDateTimeLocal(date: Date): string {
+    const pad = (n: number) => n.toString().padStart(2, '0');
+    const yyyy = date.getFullYear();
+    const MM = pad(date.getMonth() + 1);
+    const dd = pad(date.getDate());
+    const hh = pad(date.getHours());
+    const mm = pad(date.getMinutes());
+
+    return `${yyyy}-${MM}-${dd}T${hh}:${mm}`;
   }
   createdetilsGroup(): FormGroup {
     const group = this.fb.group({
@@ -459,7 +469,7 @@ export class EntriesComponent {
     });
   }
   //
-  generateEntryPDFById(id: number) {}
+  generateEntryPDFById(id: number) { }
   get math() {
     return Math;
   }

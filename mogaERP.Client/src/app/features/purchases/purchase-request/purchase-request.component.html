@@ -417,11 +417,11 @@
             </button>
             <button
               type="button"
-              class="btn-orange mx-2"
+              class="btn btn-danger mx-2"
               data-bs-dismiss="modal"
               (click)="resetForm()"
             >
-              خروج
+              إغلاق
             </button>
           </div>
         </form>
@@ -718,6 +718,10 @@
       <div class="col-md-6 mb-2">
         <strong>تاريخ الطلب:</strong>
         {{ requestData?.requestDate | date : "yyyy-MM-dd" }}
+      </div>
+      <div class="col-md-6 mb-2">
+        <strong>الوقت:</strong>
+        {{ requestData?.requestDate | date : "HH:mm" }}
       </div>
       <div class="col-md-6 mb-2">
         <strong>المخزن:</strong> {{ getStoreName(requestData?.storeId) }}

@@ -467,11 +467,6 @@ export class PriceQoutationsComponent implements OnInit {
   //
   resetForm() {
     // this.priceQuotationForm.reset();
-    const now = new Date();
-    const pad = (n: number) => n.toString().padStart(2, '0');
-    const formattedNow = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}`;
-
-    this.priceQuotationForm.get('quotationDate')?.setValue(formattedNow);
     this.priceQuotationForm.get('supplierId')?.setValue(null);
     this.priceQuotationForm.get('notes')?.setValue('');
     this.items.clear();

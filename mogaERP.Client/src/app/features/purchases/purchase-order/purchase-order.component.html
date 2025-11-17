@@ -441,11 +441,11 @@
               {{ isEditMode ? "حفظ التعديلات" : "إضافة أمر توريد " }}
             </button>
             <button
-              class="btn-orange mx-2"
+              class="btn btn-danger mx-2"
               data-bs-dismiss="modal"
               (click)="resetForm()"
             >
-              خروج
+              إغلاق
             </button>
           </div>
         </form>
@@ -483,6 +483,10 @@
           <div class="mt-1 col-md-6">
             <strong>التاريخ: </strong>
             {{ purchaseDataForPrint?.orderDate | date : "yyyy-MM-dd" }}
+          </div>
+          <div class="col-md-6 mb-2">
+            <strong>الوقت:</strong>
+            {{ purchaseDataForPrint?.orderDate | date : "HH:mm" }}
           </div>
           <div class="mt-1 col-md-6">
             <strong>اسم المورد:</strong>

@@ -501,11 +501,11 @@
           إضافة إذن
         </button>
         <button
-          class="btn-orange mx-2"
+          class="btn btn-danger mx-2"
           data-bs-dismiss="modal"
           (click)="resetForm()"
         >
-          خروج
+          إغلاق
         </button>
       </div>
     </div>
@@ -535,7 +535,12 @@
       </div>
       <div class="row mt-3">
         <div class="col-md-6 mb-2">
-          <strong>التاريخ:</strong> {{ exchangePermissionData?.permissionDate }}
+          <strong>التاريخ:</strong>
+          {{ exchangePermissionData?.permissionDate | date : "yyyy-MM-dd" }}
+        </div>
+        <div class="col-md-6 mb-2">
+          <strong>الوقت:</strong>
+          {{ exchangePermissionData?.permissionDate | date : "HH:mm" }}
         </div>
         <div class="col-md-6 mb-2">
           <strong>رقم طلب الصرف:</strong>

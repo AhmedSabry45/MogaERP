@@ -454,11 +454,11 @@
               {{ isEditMode ? "تعديل" : "إضافة" }} قيود يومية
             </button>
             <button
-              class="btn-orange mx-2"
+              class="btn btn-danger mx-2"
               data-bs-dismiss="modal"
               (click)="resetForm()"
             >
-              خروج
+              إغلاق
             </button>
           </div>
         </form>
@@ -493,6 +493,12 @@
             <strong>تاريخ القيد : </strong>
             <span>{{
               selectedRestriction?.restrictionDate | date : "yyyy-MM-dd"
+            }}</span>
+          </div>
+          <div class="col-lg-4">
+            <strong>وقت القيد : </strong>
+            <span>{{
+              selectedRestriction?.restrictionDate | date : "HH:mm"
             }}</span>
           </div>
           <div class="col-lg-4">

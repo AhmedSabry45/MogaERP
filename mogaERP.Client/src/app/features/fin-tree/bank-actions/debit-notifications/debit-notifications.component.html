@@ -109,15 +109,6 @@
                   class="dropdown-menu dropdown-menu-end custom-dropdown"
                   dir="rtl"
                 >
-                  <li>
-                    <button
-                      class="dropdown-item"
-                      (click)="generateDebitNotificationPDFById(order.id)"
-                    >
-                      طباعة
-                    </button>
-                  </li>
-                  <hr class="m-0" />
                   <li *ngIf="!order.isDeleted">
                     <button
                       class="dropdown-item"
@@ -310,11 +301,11 @@
               {{ isEditMode ? "تعديل إشعار خصم" : "إضافة إشعار خصم" }}
             </button>
             <button
-              class="btn-orange mx-2"
+              class="btn btn-danger mx-2"
               data-bs-dismiss="modal"
               (click)="resetForm()"
             >
-              خروج
+              إغلاق
             </button>
           </div>
         </form>

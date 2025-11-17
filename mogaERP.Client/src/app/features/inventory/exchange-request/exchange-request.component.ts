@@ -68,7 +68,7 @@ export class ExchangeRequestComponent {
   ) {
     this.exchangePermissionForm = this.fb.group({
       date: [
-        new Date().toISOString().substring(0, 10),
+        this.formatDateTimeLocal(new Date()),
         [Validators.required, todayDateValidator],
       ],
       type: [null, Validators.required],
@@ -76,6 +76,16 @@ export class ExchangeRequestComponent {
       items: this.fb.array([this.createItemGroup()]),
       notes: [''],
     });
+  }
+  private formatDateTimeLocal(date: Date): string {
+    const pad = (n: number) => n.toString().padStart(2, '0');
+    const yyyy = date.getFullYear();
+    const MM = pad(date.getMonth() + 1);
+    const dd = pad(date.getDate());
+    const hh = pad(date.getHours());
+    const mm = pad(date.getMinutes());
+
+    return `${yyyy}-${MM}-${dd}T${hh}:${mm}`;
   }
   ngOnInit() {
     this.loadExchangeRequests();
@@ -168,8 +178,8 @@ export class ExchangeRequestComponent {
                     p === 'Pending'
                       ? 'قيد الانتظار'
                       : p === 'Approved'
-                      ? ' تمت الموافقة'
-                      : p,
+                        ? ' تمت الموافقة'
+                        : p,
                   value: p,
                 })),
               },

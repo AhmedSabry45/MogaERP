@@ -410,11 +410,11 @@
           {{ isEditMode ? "تعديل طلب صرف" : "إضافة طلب صرف" }}
         </button>
         <button
-          class="btn-orange mx-2"
+          class="btn btn-danger mx-2"
           data-bs-dismiss="modal"
           (click)="resetForm()"
         >
-          خروج
+          إغلاق
         </button>
       </div>
     </div>
@@ -442,14 +442,20 @@
       </div>
 
       <div class="row">
-        <div class="col-lg-6">
-          <div class="mb-4">
+        <div class="col-lg-4">
+          <div class="mb-6">
             <strong>التاريخ:</strong>
             {{ savedExchangeRequest?.date | date : "yyyy-MM-dd" }}
           </div>
         </div>
+        <div class="col-lg-4">
+          <div class="mb-6">
+            <strong>الوقت:</strong>
+            {{ savedExchangeRequest?.date | date : "HH:mm" }}
+          </div>
+        </div>
 
-        <div class="col-lg-6">
+        <div class="col-lg-4">
           <div class="mb-4">
             <strong>جهة الطلب:</strong>
             {{ savedExchangeRequest?.targetName }}

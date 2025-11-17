@@ -61,7 +61,7 @@ export class ProjectsManagementComponent implements OnInit {
   ) {
     this.addProjectForm = this.fb.group({
       name: ['', Validators.required],
-      startDate: ['', Validators.required],
+      startDate: [this.formatDate(new Date()), Validators.required],
       endDate: ['', Validators.required],
       budget: [0, Validators.required],
       customerId: [null],
@@ -87,6 +87,13 @@ export class ProjectsManagementComponent implements OnInit {
     { status: 'OnHold', label: 'متوقف مؤقتًا' },
     { status: 'Cancelled', label: 'ملغي' },
   ];
+  private formatDate(date: Date): string {
+    const pad = (n: number) => n.toString().padStart(2, '0');
+    const yyyy = date.getFullYear();
+    const MM = pad(date.getMonth() + 1);
+    const dd = pad(date.getDate());
+    return `${yyyy}-${MM}-${dd}`;
+  }
 
   // OnInit
   ngOnInit(): void {
@@ -324,8 +331,8 @@ export class ProjectsManagementComponent implements OnInit {
 
         this.addProjectForm.patchValue({
           name: this.projectData.name,
-          startDate: this.projectData.startDate,
-          endDate: this.projectData.endDate,
+          startDate: this.projectData.startDate.split('T')[0],
+          endDate: this.projectData.endDate?.split('T')[0],
           budget: this.projectData.budget,
           customerId: this.projectData.customerId,
           description: this.projectData.description,
@@ -334,7 +341,6 @@ export class ProjectsManagementComponent implements OnInit {
           image: null,
           attachments: [],
         });
-
         const detailsModalEl = document.getElementById('projectDetailsModal');
         const detailsModal = bootstrap.Modal.getInstance(detailsModalEl!);
         detailsModal?.hide();

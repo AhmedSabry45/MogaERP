@@ -560,11 +560,11 @@
             </button>
             <button
               type="button"
-              class="btn-orange mx-2"
+              class="btn btn-danger mx-2"
               data-bs-dismiss="modal"
               (click)="resetForm()"
             >
-              خروج
+              إغلاق
             </button>
             <!-- <button type="button" class="btn-orange px-5 mx-2" (click)="printJournalEntry()">طباعة القيد</button>
                         <button type="button" class="btn btn-warning px-5 mx-2" (click)="printAdditionPermission()">طباعة إذن اللإضافة</button> -->
@@ -602,7 +602,11 @@
           <div class="col-6">
             <p>
               <strong>التاريخ:</strong>
-              {{ savedOrderData?.permissionDate || "---" }}
+              {{ savedOrderData?.permissionDate | date : "yyyy-MM-dd" }}
+            </p>
+            <p>
+              <strong>الوقت:</strong>
+              {{ savedOrderData?.permissionDate | date : "HH:mm" }}
             </p>
             <p>
               <strong>اسم المورد:</strong>

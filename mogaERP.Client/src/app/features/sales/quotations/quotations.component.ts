@@ -78,7 +78,7 @@ export class QuotationsComponent {
   ) {
     this.quotationForm = this.fb.group({
       quotationDate: [
-        new Date().toISOString().substring(0, 10),
+        this.formatDateTimeLocal(new Date()),
         [Validators.required, todayDateValidator],
       ],
       customerId: [null, Validators.required],
@@ -117,6 +117,16 @@ export class QuotationsComponent {
       const group = control as FormGroup;
       this.setupTotalCalculation(group);
     });
+  }
+  private formatDateTimeLocal(date: Date): string {
+    const pad = (n: number) => n.toString().padStart(2, '0');
+    const yyyy = date.getFullYear();
+    const MM = pad(date.getMonth() + 1);
+    const dd = pad(date.getDate());
+    const hh = pad(date.getHours());
+    const mm = pad(date.getMinutes());
+
+    return `${yyyy}-${MM}-${dd}T${hh}:${mm}`;
   }
   //
   setupTotalCalculation(group: FormGroup) {
@@ -328,11 +338,9 @@ export class QuotationsComponent {
       next: (res: any) => {
         this.quotation = res.result;
         console.log(this.quotation);
-        const dateOnly = this.quotation?.quotationDate
-          ? this.quotation.quotationDate.split('T')[0]
-          : null;
+
         this.quotationForm.patchValue({
-          quotationDate: dateOnly,
+          quotationDate: this.quotation.quotationDate,
           customerId: this.quotation.customerData.id,
           description: this.quotation.description,
           validityPeriod: this.quotation.validityPeriod,

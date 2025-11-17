@@ -465,7 +465,14 @@
     </div>
 
     <div class="mb-2">
-      <strong>تحريرًا في:</strong> {{ printedPermission?.date }}
+      <strong>تحريرًا في:</strong>
+      {{ printedPermission?.date | date : "yyyy-MM-dd" }}
+    </div>
+    <div class="mb-2">
+      <strong>الوقت:</strong>
+      {{
+        printedPermission?.dailyRestriction?.restrictionDate | date : "HH:mm"
+      }}
     </div>
 
     <div class="row mb-2">

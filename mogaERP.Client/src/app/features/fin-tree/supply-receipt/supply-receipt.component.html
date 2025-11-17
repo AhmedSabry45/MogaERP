@@ -461,7 +461,15 @@
       </div>
 
       <div class="mb-2">
-        <strong>تحريرًا في:</strong> {{ printedSupplyReceipt?.date }}
+        <strong>تحريرًا في:</strong>
+        {{ printedSupplyReceipt?.date | date : "yyyy-MM-dd" }}
+      </div>
+      <div class="mb-2">
+        <strong>الوقت:</strong>
+        {{
+          printedSupplyReceipt?.dailyRestriction?.restrictionDate
+            | date : "HH:mm"
+        }}
       </div>
 
       <div class="row mb-2">

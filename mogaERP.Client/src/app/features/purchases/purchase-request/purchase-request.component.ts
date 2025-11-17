@@ -482,10 +482,5 @@ export class PurchaseRequestComponent {
     this.purchaseRequestForm.reset();
     this.isEditMode = false;
     this.currentPurchaseRequestId = null;
-    const now = new Date();
-    const pad = (n: number) => n.toString().padStart(2, '0');
-    const formattedNow = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}`;
-
-    this.purchaseRequestForm.get('requestDate')?.setValue(formattedNow);
   }
 }

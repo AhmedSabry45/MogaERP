@@ -73,7 +73,7 @@ export class ExchangePermissionsComponent implements OnInit {
   ) {
     this.addPermissionForm = this.fb.group({
       permissionDate: [
-        new Date().toISOString().substring(0, 10),
+        this.formatDateTimeLocal(new Date()),
         [Validators.required, todayDateValidator],
       ],
       storeId: [null, Validators.required],
@@ -116,6 +116,16 @@ export class ExchangePermissionsComponent implements OnInit {
           });
         }
       });
+  }
+  private formatDateTimeLocal(date: Date): string {
+    const pad = (n: number) => n.toString().padStart(2, '0');
+    const yyyy = date.getFullYear();
+    const MM = pad(date.getMonth() + 1);
+    const dd = pad(date.getDate());
+    const hh = pad(date.getHours());
+    const mm = pad(date.getMinutes());
+
+    return `${yyyy}-${MM}-${dd}T${hh}:${mm}`;
   }
   ngOnInit() {
     this.loadExchangePermissions();
@@ -286,10 +296,12 @@ export class ExchangePermissionsComponent implements OnInit {
       next: (data: any) => {
         this.permission = data.result;
         console.log('Permission:', this.permission);
+        const permissionDate = this.permission.permissionDate;
+        const formattedDate = permissionDate ? permissionDate.substring(0, 16) : null
         this.addPermissionForm.patchValue({
           supplierId: this.permission.supplierId,
           documentNumber: this.permission.documentNumber,
-          permissionDate: this.permission.permissionDate,
+          permissionDate: formattedDate,
           notes: this.permission.notes,
           items: this.permission.items,
           storeId: this.permission.storeId,

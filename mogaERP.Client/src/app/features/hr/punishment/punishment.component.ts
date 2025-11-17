@@ -42,9 +42,19 @@ export class PunishmentComponent implements OnInit {
       staffId: ['', Validators.required],
       punishmentType: ['', Validators.required],
       reason: ['', Validators.required],
-      date: ['', Validators.required],
+      date: [this.formatDateTimeLocal(new Date()), Validators.required],
       deductionAmount: [{ value: 0, disabled: true }],
     });
+  }
+  private formatDateTimeLocal(date: Date): string {
+    const pad = (n: number) => n.toString().padStart(2, '0');
+    const yyyy = date.getFullYear();
+    const MM = pad(date.getMonth() + 1);
+    const dd = pad(date.getDate());
+    const hh = pad(date.getHours());
+    const mm = pad(date.getMinutes());
+
+    return `${yyyy}-${MM}-${dd}T${hh}:${mm}`;
   }
 
   ngOnInit(): void {
@@ -176,7 +186,7 @@ export class PunishmentComponent implements OnInit {
           staffId: p.staffId,
           punishmentType: p.punishmentType,
           reason: p.deductionReason || p.notes || '',
-          date: p.punishmentDate ? p.punishmentDate.split('T')[0] : '',
+          date: p.punishmentDate,
           deductionAmount: p.deductionAmount,
         });
         console.log('Form patched with punishment data:', this.addPunishmentForm.value);

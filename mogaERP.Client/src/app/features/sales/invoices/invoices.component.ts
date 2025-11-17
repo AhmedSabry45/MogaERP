@@ -78,7 +78,7 @@ export class InvoicesComponent {
     this.invoiceForm = this.fb.group({
       hasQuotation: [true, Validators.required],
       invoiceDate: [
-        new Date().toISOString().substring(0, 10),
+        this.formatDateTimeLocal(new Date()),
         [Validators.required, todayDateValidator],
       ],
       quotationId: [null],
@@ -117,6 +117,16 @@ export class InvoicesComponent {
       const group = control as FormGroup;
       this.setupTotalCalculation(group);
     });
+  }
+  private formatDateTimeLocal(date: Date): string {
+    const pad = (n: number) => n.toString().padStart(2, '0');
+    const yyyy = date.getFullYear();
+    const MM = pad(date.getMonth() + 1);
+    const dd = pad(date.getDate());
+    const hh = pad(date.getHours());
+    const mm = pad(date.getMinutes());
+
+    return `${yyyy}-${MM}-${dd}T${hh}:${mm}`;
   }
   //
   setupTotalCalculation(group: FormGroup) {
@@ -361,11 +371,8 @@ export class InvoicesComponent {
       next: (res: any) => {
         this.invoice = res.result;
         console.log(this.invoice);
-        const dateOnly = this.invoice?.invoiceDate
-          ? this.invoice.invoiceDate.split('T')[0]
-          : null;
         this.invoiceForm.patchValue({
-          invoiceDate: dateOnly,
+          invoiceDate: this.invoice.invoiceDate,
           customerId: this.invoice.customerId,
           storeId: this.invoice.storeId,
           quotationId: this.invoice.quotationId,

@@ -567,11 +567,11 @@
             </button>
             <button
               type="button"
-              class="btn-orange mx-2"
+              class="btn btn-danger mx-2"
               data-bs-dismiss="modal"
               (click)="resetForm()"
             >
-              خروج
+              إغلاق
             </button>
           </div>
         </form>
@@ -593,6 +593,11 @@
         <small class="t-b">
           <span class="fw-bold">تاريخ الفاتورة</span> :
           {{ invoiceData?.invoiceDate | date : "dd/MM/yyyy" }}
+        </small>
+        <br />
+        <small class="t-b">
+          <span class="fw-bold">وقت الفاتورة</span> :
+          {{ invoiceData?.invoiceDate | date : "HH:mm" }}
         </small>
       </div>
 

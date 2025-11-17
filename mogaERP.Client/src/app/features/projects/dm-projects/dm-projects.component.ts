@@ -13,7 +13,7 @@ declare var bootstrap: any;
   selector: 'app-dm-projects',
   templateUrl: './dm-projects.component.html',
   styleUrl: './dm-projects.component.css',
-  providers : [MessageService]
+  providers: [MessageService]
 })
 export class DmProjectsComponent {
   userName: string = '';
@@ -51,7 +51,7 @@ export class DmProjectsComponent {
   //
   contractForm!: FormGroup;
   campaignForm!: FormGroup;
-  spendForm!:FormGroup;
+  spendForm!: FormGroup;
   //
   selectedFiles: File[] = [];
   //
@@ -67,11 +67,11 @@ export class DmProjectsComponent {
   isFilterOpen: boolean = false;
   private filtersInitialized = false;
 
-  constructor(private fb: FormBuilder , private projectService : ProjectsService , private sysSettingsService : SysSettingsService ,  private messageService : MessageService , private hrService : HrService){
+  constructor(private fb: FormBuilder, private projectService: ProjectsService, private sysSettingsService: SysSettingsService, private messageService: MessageService, private hrService: HrService) {
     this.contractForm = this.fb.group({
       customerId: [null, Validators.required],
       firstContractDate: [null, Validators.required],
-      contractFrom: [null, Validators.required],
+      contractFrom: [this.formatDate(new Date()), Validators.required],
       contractTo: [null, Validators.required],
       managementFees: [0, [Validators.required, Validators.min(0)]],
       adsBudget: [0, [Validators.required, Validators.min(0)]],
@@ -86,7 +86,7 @@ export class DmProjectsComponent {
       campaignNumber: ['', Validators.required],
       type: ['Awareness', Validators.required],
       dailyCost: [0, [Validators.required, Validators.min(0)]],
-      startDate: [null, Validators.required],
+      startDate: [new Date().toISOString().split('T')[0], Validators.required],
       endDate: [null],
       campaignBudgetBeforeTax: [0, [Validators.required, Validators.min(0)]],
     });
@@ -99,6 +99,14 @@ export class DmProjectsComponent {
 
     this.addSocialLink();
   }
+  private formatDate(date: Date): string {
+    const pad = (n: number) => n.toString().padStart(2, '0');
+    const yyyy = date.getFullYear();
+    const MM = pad(date.getMonth() + 1);
+    const dd = pad(date.getDate());
+    return `${yyyy}-${MM}-${dd}`;
+  }
+
   get socialLinks(): FormArray {
     return this.contractForm.get('socialLinks') as FormArray;
   }
@@ -124,28 +132,28 @@ export class DmProjectsComponent {
     this.loadFormData();
     this.filterForm = this.fb.group({});
     this.filterForm.valueChanges.subscribe(values => {
-    this.filtersChanged.emit(values);
-});
+      this.filtersChanged.emit(values);
+    });
   }
   loadProjects() {
-    this.projectService.getCampaignContracts(this.currentPage, this.pageSize, this.searchTerm).subscribe((res:any) => {
+    this.projectService.getCampaignContracts(this.currentPage, this.pageSize, this.searchTerm).subscribe((res: any) => {
       this.campaigns = res.result;
       this.totalCount = res.result.totalCount;
-      console.log('Projects' ,this.campaigns);
-         if (!this.filtersInitialized) {
-          const responsibleNames = Array.from(new Set(this.campaigns.map((t: { responsibleName: any; }) => t?.responsibleName).filter(Boolean)));
-          this.filtersConfig = [
-            { key: 'responsibleName', type: 'select', label: 'المسؤول', options: responsibleNames.map(s => ({ name: s, value: s })) },
-          ];
+      console.log('Projects', this.campaigns);
+      if (!this.filtersInitialized) {
+        const responsibleNames = Array.from(new Set(this.campaigns.map((t: { responsibleName: any; }) => t?.responsibleName).filter(Boolean)));
+        this.filtersConfig = [
+          { key: 'responsibleName', type: 'select', label: 'المسؤول', options: responsibleNames.map(s => ({ name: s, value: s })) },
+        ];
 
-          this.filtersConfig.forEach(f => {
-            if (!this.filterForm.contains(f.key)) {
-              this.filterForm.addControl(f.key, this.fb.control(''));
-            }
-          });
+        this.filtersConfig.forEach(f => {
+          if (!this.filterForm.contains(f.key)) {
+            this.filterForm.addControl(f.key, this.fb.control(''));
+          }
+        });
 
-          this.filtersInitialized = true;
-        }
+        this.filtersInitialized = true;
+      }
     });
   }
 
@@ -176,14 +184,14 @@ export class DmProjectsComponent {
     return project.id;
   }
 
-  loadFormData(){
-    this.sysSettingsService.getCustomers(1 , 100 , '' , true).subscribe((res : any)=> {
+  loadFormData() {
+    this.sysSettingsService.getCustomers(1, 100, '', true).subscribe((res: any) => {
       this.allCustomers = res.result.data;
-      console.log('Customers' ,this.allCustomers);
+      console.log('Customers', this.allCustomers);
     })
-    this.hrService.getEmployees(1 , 100 , '' , true).subscribe((res : any)=> {
+    this.hrService.getEmployees(1, 100, '', true).subscribe((res: any) => {
       this.allResponsibles = res.result.data.filter((e: any) => e.jobDepartmentName === 'التسويق');
-      console.log('Responsibles' ,this.allResponsibles);
+      console.log('Responsibles', this.allResponsibles);
     })
   }
 
@@ -385,7 +393,7 @@ export class DmProjectsComponent {
 
   generateProjectPDFById(id: number) {
   }
-  resetForm(){
+  resetForm() {
     this.contractForm.reset();
     this.campaignForm.reset();
     this.attachments.clear();
@@ -394,17 +402,17 @@ export class DmProjectsComponent {
 
   //filter
 
-applyLocalFilters(filters: { [key: string]: any }) {
-  this.filtercampaigns = this.campaigns.filter((campaign: any) => {
-    let matches = true;
+  applyLocalFilters(filters: { [key: string]: any }) {
+    this.filtercampaigns = this.campaigns.filter((campaign: any) => {
+      let matches = true;
 
-    if (filters['responsibleName']) {
-      matches = matches && campaign.responsibleName === filters['responsibleName'];
-    }
-    return matches;
-  });
-}
-toggleFilter() {
-  this.isFilterOpen = !this.isFilterOpen;
-}
+      if (filters['responsibleName']) {
+        matches = matches && campaign.responsibleName === filters['responsibleName'];
+      }
+      return matches;
+    });
+  }
+  toggleFilter() {
+    this.isFilterOpen = !this.isFilterOpen;
+  }
 }

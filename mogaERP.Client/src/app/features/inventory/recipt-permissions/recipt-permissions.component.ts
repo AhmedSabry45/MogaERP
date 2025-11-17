@@ -85,7 +85,7 @@ export class ReciptPermissionsComponent {
     this.addPermissionForm = this.fb.group({
       documentNumber: ['', Validators.required],
       permissionDate: [
-        new Date().toISOString().substring(0, 10),
+        this.formatDateTimeLocal(new Date()),
         [Validators.required, todayDateValidator],
       ],
       storeId: [null, Validators.required],
@@ -95,6 +95,16 @@ export class ReciptPermissionsComponent {
       notes: [''],
       items: this.fb.array([this.createItemGroup()]),
     });
+  }
+  private formatDateTimeLocal(date: Date): string {
+    const pad = (n: number) => n.toString().padStart(2, '0');
+    const yyyy = date.getFullYear();
+    const MM = pad(date.getMonth() + 1);
+    const dd = pad(date.getDate());
+    const hh = pad(date.getHours());
+    const mm = pad(date.getMinutes());
+
+    return `${yyyy}-${MM}-${dd}T${hh}:${mm}`;
   }
   ngOnInit(): void {
     this.loadReciptPermissions();
@@ -347,14 +357,17 @@ export class ReciptPermissionsComponent {
             })
           );
         });
+        const permissionDate = this.permission.permissionDate;
+        const formattedDate = permissionDate ? permissionDate.substring(0, 16) : null
         this.addPermissionForm.patchValue({
           supplierId: this.permission.supplierId,
           documentNumber: this.permission.documentNumber,
-          permissionDate: this.permission.permissionDate,
           notes: this.permission.notes,
           storeId: this.permission.storeId,
           purchaseOrderId: this.permission.purchaseOrderId,
+          permissionDate: formattedDate,
         });
+        console.log("fd", this.permission.permissionDate)
         const modal = new bootstrap.Modal(
           document.getElementById('addReciptPermissionModal')!
         );

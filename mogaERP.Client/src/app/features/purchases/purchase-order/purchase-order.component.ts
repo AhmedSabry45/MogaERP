@@ -466,11 +466,6 @@ export class PurchaseOrderComponent implements OnInit {
     this.purchaseOrderForm.reset();
     this.items.clear();
     this.addItemRow();
-    const now = new Date();
-    const pad = (n: number) => n.toString().padStart(2, '0');
-    const formattedNow = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}`;
-
-    this.purchaseOrderForm.get('orderDate')?.setValue(formattedNow);
   }
   //
   setupQuotationSelectionListener() {

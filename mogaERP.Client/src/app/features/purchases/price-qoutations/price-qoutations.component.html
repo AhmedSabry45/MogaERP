@@ -444,11 +444,11 @@
               {{ isEditMode ? "حفظ التعديلات" : "إضافة عرض سعر" }}
             </button>
             <button
-              class="btn-orange mx-2"
+              class="btn btn-danger mx-2"
               data-bs-dismiss="modal"
               (click)="resetForm()"
             >
-              خروج
+              إغلاق
             </button>
           </div>
         </form>
@@ -573,8 +573,8 @@
         <button type="button" class="btn btn-primary" (click)="printOffers()">
           طباعة
         </button>
-        <button type="button" class="btn-orange" data-bs-dismiss="modal">
-          خروج
+        <button type="button" class="btn btn-danger" data-bs-dismiss="modal">
+          إغلاق
         </button>
       </div>
     </div>
@@ -597,6 +597,7 @@
         <div>
           <strong>التاريخ:</strong> {{ quotationDate | date : "yyyy-MM-dd" }}
         </div>
+        <div><strong>الوقت:</strong> {{ quotationDate | date : "HH:mm" }}</div>
       </div>
     </div>
 
