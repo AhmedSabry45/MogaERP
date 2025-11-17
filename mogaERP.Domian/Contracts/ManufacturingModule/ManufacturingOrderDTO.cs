@@ -75,7 +75,7 @@ public class ManufacturingOrderOperationResponse
     public int OperationTemplateId { get; set; }
     public string OperationName { get; set; }
     public int Sequence { get; set; }
-    public int? ExpectedHours { get; set; }
+    public double? ExpectedHours { get; set; }
     public ManufacturingOperationStatus Status { get; set; }
     public DateTime? StartedAt { get; set; }
     public DateTime? EndedAt { get; set; }

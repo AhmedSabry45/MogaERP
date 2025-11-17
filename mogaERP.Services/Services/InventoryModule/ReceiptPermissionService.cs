@@ -740,26 +740,19 @@ public class ReceiptPermissionService(IUnitOfWork unitOfWork, IDailyRestrictionS
                 var sourceStore = await _unitOfWork.Repository<Store>().GetByIdAsync(targetId ?? 0, cancellationToken);
                 return sourceStore is not null ? (sourceStore.Id, sourceStore.Name, sourceStore.AccountId) : (null, string.Empty, null);
 
-            case ReceiptType.InventoryIncrease:
+            case ReceiptType.Manufacturing:
                 var store = await _unitOfWork.Repository<Store>().GetByIdAsync(storeId, cancellationToken);
-                return store is not null ? (store.Id, store.Name, store.AccountId) : (null, string.Empty, null);
+                if (store != null)
+                    return (store.Id, store.Name, store.AccountId);
+                return (null, string.Empty, null);
+
+            case ReceiptType.InventoryIncrease:
+                var storeIncrease = await _unitOfWork.Repository<Store>().GetByIdAsync(storeId, cancellationToken);
+                return storeIncrease is not null ? (storeIncrease.Id, storeIncrease.Name, storeIncrease.AccountId) : (null, string.Empty, null);
 
             case ReceiptType.SalesReturn:
                 var customer = await _unitOfWork.Repository<Customer>().GetByIdAsync(targetId ?? 0, cancellationToken);
-                if (customer == null)
-                {
-                    _logger.LogWarning("العميل غير موجود: {TargetId}", targetId);
-                    return (null, string.Empty, null);
-                }
-
-                if (!customer.AccountId.HasValue || customer.AccountId.Value == 0)
-                {
-                    _logger.LogWarning("حساب العميل {CustomerName} غير مرتبط", customer.Name);
-                    return (null, string.Empty, null);
-                }
-
-                _logger.LogInformation("تم تحديد العميل: {CustomerName}, الحساب: {AccountId}", customer.Name, customer.AccountId);
-                return (customer.Id, customer.Name, customer.AccountId);
+                return customer is not null ? (customer.Id, customer.Name, customer.AccountId) : (null, string.Empty, null);
             default:
                 return (null, "N/A", null);
         }

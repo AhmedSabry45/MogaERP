@@ -103,34 +103,47 @@ public class ProductService : IProductService
             var productRepo = _unitOfWork.Repository<Product>();
             var bomRepo = _unitOfWork.Repository<BillOfMaterial>();
             var opRepo = _unitOfWork.Repository<ProductionOperationTemplate>();
+            var itemRepo = _unitOfWork.Repository<Item>();
 
+            // جلب المنتج
             var product = await productRepo.GetByIdAsync(id, cancellationToken);
             if (product == null || product.IsDeleted)
                 return ApiResponse<string>.Failure(AppErrors.NotFound);
 
+            // التحقق من البيانات
             if (string.IsNullOrWhiteSpace(request.ProductName))
                 return ApiResponse<string>.Failure(new ErrorModel("اسم المنتج مطلوب", AppStatusCode.Failed));
 
             if (request.UnitId <= 0)
                 return ApiResponse<string>.Failure(new ErrorModel("وحدة القياس مطلوبة", AppStatusCode.Failed));
 
+            // تحديث بيانات المنتج
             product.ProductName = request.ProductName.Trim();
             product.UnitId = request.UnitId;
+            productRepo.Update(product);
 
-            var itemRepo = _unitOfWork.Repository<Item>();
+            // تحديث الـ Item المرتبط
             var item = await itemRepo.GetByIdAsync(product.ItemId, cancellationToken);
             if (item != null)
             {
                 item.Name = request.ProductName.Trim();
                 item.UnitId = request.UnitId;
-
                 itemRepo.Update(item);
             }
 
-            var oldBoms = await bomRepo.ListAsync(new BillOfMaterialSpecification(id), cancellationToken);
-            if (oldBoms.Any())
-                bomRepo.RemoveRange(oldBoms);
+            // ============================
+            // حذف BOMs القديمة بطريقة Detached
+            // ============================
+            var oldBoms = (await bomRepo.ListAsync(new BillOfMaterialSpecification(id), cancellationToken))
+                          .AsQueryable().AsNoTracking().ToList();
 
+            foreach (var oldBom in oldBoms)
+            {
+                var detachedBom = new BillOfMaterial { Id = oldBom.Id };
+                bomRepo.Remove(detachedBom);
+            }
+
+            // إضافة BOMs جديدة
             if (request.BillOfMaterials?.Any() == true)
             {
                 foreach (var bom in request.BillOfMaterials)
@@ -143,19 +156,23 @@ public class ProductService : IProductService
                         Quantity = bom.Quantity,
                         LossPercentage = bom.LossPercentage,
                         Notes = bom.Notes
-
                     }, cancellationToken);
                 }
             }
 
-            var oldOps = await opRepo.ListAsync(
-                new ProductionOperationTemplateSpecification(id),
-                cancellationToken
-            );
+            // ============================
+            // حذف Operations القديمة بطريقة Detached
+            // ============================
+            var oldOps = (await opRepo.ListAsync(new ProductionOperationTemplateSpecification(id), cancellationToken))
+                         .AsQueryable().AsNoTracking().ToList();
 
-            if (oldOps.Any())
-                opRepo.RemoveRange(oldOps);
+            foreach (var oldOp in oldOps)
+            {
+                var detachedOp = new ProductionOperationTemplate { Id = oldOp.Id };
+                opRepo.Remove(detachedOp);
+            }
 
+            // إضافة Operations جديدة
             if (request.Operations?.Any() == true)
             {
                 foreach (var op in request.Operations.OrderBy(o => o.Sequence))
@@ -170,8 +187,7 @@ public class ProductService : IProductService
                 }
             }
 
-            productRepo.Update(product);
-
+            // حفظ كل التغييرات في Transaction واحد
             await _unitOfWork.CompleteAsync(cancellationToken);
             await _unitOfWork.CommitTransactionAsync(cancellationToken);
 
@@ -183,6 +199,7 @@ public class ProductService : IProductService
             return ApiResponse<string>.Failure(AppErrors.TransactionFailed);
         }
     }
+
 
     public async Task<ApiResponse<string>> DeleteAsync(int id, CancellationToken cancellationToken = default)
     {
@@ -253,8 +270,6 @@ public class ProductService : IProductService
             return ApiResponse<string>.Failure(AppErrors.TransactionFailed);
         }
     }
-
-
 
     public async Task<ApiResponse<ProductResponse>> GetByIdAsync(int id, CancellationToken cancellationToken = default)
     {

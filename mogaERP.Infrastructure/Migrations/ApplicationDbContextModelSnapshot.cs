@@ -3057,8 +3057,8 @@ namespace mogaERP.Infrastructure.Migrations
                     b.Property<DateTime?>("EndedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<int?>("ExpectedHours")
-                        .HasColumnType("int");
+                    b.Property<double?>("ExpectedHours")
+                        .HasColumnType("float");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
@@ -3185,7 +3185,7 @@ namespace mogaERP.Infrastructure.Migrations
 
                     b.HasIndex("MaterialIssuePermissionId");
 
-                    b.ToTable("MaterialIssueItems");
+                    b.ToTable("MaterialIssueItems", "Inventory");
                 });
 
             modelBuilder.Entity("mogaERP.Domain.Entities.MaterialIssuePermission", b =>
@@ -3557,8 +3557,8 @@ namespace mogaERP.Infrastructure.Migrations
                     b.Property<DateTime>("CreatedOn")
                         .HasColumnType("datetime2");
 
-                    b.Property<int?>("ExpectedHours")
-                        .HasColumnType("int");
+                    b.Property<double?>("ExpectedHours")
+                        .HasColumnType("float");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
@@ -4150,7 +4150,7 @@ namespace mogaERP.Infrastructure.Migrations
                     b.Property<decimal>("Quantity")
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<int?>("ReceiptPermissionId")
+                    b.Property<int>("ReceiptPermissionId")
                         .HasColumnType("int");
 
                     b.Property<decimal>("TotalPrice")
@@ -7314,7 +7314,9 @@ namespace mogaERP.Infrastructure.Migrations
 
                     b.HasOne("mogaERP.Domain.Entities.ReceiptPermission", "ReceiptPermission")
                         .WithMany("Items")
-                        .HasForeignKey("ReceiptPermissionId");
+                        .HasForeignKey("ReceiptPermissionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
 
                     b.Navigation("Item");
 

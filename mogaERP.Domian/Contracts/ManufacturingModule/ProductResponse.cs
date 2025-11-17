@@ -33,5 +33,5 @@ public class ProductionOperationResponse
     public int Id { get; set; }
     public string OperationName { get; set; }
     public int Sequence { get; set; }
-    public int? ExpectedHours { get; set; }
+    public double? ExpectedHours { get; set; }
 }

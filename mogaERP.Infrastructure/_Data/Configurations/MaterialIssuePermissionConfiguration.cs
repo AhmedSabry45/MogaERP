@@ -17,3 +17,14 @@ public class MaterialIssuePermissionConfiguration : IEntityTypeConfiguration<Mat
            .HasMaxLength(850);
     }
 }
+public class MaterialIssueItemConfiguration : IEntityTypeConfiguration<MaterialIssueItem>
+{
+    public void Configure(EntityTypeBuilder<MaterialIssueItem> builder)
+    {
+        builder.ToTable("MaterialIssueItems", schema: SchemaNames.Inventory);
+
+        builder.HasOne(x => x.MaterialIssuePermission)
+               .WithMany(m => m.Items)
+               .HasForeignKey(x => x.MaterialIssuePermissionId);
+    }
+}

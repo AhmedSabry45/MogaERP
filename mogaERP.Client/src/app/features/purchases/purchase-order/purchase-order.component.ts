@@ -290,6 +290,7 @@ export class PurchaseOrderComponent implements OnInit {
               summary: 'تم الإضافة',
               detail: `${res.message}`,
             });
+            this.resetForm();
           } else {
             this.messageService.add({
               severity: 'error',
@@ -468,7 +469,9 @@ export class PurchaseOrderComponent implements OnInit {
     this.addItemRow();
     const now = new Date();
     const pad = (n: number) => n.toString().padStart(2, '0');
-    const formattedNow = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}`;
+    const formattedNow = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(
+      now.getDate()
+    )}T${pad(now.getHours())}:${pad(now.getMinutes())}`;
 
     this.purchaseOrderForm.get('orderDate')?.setValue(formattedNow);
   }
@@ -529,7 +532,7 @@ export class PurchaseOrderComponent implements OnInit {
           matches =
             matches &&
             purchaseOrder.purchaseRequestNumber ===
-            filters['purchaseRequestNumber'];
+              filters['purchaseRequestNumber'];
         }
 
         return matches;

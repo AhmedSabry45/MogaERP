@@ -390,6 +390,8 @@ export class ExchangePermissionsComponent implements OnInit {
     switch (type) {
       case 'Sales':
         return 'مبيعات';
+      case 'Manufacturing':
+        return 'تصنيع';
       case 'Return':
         return 'مرتجع مورد';
       case 'Transfer':

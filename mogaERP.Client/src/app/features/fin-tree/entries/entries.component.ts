@@ -599,6 +599,8 @@ export class EntriesComponent {
     switch (name) {
       case 'Treasury':
         return 'الخزينة';
+      case 'Manufacturing':
+        return 'التصنيع';
       case 'Banks':
         return 'البنوك';
       case 'Stores':

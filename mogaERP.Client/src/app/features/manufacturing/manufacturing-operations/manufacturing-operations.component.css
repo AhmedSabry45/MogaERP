@@ -1,3 +1,52 @@
 #list-product-operations {
   min-height: 100vh;
 }
+
+.custom-steps {
+  direction: rtl;
+  font-family: "Tajawal", sans-serif !important;
+}
+
+::ng-deep .custom-steps .p-steps-item .p-steps-number {
+  font-family: "Tajawal", sans-serif !important;
+  background: #007bff;
+  color: white;
+}
+
+::ng-deep .custom-steps .p-steps-item .p-steps-title {
+  font-family: "Tajawal", sans-serif !important;
+}
+
+::ng-deep .custom-steps .p-steps-current .p-menuitem-link {
+  color: rgba(var(--bs-link-color-rgb), var(--bs-link-opacity, 1));
+  text-decoration: none !important;
+  z-index: 1000 !important;
+  background: transparent !important;
+}
+::ng-deep .custom-steps .p-disabled .p-menuitem-link {
+  color: rgba(var(--bs-link-color-rgb), var(--bs-link-opacity, 1));
+  text-decoration: none !important;
+  z-index: 1000 !important;
+  background: transparent !important;
+}
+
+::ng-deep .custom-steps .p-highlight .p-menuitem-link .p-steps-title {
+  color: var(--text-color-2) !important;
+  font-weight: 500 !important;
+}
+
+::ng-deep .custom-steps .p-steps-item.step-completed .p-steps-number {
+  background-color: #28a745 !important; /* أخضر */
+  opacity: 1 !important;
+  color: white;
+}
+
+::ng-deep .custom-steps .p-steps-item .p-steps-number {
+  border-color: #ccc;
+}
+.card {
+  background-color: var(--border-color) !important;
+  border: none !important;
+  border-radius: 16px !important;
+  color: var(--text-color) !important;
+}

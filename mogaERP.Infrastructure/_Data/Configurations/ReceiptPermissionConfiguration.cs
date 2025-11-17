@@ -24,5 +24,10 @@ public class ReceiptPermissionItemConfiguration : IEntityTypeConfiguration<Recei
     public void Configure(EntityTypeBuilder<ReceiptPermissionItem> builder)
     {
         builder.ToTable("ReceiptPermissionItems", schema: SchemaNames.Inventory);
+
+        builder.HasOne(x => x.ReceiptPermission)
+               .WithMany(rp => rp.Items)
+               .HasForeignKey(x => x.ReceiptPermissionId);
     }
 }
+

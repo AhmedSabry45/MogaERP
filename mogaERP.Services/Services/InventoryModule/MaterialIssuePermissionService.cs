@@ -736,6 +736,14 @@ public class MaterialIssuePermissionService(
                 var targetStore = await _unitOfWork.Repository<Store>().GetByIdAsync(targetId ?? 0, cancellationToken);
                 return targetStore is not null ? (targetStore.Id, targetStore.Name, targetStore.AccountId) : (null, string.Empty, null);
 
+            case MaterialIssueType.Manufacturing:
+                var productionStore = await _unitOfWork.Repository<Store>()
+                    .GetByIdAsync(targetId ?? storeId, cancellationToken);
+
+                return productionStore is not null
+                    ? (productionStore.Id, productionStore.Name, productionStore.AccountId)
+                    : (null, string.Empty, null);
+
             case MaterialIssueType.Department:
                 var department = await _unitOfWork.Repository<JobDepartment>().GetByIdAsync(targetId ?? 0, cancellationToken);
                 return department is not null ? (department.Id, department.Name, department.AccountId) : (null, string.Empty, null);

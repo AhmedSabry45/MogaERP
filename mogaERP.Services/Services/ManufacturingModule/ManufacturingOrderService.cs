@@ -10,6 +10,7 @@ using mogaERP.Domain.Interfaces.InventoryModule;
 using mogaERP.Domain.Interfaces.ManufacturingModule;
 using mogaERP.Domain.Wrappers;
 using mogaERP.Services.Services.AccountingModule;
+using mogaERP.Services.Specifications.ManufacturingModule;
 using static mogaERP.Services.Specifications.ItemSpecification;
 using static mogaERP.Services.Specifications.ManufacturingOrderSpecification;
 
@@ -88,7 +89,6 @@ public class ManufacturingOrderService : IManufacturingOrderService
 
         try
         {
-            // 1) Validate product
             var product = await _unitOfWork.Repository<Product>()
                 .GetByIdAsync(request.ProductId, cancellationToken);
 
@@ -96,7 +96,6 @@ public class ManufacturingOrderService : IManufacturingOrderService
                 return ApiResponse<ManufacturingOrderResponse>.Failure(
                     new ErrorModel("المنتج غير موجود", AppStatusCode.NotFound));
 
-            // 2) Create Manufacturing Order
             var order = new ManufacturingOrder
             {
                 OrderNumber = await GenerateManufacturingNumber(cancellationToken),
@@ -119,7 +118,6 @@ public class ManufacturingOrderService : IManufacturingOrderService
             await _unitOfWork.Repository<ManufacturingOrder>().AddAsync(order, cancellationToken);
             await _unitOfWork.CompleteAsync(cancellationToken);
 
-            // 3) Load Item + Unit to calculate costs
             foreach (var i in order.ManufacturingOrderItems)
             {
                 i.Item = await _unitOfWork.Repository<Item>().GetByIdAsync(i.ItemId, cancellationToken);
@@ -132,7 +130,6 @@ public class ManufacturingOrderService : IManufacturingOrderService
             decimal totalOperatingExpenses = (request.TotalOperatingExpenses / 100m) * totalOrderValue;
             decimal totalLaborCost = (request.TotalLaborCost / 100m) * totalOrderValue;
 
-            // 4) Validate production store
             var productionStore = await _unitOfWork.Repository<Store>()
                 .GetByIdAsync(request.ProductionStoreId, cancellationToken);
 
@@ -140,13 +137,12 @@ public class ManufacturingOrderService : IManufacturingOrderService
                 return ApiResponse<ManufacturingOrderResponse>.Failure(
                     new ErrorModel("المخزن غير موجود", AppStatusCode.NotFound));
 
-            // 5) Create Daily Restriction
             var dailyRestriction = new DailyRestriction
             {
                 RestrictionNumber = await _dailyRestrictionService.GenerateRestrictionNumberAsync(cancellationToken),
                 DocumentNumber = order.OrderNumber,
                 RestrictionType = RestrictionTypes.CompoundEntry,
-                AccountingGuidance = AccountingGuidances.Stores,
+                AccountingGuidance = AccountingGuidances.Manufacturing,
                 RestrictionDate = DateTime.Now,
                 Description = $"أمر تصنيع رقم {order.OrderNumber}",
                 Details = new List<DailyRestrictionDetail>
@@ -188,12 +184,12 @@ public class ManufacturingOrderService : IManufacturingOrderService
             _unitOfWork.Repository<ManufacturingOrder>().Update(order);
             await _unitOfWork.CompleteAsync(cancellationToken);
 
-            // 6) Prepare Material Issue
             var permissionRequest = new MaterialIssuePermissionRequest
             {
                 PermissionDate = DateTime.Now,
                 StoreId = request.ProductionStoreId,
                 Type = MaterialIssueType.Manufacturing.ToString(),
+                TargetId = request.ProductionStoreId,
                 Notes = $"إذن صرف مواد لأمر تصنيع رقم {order.OrderNumber}",
                 Items = order.ManufacturingOrderItems.Select(i => new MaterialIssueItemRequest
                 {
@@ -218,7 +214,6 @@ public class ManufacturingOrderService : IManufacturingOrderService
                     new ErrorModel(materialIssueResult.Message, AppStatusCode.Failed));
             }
 
-            // 7) Copy Product Operations to ManufacturingOrderOperation
             var productOperations = await _unitOfWork.Repository<ProductionOperationTemplate>()
                 .ListAsync(new OperationByProductSpecification(product.Id), cancellationToken);
 
@@ -240,7 +235,6 @@ public class ManufacturingOrderService : IManufacturingOrderService
 
             await _unitOfWork.CommitTransactionAsync(cancellationToken);
 
-            // 8) Build response
             var response = new ManufacturingOrderResponse
             {
                 Id = order.Id,
@@ -296,6 +290,7 @@ public class ManufacturingOrderService : IManufacturingOrderService
             data.Add(new ManufacturingOrderResponse
             {
                 Id = order.Id,
+                OrderNumber = order.OrderNumber,
                 ProductId = order.ProductId,
                 ProductName = order.Product.ProductName,
                 Quantity = order.Quantity,
@@ -343,6 +338,7 @@ public class ManufacturingOrderService : IManufacturingOrderService
         var response = new ManufacturingOrderResponse
         {
             Id = order.Id,
+            OrderNumber = order.OrderNumber,
             ProductId = order.ProductId,
             ProductName = order.Product?.ProductName ?? "",
             Quantity = order.Quantity,
@@ -469,6 +465,7 @@ public class ManufacturingOrderService : IManufacturingOrderService
             return ApiResponse<string>.Failure(new ErrorModel("حدث خطأ أثناء تحديث أمر التصنيع", AppStatusCode.Failed));
         }
     }
+
     public async Task<ApiResponse<string>> UpdateStatusAsync(
         int orderId,
         ManufacturingOrderStatus newStatus,
@@ -550,6 +547,7 @@ public class ManufacturingOrderService : IManufacturingOrderService
     public async Task<ApiResponse<ManufacturingOrderOperationResponse>> CompleteOperationAsync(
         int orderId,
         int operationId,
+        CompleteOperationRequest? request,
         CancellationToken cancellationToken = default)
     {
         await _unitOfWork.BeginTransactionAsync(cancellationToken);
@@ -560,203 +558,178 @@ public class ManufacturingOrderService : IManufacturingOrderService
             var opRepo = _unitOfWork.Repository<ManufacturingOrderOperation>();
 
             var order = await orderRepo.Query(o => o.Id == orderId)
-            .Include(o => o.Product)
-            .Include(o => o.ManufacturingOrderItems)
-            .FirstOrDefaultAsync(cancellationToken);
+                .Include(o => o.Product)
+                .Include(o => o.ManufacturingOrderItems)
+                .FirstOrDefaultAsync(cancellationToken);
 
-            if (order == null)
-                return ApiResponse<ManufacturingOrderOperationResponse>.Failure(AppErrors.TransactionFailed);
+            if (order == null) return ApiResponse<ManufacturingOrderOperationResponse>.Failure(AppErrors.TransactionFailed);
 
             var operation = await opRepo.GetByIdAsync(operationId, cancellationToken);
-            if (operation == null || operation.IsDeleted)
-                return ApiResponse<ManufacturingOrderOperationResponse>.Failure(AppErrors.TransactionFailed);
+            if (operation == null || operation.IsDeleted) return ApiResponse<ManufacturingOrderOperationResponse>.Failure(AppErrors.TransactionFailed);
 
             operation.Status = ManufacturingOperationStatus.Completed;
             operation.EndedAt = DateTime.Now;
             opRepo.Update(operation);
-            await _unitOfWork.CompleteAsync(cancellationToken);
 
-            var nextOperation = await opRepo.Query(o => o.ManufacturingOrderId == orderId && o.Status == ManufacturingOperationStatus.Pending)
+            var nextOp = await opRepo.Query(o => o.ManufacturingOrderId == orderId && o.Status == ManufacturingOperationStatus.Pending)
                 .OrderBy(o => o.Sequence)
                 .FirstOrDefaultAsync(cancellationToken);
 
-            if (nextOperation != null)
+            if (nextOp != null)
             {
-                nextOperation.Status = ManufacturingOperationStatus.InProgress;
-                nextOperation.StartedAt = DateTime.Now;
-                opRepo.Update(nextOperation);
-                await _unitOfWork.CompleteAsync(cancellationToken);
+                nextOp.Status = ManufacturingOperationStatus.InProgress;
+                nextOp.StartedAt = DateTime.Now;
+                opRepo.Update(nextOp);
 
-                order.CurrentOperationName = nextOperation.OperationName;
+                order.CurrentOperationName = nextOp.OperationName;
                 orderRepo.Update(order);
-                await _unitOfWork.CompleteAsync(cancellationToken);
 
+                await _unitOfWork.CompleteAsync(cancellationToken);
                 await _unitOfWork.CommitTransactionAsync(cancellationToken);
+
                 return ApiResponse<ManufacturingOrderOperationResponse>.Success(AppErrors.Success);
             }
-            else
+
+            if (request == null || !request.FinalStoreId.HasValue || !request.ActualQuantity.HasValue)
+                return ApiResponse<ManufacturingOrderOperationResponse>.Failure(AppErrors.TransactionFailed);
+
+            int finalStoreId = request.FinalStoreId.Value;
+            decimal actualQty = request.ActualQuantity.Value;
+
+            if (actualQty <= 0) return ApiResponse<ManufacturingOrderOperationResponse>.Failure(AppErrors.TransactionFailed);
+
+            order.OrderStatus = ManufacturingOrderStatus.Completed;
+            order.ActualEndDate = DateTime.Now;
+            orderRepo.Update(order);
+
+            await _unitOfWork.CompleteAsync(cancellationToken);
+
+            foreach (var item in order.ManufacturingOrderItems ?? Enumerable.Empty<ManufacturingOrderItem>())
             {
-                order.OrderStatus = ManufacturingOrderStatus.Completed;
-                order.ActualEndDate = DateTime.Now;
-                orderRepo.Update(order);
-                await _unitOfWork.CompleteAsync(cancellationToken);
+                item.Item = await _unitOfWork.Repository<Item>().GetByIdAsync(item.ItemId, cancellationToken);
+            }
 
-                if (order.ManufacturingOrderItems != null)
+            decimal materialCost = order.ManufacturingOrderItems?.Sum(i => i.QuantityEffective * (i.Item?.AverageCost ?? 0)) ?? 0;
+            decimal overhead = 0m;
+
+            if (order.DailyRestrictionId.HasValue)
+            {
+                var dr = await _unitOfWork.Repository<DailyRestriction>().GetByIdAsync(order.DailyRestrictionId.Value, cancellationToken);
+                if (dr?.Details != null)
+                    overhead = dr.Details.Where(d => d.AccountId == productionStoreAccountIdPlaceholder()).Sum(d => d.Debit ?? 0);
+            }
+
+            decimal totalCost = materialCost + overhead;
+            decimal unitCost = totalCost / actualQty;
+
+            var receipt = new ReceiptPermission
+            {
+                PermissionNumber = await GeneratePermissionNumber(cancellationToken),
+                DocumentNumber = order.OrderNumber,
+                PermissionDate = DateTime.Now,
+                StoreId = finalStoreId,
+                Type = ReceiptType.Manufacturing,
+                Notes = $"إذن استلام منتج تام لأمر تصنيع رقم {order.OrderNumber}",
+                Items = new List<ReceiptPermissionItem>
+            {
+                new ReceiptPermissionItem
                 {
-                    foreach (var i in order.ManufacturingOrderItems)
-                    {
-                        i.Item = await _unitOfWork.Repository<Item>().GetByIdAsync(i.ItemId, cancellationToken);
-                        i.Unit = await _unitOfWork.Repository<ItemUnit>().GetByIdAsync(i.UnitId, cancellationToken);
-                    }
+                    ItemId = order.Product.ItemId,
+                    Quantity = actualQty,
+                    UnitPrice = unitCost,
+                    TotalPrice = unitCost * actualQty,
+                    ProductionDate = DateTime.Now
                 }
+            },
+                TotalAmount = unitCost * actualQty,
+                PaidAmount = 0m,
+                RemainingAmount = unitCost * actualQty
+            };
 
-                decimal materialCost = order.ManufacturingOrderItems?.Sum(i => i.QuantityEffective * (i.Item?.AverageCost ?? 0m)) ?? 0m;
+            await _unitOfWork.Repository<ReceiptPermission>().AddAsync(receipt, cancellationToken);
+            await _unitOfWork.CompleteAsync(cancellationToken);
 
-                decimal overheadAndLabor = 0m;
-                DailyRestriction? originalDR = null;
-                if (order.DailyRestrictionId.HasValue)
+            foreach (var rItem in receipt.Items)
+            {
+                var item = await _unitOfWork.Repository<Item>().GetByIdAsync(rItem.ItemId, cancellationToken);
+                if (item == null) continue;
+
+                var batch = new ItemBatch
                 {
-                    originalDR = await _unitOfWork.Repository<DailyRestriction>()
-                        .GetByIdAsync(order.DailyRestrictionId.Value, cancellationToken);
+                    ItemId = item.Id,
+                    BatchNumber = $"{item.Name}-{rItem.ProductionDate:MM}-{rItem.ProductionDate?.Year ?? DateTime.Now.Year}-{DateTime.Now.Year}",
+                    Quantity = rItem.Quantity,
+                    RemainingQuantity = rItem.Quantity,
+                    UnitCost = rItem.UnitPrice,
+                    ProductionDate = rItem.ProductionDate,
+                    ReceiptPermissionId = receipt.Id
+                };
 
-                    if (originalDR != null)
-                    {
-                        if (originalDR.Details == null)
-                            originalDR.Details = new List<DailyRestrictionDetail>();
+                await _unitOfWork.Repository<ItemBatch>().AddAsync(batch, cancellationToken);
 
-                        overheadAndLabor = originalDR.Details
-                            .Where(d => d.AccountId == productionStoreAccountIdPlaceholder())
-                            .Sum(d => d.Debit) ?? 0m;
-                    }
-                }
+                var lastAvg = await _unitOfWork.Repository<ItemAverageCost>()
+                    .Query(x => x.ItemId == item.Id)
+                    .OrderByDescending(x => x.AverageDate)
+                    .FirstOrDefaultAsync(cancellationToken);
 
-                decimal totalCost = materialCost + overheadAndLabor;
-                decimal unitCost = order.Quantity > 0 ? totalCost / order.Quantity : 0m;
+                decimal oldQty = (decimal)item.CurrentBalance;
+                decimal oldCost = lastAvg?.AverageCost ?? 0;
+                decimal weightedCost = (oldQty + rItem.Quantity == 0) ? rItem.UnitPrice : (oldQty * oldCost + rItem.Quantity * rItem.UnitPrice) / (oldQty + rItem.Quantity);
 
-                if (order.Product == null)
-                    throw new Exception($"Product not assigned for manufacturing order {orderId}");
-                
-                var receiptPermission = new ReceiptPermission
+                await _unitOfWork.Repository<ItemAverageCost>().AddAsync(new ItemAverageCost
                 {
-                    PermissionNumber = await GeneratePermissionNumber(cancellationToken),
-                    DocumentNumber = order.OrderNumber,
-                    PermissionDate = DateTime.Now,
-                    StoreId = 5, // TODO
-                    Type = ReceiptType.Manufacturing,
-                    Notes = $"إذن استلام منتج تام لأمر تصنيع رقم {order.OrderNumber}",
-                    Items = new List<ReceiptPermissionItem>
+                    ItemId = item.Id,
+                    AverageCost = weightedCost,
+                    AverageDate = DateTime.Now
+                }, cancellationToken);
+
+                item.CurrentBalance += (long)rItem.Quantity;
+                item.AverageCost = weightedCost;
+                _unitOfWork.Repository<Item>().Update(item);
+            }
+
+            await _unitOfWork.CompleteAsync(cancellationToken);
+
+            var fgStore = await _unitOfWork.Repository<Store>().GetByIdAsync(finalStoreId, cancellationToken);
+            if (fgStore == null) throw new Exception("Finished goods store not found");
+
+            var drFinal = new DailyRestriction
+            {
+                RestrictionNumber = await _dailyRestrictionService.GenerateRestrictionNumberAsync(cancellationToken),
+                RestrictionDate = DateTime.Now,
+                AccountingGuidance = AccountingGuidances.Stores,
+                RestrictionType = RestrictionTypes.DoubleEntry,
+                Description = $"قيد استلام منتج تام ناتج عن إتمام عملية التصنيع لأمر رقم {order.OrderNumber}",
+                Details = new List<DailyRestrictionDetail>
+            {
+                new DailyRestrictionDetail
                 {
-                    new ReceiptPermissionItem
-                    {
-                        ItemId = order.Product.ItemId,
-                        Quantity = order.Quantity,
-                        UnitPrice = unitCost,
-                        TotalPrice = unitCost * order.Quantity,
-                        ProductionDate = DateTime.Now,
-                        ExpiryDate = null
-                    }
+                    AccountId = fgStore.AccountId,
+                    Debit = receipt.TotalAmount,
+                    Note = $"إضافة مخزون: {order.Product.ProductName}",
+                    From = "التصنيع",
+                    To = fgStore.Name
                 },
-                    TotalAmount = unitCost * order.Quantity,
-                    PaidAmount = 0m,
-                    RemainingAmount = unitCost * order.Quantity,
-                    Payments = new List<ReceiptPayment>()
-                };
-                await _unitOfWork.Repository<ReceiptPermission>().AddAsync(receiptPermission, cancellationToken);
-                await _unitOfWork.CompleteAsync(cancellationToken);
-
-                // تحديث المخزون والتكلفة المتوسطة
-                foreach (var rItem in receiptPermission.Items)
+                new DailyRestrictionDetail
                 {
-                    var item = await _unitOfWork.Repository<Item>().GetByIdAsync(rItem.ItemId, cancellationToken);
-                    if (item == null) continue;
-
-                    var batch = new ItemBatch
-                    {
-                        ItemId = item.Id,
-                        BatchNumber = $"{item.Name}-{DateTime.Now:yyyy}-{DateTime.Now:yyyy}",
-                        Quantity = rItem.Quantity,
-                        RemainingQuantity = rItem.Quantity,
-                        UnitCost = rItem.UnitPrice,
-                        ProductionDate = rItem.ProductionDate,
-                        ExpiryDate = rItem.ExpiryDate,
-                        IsOpeningBalance = false,
-                        ReceiptPermissionId = receiptPermission.Id,
-                        IsDeleted = false
-                    };
-
-                    await _unitOfWork.Repository<ItemBatch>().AddAsync(batch, cancellationToken);
-
-                    var lastAverage = await _unitOfWork.Repository<ItemAverageCost>()
-                        .Query(x => x.ItemId == item.Id)
-                        .OrderByDescending(x => x.AverageDate)
-                        .FirstOrDefaultAsync(cancellationToken);
-
-                    var oldQty = (decimal)item.CurrentBalance;
-                    var oldAvgCost = lastAverage?.AverageCost ?? 0m;
-                    var totalQty = oldQty + rItem.Quantity;
-                    var weightedCost = totalQty == 0 ? rItem.UnitPrice : (oldQty * oldAvgCost + rItem.Quantity * rItem.UnitPrice) / totalQty;
-
-                    var newAvgCost = new ItemAverageCost
-                    {
-                        ItemId = item.Id,
-                        AverageCost = weightedCost,
-                        AverageDate = DateTime.Now,
-                    };
-                    await _unitOfWork.Repository<ItemAverageCost>().AddAsync(newAvgCost, cancellationToken);
-
-                    item.AverageCost = weightedCost;
-                    item.CurrentBalance += (long)rItem.Quantity;
-                    _unitOfWork.Repository<Item>().Update(item);
+                    AccountId = productionStoreAccountIdPlaceholder(),
+                    Credit = receipt.TotalAmount,
+                    Note = $"تكلفة الإنتاج للمنتج التام",
+                    From = fgStore.Name,
+                    To = "التصنيع"
                 }
-
-                await _unitOfWork.CompleteAsync(cancellationToken);
-
-                var fgStore = await _unitOfWork.Repository<Store>()
-                    .GetByIdAsync(5, cancellationToken); // TODO
-
-                if (fgStore == null)
-                    throw new Exception("Finished goods store not found");
-
-                var newDR = new DailyRestriction
-                {
-                    RestrictionNumber = await _dailyRestrictionService.GenerateRestrictionNumberAsync(cancellationToken),
-                    RestrictionDate = DateTime.Now,
-                    AccountingGuidance = AccountingGuidances.Stores,
-                    RestrictionType = RestrictionTypes.DoubleEntry,
-                    Description = $"قيد استلام منتج تام ناتج عن إتمام عملية التصنيع لأمر تصنيع رقم {order.OrderNumber}",
-                    Details = new List<DailyRestrictionDetail>
-                        {
-                            new DailyRestrictionDetail
-                            {
-                                AccountId = GetFinishedGoodsStoreId(),
-                                Debit = receiptPermission.TotalAmount,
-                                Credit = 0,
-                                Note = $"إضافة مخزون منتج تام: {order.Product.ProductName} بكمية {order.Quantity}",
-                                From = "التصنيع",
-                                To = fgStore.Name
-                            },
-                            new DailyRestrictionDetail
-                            {
-                                AccountId = productionStoreAccountIdPlaceholder(),
-                                Debit = 0,
-                                Credit = receiptPermission.TotalAmount,
-                                Note = $"تكلفة الإنتاج للمنتج التام: {order.Product.ProductName}",
-                                From = fgStore.Name,
-                                To = "التصنيع"
-                            }
-                        }
-                };
-
-                await _unitOfWork.Repository<DailyRestriction>().AddAsync(newDR, cancellationToken);
-                await _unitOfWork.CompleteAsync(cancellationToken);
-
-                receiptPermission.DailyRestrictionId = newDR.Id;
-                _unitOfWork.Repository<ReceiptPermission>().Update(receiptPermission);
-                await _unitOfWork.CompleteAsync(cancellationToken);
-
-                await _unitOfWork.CommitTransactionAsync(cancellationToken);
-                return ApiResponse<ManufacturingOrderOperationResponse>.Success(AppErrors.Success);
             }
+            };
+
+            await _unitOfWork.Repository<DailyRestriction>().AddAsync(drFinal, cancellationToken);
+            await _unitOfWork.CompleteAsync(cancellationToken);
+
+            receipt.DailyRestrictionId = drFinal.Id;
+            _unitOfWork.Repository<ReceiptPermission>().Update(receipt);
+            await _unitOfWork.CompleteAsync(cancellationToken);
+
+            await _unitOfWork.CommitTransactionAsync(cancellationToken);
+            return ApiResponse<ManufacturingOrderOperationResponse>.Success(AppErrors.Success);
         }
         catch (Exception ex)
         {
@@ -766,50 +739,79 @@ public class ManufacturingOrderService : IManufacturingOrderService
         }
     }
 
-    public async Task<ApiResponse<List<ManufacturingOrderProgressResponse>>> GetAllOrdersWithProgressAsync(CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<PagedResponse<ManufacturingOrderProgressResponse>>> GetAllOrdersWithProgressAsync(
+    SearchRequest request, CancellationToken cancellationToken = default)
     {
-        var orders = await _unitOfWork.Repository<ManufacturingOrder>()
-        .Query()
-        .Include(o => o.Product)
-        .OrderByDescending(o => o.PlannedStartDate)
-        .ToListAsync(cancellationToken);
-
-        var result = new List<ManufacturingOrderProgressResponse>();
-
-        foreach (var order in orders)
+        try
         {
-            var operations = await _unitOfWork.Repository<ManufacturingOrderOperation>()
-                .Query(o => o.ManufacturingOrderId == order.Id && !o.IsDeleted)
-                .OrderBy(o => o.Sequence)
+            var spec = new ManufacturingOrderWithProgressSpecification(request);
+            var countSpec = new ManufacturingOrderWithProgressSpecification(request);
+            countSpec.DisablePagination();
+
+            var orders = await _unitOfWork.Repository<ManufacturingOrder>()
+                .Query()
+                .Include(o => o.Product)
+                 .Include(o => o.Operations) 
+                .OrderByDescending(o => o.Id)
                 .ToListAsync(cancellationToken);
+            var totalCount = await _unitOfWork.Repository<ManufacturingOrder>().CountBySpecAsync(countSpec, cancellationToken);
 
-            var currentOperation = operations.FirstOrDefault(o => o.Status == ManufacturingOperationStatus.InProgress);
-            var nextOperation = operations.FirstOrDefault(o => o.Status == ManufacturingOperationStatus.Pending);
+            var result = new List<ManufacturingOrderProgressResponse>();
 
-            var totalOps = operations.Count;
-            var completedOps = operations.Count(o => o.Status == ManufacturingOperationStatus.Completed);
-            var progressPercentage = totalOps == 0 ? 0 : (completedOps * 100) / totalOps;
-
-            result.Add(new ManufacturingOrderProgressResponse
+            foreach (var order in orders)
             {
-                CurrentOperationId = currentOperation?.Id ?? 0,
-                OrderId = order.Id,
-                ProductName = order.Product?.ProductName,
-                Quantity = order.Quantity,
-                PlannedStartDate = order.PlannedStartDate,
-                PlannedEndDate = order.PlannedEndDate,
-                CurrentOperationName = currentOperation?.OperationName,
-                CurrentOperationStartTime = currentOperation?.StartedAt,
-                PreviousOperationEndTime = currentOperation?.EndedAt,
-                NextOperationName = nextOperation?.OperationName,
-                ProgressPercentage = progressPercentage,
-                OrderStatus = order.OrderStatus.ToString()
-            });
+                var operations = order.Operations
+                    .Where(o => !o.IsDeleted)
+                    .OrderBy(o => o.Sequence)
+                    .ToList();
+
+                var currentOperation = operations.FirstOrDefault(o => o.Status == ManufacturingOperationStatus.InProgress);
+                var nextOperation = operations.FirstOrDefault(o => o.Status == ManufacturingOperationStatus.Pending);
+
+                var totalOps = operations.Count;
+                var completedOps = operations.Count(o => o.Status == ManufacturingOperationStatus.Completed);
+                var progressPercentage = totalOps == 0 ? 0 : (completedOps * 100) / totalOps;
+
+                result.Add(new ManufacturingOrderProgressResponse
+                {
+                    CurrentOperationId = currentOperation?.Id ?? 0,
+                    OrderId = order.Id,
+                    OrderNumber = order.OrderNumber,
+                    ProductName = order.Product?.ProductName,
+                    Quantity = order.Quantity,
+                    PlannedStartDate = order.PlannedStartDate,
+                    PlannedEndDate = order.PlannedEndDate,
+                    CurrentOperationName = currentOperation?.OperationName,
+                    CurrentOperationStartTime = currentOperation?.StartedAt,
+                    PreviousOperationEndTime = currentOperation?.EndedAt,
+                    NextOperationName = nextOperation?.OperationName,
+                    ProgressPercentage = progressPercentage,
+                    OrderStatus = order.OrderStatus.ToString(),
+                    Operations = operations.Select(o => new ManufacturingOrderOperationResponse
+                    {
+                        Id = o.Id,
+                        OperationTemplateId = o.OperationId,
+                        OperationName = o.OperationName,
+                        Sequence = o.Sequence,
+                        ExpectedHours = o.ExpectedHours,
+                        Status = o.Status,
+                        StartedAt = o.StartedAt,
+                        EndedAt = o.EndedAt
+                    }).ToList()
+                });
+            }
+
+            var pagedResponse = new PagedResponse<ManufacturingOrderProgressResponse>(
+                result, totalCount, request.PageNumber, request.PageSize);
+
+            return ApiResponse<PagedResponse<ManufacturingOrderProgressResponse>>.Success(AppErrors.Success, pagedResponse);
         }
-
-        return ApiResponse<List<ManufacturingOrderProgressResponse>>.Success(AppErrors.Success, result);
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error fetching manufacturing orders with progress");
+            return ApiResponse<PagedResponse<ManufacturingOrderProgressResponse>>.Failure(AppErrors.TransactionFailed);
+        }
     }
-
 
     private async Task<string> GeneratePermissionNumber(CancellationToken cancellationToken)
     {
@@ -824,12 +826,7 @@ public class ManufacturingOrderService : IManufacturingOrderService
         var year = DateTime.Now.Year;
         var count = await _unitOfWork.Repository<ManufacturingOrder>()
             .CountAsync(x => x.PlannedStartDate.HasValue && x.PlannedStartDate.Value.Year == year, cancellationToken);
-        return $"MC-{year}-{(count + 1):D5}";
-    }
-
-    private int GetFinishedGoodsStoreId()
-    {
-        return 74; // TODO
+        return $"MC-OR-{year}-{(count + 1):D5}";
     }
 
     private int productionStoreAccountIdPlaceholder()

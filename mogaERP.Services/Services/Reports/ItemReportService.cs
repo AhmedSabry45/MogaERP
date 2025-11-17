@@ -1,6 +1,7 @@
 ﻿using Microsoft.Extensions.Logging;
 using mogaERP.Domain.Contracts.Reports;
 using mogaERP.Domain.Interfaces.Reports;
+using System.Linq;
 
 namespace mogaERP.Services.Services.Reports;
 public class ItemReportService(IUnitOfWork unitOfWork, ILogger<ItemReportService> logger) : IItemReportService
@@ -33,22 +34,26 @@ public class ItemReportService(IUnitOfWork unitOfWork, ILogger<ItemReportService
             var fromDate = request.FromDate;
             var toDate = request.ToDate;
 
+            var receiptPermissions = await _unitOfWork.Repository<ReceiptPermission>()
+    .Query(r => r.StoreId == request.StoreId &&
+                r.PermissionDate >= fromDate &&
+                r.PermissionDate <= toDate)
+    .Select(r => r.Id)
+    .ToListAsync(cancellationToken);
+
             var receiptItems = await _unitOfWork.Repository<ReceiptPermissionItem>()
-                .Query(x => x.ItemId == id &&
-                             x.ReceiptPermission.StoreId == request.StoreId &&
-                             x.ReceiptPermission.PermissionDate >= fromDate &&
-                             x.ReceiptPermission.PermissionDate <= toDate)
+                .Query(x => x.ItemId == id && receiptPermissions.Contains(x.ReceiptPermissionId))
                 .Include(x => x.ReceiptPermission)
-                    .ThenInclude(p => p.Supplier)
                 .ToListAsync(cancellationToken);
 
+
             var issueItems = await _unitOfWork.Repository<MaterialIssueItem>()
-                .Query(x => x.ItemId == id &&
-                             x.MaterialIssuePermission.StoreId == request.StoreId &&
-                             x.MaterialIssuePermission.PermissionDate >= fromDate &&
-                             x.MaterialIssuePermission.PermissionDate <= toDate)
-                .Include(x => x.MaterialIssuePermission)
-                .ToListAsync(cancellationToken);
+            .Query(x => x.ItemId == id &&
+                        x.MaterialIssuePermission.StoreId == request.StoreId &&
+                        x.MaterialIssuePermission.PermissionDate >= fromDate &&
+                        x.MaterialIssuePermission.PermissionDate <= toDate)
+            .Include(x => x.MaterialIssuePermission)
+            .ToListAsync(cancellationToken);
 
             var previousReceiptsValue = await _unitOfWork.Repository<ReceiptPermissionItem>()
                 .Query(x => x.ItemId == id &&

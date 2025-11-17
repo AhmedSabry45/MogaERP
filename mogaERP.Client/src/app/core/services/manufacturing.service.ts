@@ -90,13 +90,24 @@ export class ManufacturingService {
       status: status,
     });
   }
-  getAllOperations() {
-    return this.http.get<any>(`${this.baseUrl}Manufacturing/All-Operations`);
+  getAllOperations(
+    pageNumber: number,
+    pageSize: number,
+    searchTerm: string = '',
+    sortDescending: boolean = true
+  ) {
+    const url = `${this.baseUrl}Manufacturing/All-Operations?PageNumber=${pageNumber}&PageSize=${pageSize}&SearchTerm=${searchTerm}&SortDescending=${sortDescending}`;
+    return this.http.get<any>(url).pipe(
+      catchError((err) => {
+        console.error('Error fetching operations', err);
+        return of({ data: [], totalCount: 0 });
+      })
+    );
   }
-  completeOperation(orderId: number, operationId: number) {
+  completeOperation(orderId: number, operationId: number, request: any) {
     return this.http.post<any>(
       `${this.baseUrl}Manufacturing/${orderId}/CompleteOperation/${operationId}`,
-      {}
+      request
     );
   }
 }
