@@ -1,4 +1,5 @@
-﻿using mogaERP.Domain.Contracts.ManufacturingModule;
+﻿using Microsoft.Extensions.Logging;
+using mogaERP.Domain.Contracts.ManufacturingModule;
 using mogaERP.Domain.Entities;
 using mogaERP.Domain.Interfaces.ManufacturingModule;
 using mogaERP.Services.Specifications.ManufacturingModule;
@@ -9,10 +10,12 @@ namespace mogaERP.Services.Services.ManufacturingModule;
 public class ProductService : IProductService
 {
     private readonly IUnitOfWork _unitOfWork;
+    private readonly ILogger<ProductService> _logger;
 
-    public ProductService(IUnitOfWork unitOfWork)
+    public ProductService(IUnitOfWork unitOfWork, ILogger<ProductService> logger)
     {
         _unitOfWork = unitOfWork;
+        _logger = logger;
     }
 
     public async Task<ApiResponse<ProductResponse>> CreateAsync(ProductRequest request, CancellationToken cancellationToken = default)
@@ -99,56 +102,67 @@ public class ProductService : IProductService
 
     public async Task<ApiResponse<string>> UpdateAsync(int id, ProductRequest request, CancellationToken cancellationToken = default)
     {
-        await _unitOfWork.BeginTransactionAsync(cancellationToken);
-
         try
         {
+            _logger.LogInformation("Starting update for Product Id={Id}", id);
+            _logger.LogInformation("Request payload: {@Request}", request);
+
+            await _unitOfWork.BeginTransactionAsync(cancellationToken);
+
             var productRepo = _unitOfWork.Repository<Product>();
             var bomRepo = _unitOfWork.Repository<BillOfMaterial>();
             var opRepo = _unitOfWork.Repository<ProductionOperationTemplate>();
             var itemRepo = _unitOfWork.Repository<Item>();
 
-            // جلب المنتج
+            // Fetch product
             var product = await productRepo.GetByIdAsync(id, cancellationToken);
             if (product == null || product.IsDeleted)
+            {
+                _logger.LogWarning("Product not found or deleted. Id={Id}", id);
                 return ApiResponse<string>.Failure(AppErrors.NotFound);
+            }
 
-            // التحقق من البيانات
+            // Validate data
             if (string.IsNullOrWhiteSpace(request.ProductName))
-                return ApiResponse<string>.Failure(new ErrorModel("اسم المنتج مطلوب", AppStatusCode.Failed));
+            {
+                _logger.LogWarning("Product name is empty");
+                return ApiResponse<string>.Failure(new ErrorModel("Product name is required", AppStatusCode.Failed));
+            }
 
             if (request.UnitId <= 0)
-                return ApiResponse<string>.Failure(new ErrorModel("وحدة القياس مطلوبة", AppStatusCode.Failed));
+            {
+                _logger.LogWarning("Invalid UnitId: {UnitId}", request.UnitId);
+                return ApiResponse<string>.Failure(new ErrorModel("Unit is required", AppStatusCode.Failed));
+            }
 
-            // تحديث بيانات المنتج
+            // Update product
             product.ProductName = request.ProductName.Trim();
             product.UnitId = request.UnitId;
-            product.GroupId = request.GroupId;
+            product.Item.GroupId = request.GroupId;
             productRepo.Update(product);
+            _logger.LogInformation("Product updated successfully");
 
-            // تحديث الـ Item المرتبط
+            // Update related Item
             var item = await itemRepo.GetByIdAsync(product.ItemId, cancellationToken);
             if (item != null)
             {
                 item.Name = request.ProductName.Trim();
                 item.UnitId = request.UnitId;
+                item.GroupId = request.GroupId;
                 itemRepo.Update(item);
-
+                _logger.LogInformation("Related Item updated, ItemId={ItemId}", item.Id);
             }
 
-            // ============================
-            // حذف BOMs القديمة بطريقة Detached
-            // ============================
-            var oldBoms = (await bomRepo.ListAsync(new BillOfMaterialSpecification(id), cancellationToken))
-                          .AsQueryable().AsNoTracking().ToList();
-
+            // Remove old BOMs (detached)
+            var oldBoms = (await bomRepo.ListAsync(new BillOfMaterialSpecification(id, asNoTracking: true), cancellationToken))
+                            .ToList();
+            _logger.LogInformation("Old BOM count: {Count}", oldBoms.Count);
             foreach (var oldBom in oldBoms)
             {
-                var detachedBom = new BillOfMaterial { Id = oldBom.Id };
-                bomRepo.Remove(detachedBom);
+                bomRepo.Remove(new BillOfMaterial { Id = oldBom.Id });
             }
 
-            // إضافة BOMs جديدة
+            // Add new BOMs
             if (request.BillOfMaterials?.Any() == true)
             {
                 foreach (var bom in request.BillOfMaterials)
@@ -163,21 +177,36 @@ public class ProductService : IProductService
                         Notes = bom.Notes
                     }, cancellationToken);
                 }
+                _logger.LogInformation("{Count} new BOMs added", request.BillOfMaterials.Count);
             }
 
-            // ============================
-            // حذف Operations القديمة بطريقة Detached
-            // ============================
-            var oldOps = (await opRepo.ListAsync(new ProductionOperationTemplateSpecification(id), cancellationToken))
-                         .AsQueryable().AsNoTracking().ToList();
+            // Remove old Operations (detached)
+            var oldOps = (await opRepo.ListAsync(new ProductionOperationTemplateSpecification(id, asNoTracking: true), cancellationToken))
+                          .ToList();
+
+            _logger.LogInformation("Old operations count: {Count}", oldOps.Count);
 
             foreach (var oldOp in oldOps)
             {
-                var detachedOp = new ProductionOperationTemplate { Id = oldOp.Id };
-                opRepo.Remove(detachedOp);
+                // تحقق إذا كانت العملية مستخدمة في أي ManufacturingOrderOperation
+                var isUsed = await _unitOfWork.Repository<ManufacturingOrderOperation>()
+                                               .AnyAsync(mo => mo.OperationId == oldOp.Id, cancellationToken);
+
+                if (!isUsed)
+                {
+                    // حذف العملية فقط إذا لم تكن مستخدمة
+                    opRepo.Remove(new ProductionOperationTemplate { Id = oldOp.Id });
+                    _logger.LogInformation("Deleted Operation Id={Id}", oldOp.Id);
+                }
+                else
+                {
+                    _logger.LogWarning("Cannot delete Operation Id={Id} because it is used in ManufacturingOrderOperation", oldOp.Id);
+                }
             }
 
-            // إضافة Operations جديدة
+
+
+            // Add new Operations
             if (request.Operations?.Any() == true)
             {
                 foreach (var op in request.Operations.OrderBy(o => o.Sequence))
@@ -190,16 +219,19 @@ public class ProductService : IProductService
                         ExpectedHours = op.ExpectedHours
                     }, cancellationToken);
                 }
+                _logger.LogInformation("{Count} new operations added", request.Operations.Count);
             }
 
-            // حفظ كل التغييرات في Transaction واحد
+            // Save changes
             await _unitOfWork.CompleteAsync(cancellationToken);
             await _unitOfWork.CommitTransactionAsync(cancellationToken);
+            _logger.LogInformation("All changes committed successfully");
 
             return ApiResponse<string>.Success(AppErrors.UpdateSuccess);
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            _logger.LogError(ex, "Error occurred while updating Product Id={Id}", id);
             await _unitOfWork.RollbackTransactionAsync(cancellationToken);
             return ApiResponse<string>.Failure(AppErrors.TransactionFailed);
         }
@@ -385,6 +417,9 @@ public class ProductService : IProductService
             ProductName = product.ProductName,
             UnitId = product.UnitId,
             UnitName = product.Unit?.Name,
+            Group = product?.Item?.Group,
+            GroupId = product?.Item?.Group?.Id,
+            GroupName = product?.Item?.Group.Name,
         };
 
         if (includeBom)

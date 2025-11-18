@@ -220,15 +220,19 @@
                 </select>
               </div>
             </div>
+
             <div class="col-md-4">
               <div class="form-group">
                 <label class="form-label">مجموعة الأصناف</label>
-                <input
-                  type="text"
-                  formControlName="GroupId"
-                  class="form-control shadow-none text-end"
-                  placeholder=""
-                />
+                <select
+                  class="form-select shadow-none"
+                  formControlName="groupId"
+                >
+                  <option disabled selected value="">اختر المجموعة</option>
+                  <option *ngFor="let g of groups" [ngValue]="g.id">
+                    {{ g.name }}
+                  </option>
+                </select>
               </div>
             </div>
           </div>

@@ -1,3 +1,4 @@
+import { group } from '@angular/animations';
 import { Component } from '@angular/core';
 import { MessageService } from 'primeng/api';
 import { SysSettingsService } from '../../../core/services/sys-settings.service';
@@ -40,6 +41,7 @@ export class SetupComponent {
   products!: any;
   items!: any;
   units!: any;
+  groups!: any;
   // pagination state
   pageSize: number = 16;
   totalCount: number = 100;
@@ -56,6 +58,7 @@ export class SetupComponent {
     this.addProductForm = this.fb.group({
       ProductName: ['', Validators.required],
       unitId: ['', Validators.required],
+      groupId: ['', Validators.required],
       billOfMaterials: this.fb.array([this.createBomRow()]),
       operations: this.fb.array([this.createOperationRow(1)]),
     });
@@ -174,6 +177,7 @@ export class SetupComponent {
     this.loadProducts();
     this.loadItems();
     this.loadUnits();
+    this.loadGroups();
   }
   // CRUD
   loadProducts() {
@@ -210,6 +214,17 @@ export class SetupComponent {
       next: (res) => {
         this.units = res.result;
         console.log('units', this.units);
+      },
+      error: (err) => {
+        console.log(err);
+      },
+    });
+  }
+  loadGroups() {
+    this.sysSettingsService.getAllItemsGroups('').subscribe({
+      next: (res) => {
+        this.groups = res.result;
+        console.log('groups', this.groups);
       },
       error: (err) => {
         console.log(err);
@@ -295,6 +310,7 @@ export class SetupComponent {
         this.addProductForm.patchValue({
           ProductName: this.Product.productName,
           unitId: this.Product.unitId,
+          groupId: this.Product.groupId,
         });
 
         const bomArray = this.addProductForm.get(
@@ -403,7 +419,7 @@ export class SetupComponent {
       },
     });
   }
-  generateProductPDFById(id: number) {}
+  generateProductPDFById(id: number) { }
   exportProductToPDF() {
     this.manufacturingService
       .getProductById(this.selectedProduct.id)

@@ -39,11 +39,11 @@ public class ProductSpecification : BaseSpecification<Product>
 
     private void AddIncludes()
     {
-        AddInclude(p => p.Unit);
         AddInclude(p => p.BillOfMaterials);
         AddInclude(p => p.Operations);
+        AddInclude(p => p.Item);
+        AddInclude(p => p.Unit);
         AddInclude("BillOfMaterials.Item");
-        AddInclude("BillOfMaterials.Item.Unit");
         AddInclude(x => x.CreatedBy);
         AddInclude(x => x.UpdatedBy);
     }
@@ -55,8 +55,6 @@ public class BillOfMaterialSpecification : BaseSpecification<BillOfMaterial>
         : base(x => x.ProductId == productId && !x.IsDeleted)
     {
         AddInclude(x => x.Item);
-        AddInclude(x => x.Unit);
-        AddInclude("Item.Unit");
 
         if (asNoTracking)
             ApplyAsNoTracking();
@@ -67,8 +65,11 @@ public class BillOfMaterialSpecification : BaseSpecification<BillOfMaterial>
 
 public class ProductionOperationTemplateSpecification : BaseSpecification<ProductionOperationTemplate>
 {
-    public ProductionOperationTemplateSpecification(int productId)
+    public ProductionOperationTemplateSpecification(int productId, bool asNoTracking = true)
         : base(x => x.ProductId == productId)
     {
+        if (asNoTracking)
+            ApplyAsNoTracking();
     }
 }
+
