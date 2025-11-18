@@ -2,6 +2,7 @@
 using mogaERP.Domain.Entities;
 using mogaERP.Domain.Interfaces.ManufacturingModule;
 using mogaERP.Services.Specifications.ManufacturingModule;
+using System.Text.RegularExpressions;
 
 namespace mogaERP.Services.Services.ManufacturingModule;
 
@@ -39,6 +40,8 @@ public class ProductService : IProductService
                 Cost = 0,
                 SalesTax = 0,
                 Price = 0,
+                GroupId = request.GroupId
+
             };
 
             await _unitOfWork.Repository<Item>().AddAsync(item, cancellationToken);
@@ -120,6 +123,7 @@ public class ProductService : IProductService
             // تحديث بيانات المنتج
             product.ProductName = request.ProductName.Trim();
             product.UnitId = request.UnitId;
+            product.GroupId = request.GroupId;
             productRepo.Update(product);
 
             // تحديث الـ Item المرتبط
@@ -129,6 +133,7 @@ public class ProductService : IProductService
                 item.Name = request.ProductName.Trim();
                 item.UnitId = request.UnitId;
                 itemRepo.Update(item);
+
             }
 
             // ============================

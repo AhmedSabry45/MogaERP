@@ -1,4 +1,5 @@
-﻿using System;
+﻿using mogaERP.Domain.Entities;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -10,6 +11,8 @@ public class ProductRequest
 {
     public string ProductName { get; set; }
     public int UnitId { get; set; }
+    public int GroupId { get; set; }
+    public ItemGroup? Group { get; set; } = default!;
     public List<BillOfMaterialRequest>? BillOfMaterials { get; set; }
     public List<ProductionOperationRequest>? Operations { get; set; }
 }

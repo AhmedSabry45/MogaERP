@@ -7,6 +7,8 @@ public class Product : BaseEntity
     public int ItemId { get; set; }
     public Item Item { get; set; }
     public ItemUnit Unit { get; set; }
+    public int? GroupId { get; set; }
+    public ItemGroup? Group { get; set; } = default!;
     public ICollection<BillOfMaterial> BillOfMaterials { get; set; } = new List<BillOfMaterial>();
     public ICollection<ProductionOperationTemplate> Operations { get; set; } = new List<ProductionOperationTemplate>();
 }
