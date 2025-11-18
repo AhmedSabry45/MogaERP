@@ -140,7 +140,9 @@ body {
   background-color: #ccc;
   cursor: not-allowed;
 }
-
+.bg-orange {
+  background-color: var(--second-color);
+}
 .custom-danger {
   color: #ba1a1a !important;
 }

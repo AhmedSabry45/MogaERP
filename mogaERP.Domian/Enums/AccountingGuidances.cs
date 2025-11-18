@@ -5,6 +5,9 @@ public enum AccountingGuidances
     [EnumMember(Value = "الخزينة")]
     Treasury,
 
+    [EnumMember(Value = "التصنيع")]
+    Manufacturing,
+
     [EnumMember(Value = "البنوك")]
     Banks,
 

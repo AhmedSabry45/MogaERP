@@ -45,7 +45,7 @@ public class ManufacturingOrderOperation : BaseEntity
     public ProductionOperationTemplate Operation { get; set; }
 
     public int Sequence { get; set; }
-    public int? ExpectedHours { get; set; }
+    public double? ExpectedHours { get; set; }
 
     public ManufacturingOperationStatus Status { get; set; } = ManufacturingOperationStatus.Pending;
     public DateTime? StartedAt { get; set; }

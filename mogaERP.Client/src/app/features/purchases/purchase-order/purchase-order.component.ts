@@ -290,6 +290,7 @@ export class PurchaseOrderComponent implements OnInit {
               summary: 'تم الإضافة',
               detail: `${res.message}`,
             });
+            this.resetForm();
           } else {
             this.messageService.add({
               severity: 'error',
@@ -525,7 +526,7 @@ export class PurchaseOrderComponent implements OnInit {
           matches =
             matches &&
             purchaseOrder.purchaseRequestNumber ===
-            filters['purchaseRequestNumber'];
+              filters['purchaseRequestNumber'];
         }
 
         return matches;

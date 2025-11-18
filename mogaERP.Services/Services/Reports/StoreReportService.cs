@@ -105,14 +105,15 @@ public class StoreReportService(IUnitOfWork unitOfWork, ILogger<StoreReportServi
 
         if (request.ItemGroupId.HasValue)
             filteredItems = filteredItems.Where(x => x.GroupId == request.ItemGroupId.Value);
-
         var groupedResult = filteredItems
+            .Where(x => x.Group != null && x.Group.MainGroup != null)
             .GroupBy(x => x.Group.MainGroup)
             .Select(mainGroup => new StoreMovementResponse
             {
                 MainGroupId = mainGroup.Key.Id,
                 MainGroupName = mainGroup.Key.Name,
                 ItemGroups = mainGroup
+                    .Where(i => i.Group != null)
                     .GroupBy(x => x.Group)
                     .Select(itemGroup => new ItemGroupsResponse
                     {
@@ -124,7 +125,9 @@ public class StoreReportService(IUnitOfWork unitOfWork, ILogger<StoreReportServi
                     }).ToList(),
                 LastReceiptPermissionNumber = lastReceiptPermissionNo,
                 MaterialIssuePermissionNumber = lastIssuePermissionNo
-            }).ToList();
+            })
+            .ToList();
+
 
         return ApiResponse<List<StoreMovementResponse>>.Success(AppErrors.Success, groupedResult);
     }

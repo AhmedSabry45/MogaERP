@@ -11,6 +11,6 @@ public class ReceiptPermissionItem
     public DateTime? ProductionDate { get; set; }
     public DateTime? ExpiryDate { get; set; }
 
-    public ReceiptPermission? ReceiptPermission { get; set; } = default!;
-    public int? ReceiptPermissionId { get; set; }
+    public ReceiptPermission ReceiptPermission { get; set; } = default!;
+    public int ReceiptPermissionId { get; set; }
 }

@@ -522,8 +522,12 @@ export class ReciptPermissionsComponent {
   }
 
   getStatusDotClass(permission: any): string {
-    if (permission.type === 'SalesReturn') {
-      return 'bg-warning';
+    if (
+      permission.type === 'SalesReturn' ||
+      permission.type === 'Manufacturing' ||
+      permission.type === 'StoreTransfer'
+    ) {
+      return 'bg-orange';
     }
 
     if (permission.isPaid) {
@@ -608,6 +612,9 @@ export class ReciptPermissionsComponent {
     this.addPermissionForm.reset();
     this.addPermissionForm.get('receiptType')?.setValue('Supplier');
     this.isEditMode = false;
+    const items = this.addPermissionForm.get('items') as FormArray;
+    items.clear();
+    this.addItemRow();
     this.currentReciptPermissionId = null;
   }
   checkFormErrors(formGroup: FormGroup | FormArray, path: string = '') {

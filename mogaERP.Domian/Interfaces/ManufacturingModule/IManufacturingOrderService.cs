@@ -16,16 +16,12 @@ namespace mogaERP.Domain.Interfaces.ManufacturingModule
         //Task<ApiResponse<string>> StartProductionAsync(int orderId, CancellationToken cancellationToken = default);
         //Task<ApiResponse<string>> CompleteProductionAsync(int orderId, CancellationToken cancellationToken = default);
         //Task <ApiResponse<List<string>>> CompleteOperationAsync(int orderId , CancellationToken cancellationToken = default);
-        Task<ApiResponse<string>> UpdateStatusAsync(
-            int orderId,
-            ManufacturingOrderStatus newStatus,
-            CancellationToken cancellationToken = default);
-        Task<ApiResponse<ManufacturingOrderOperationResponse>> CompleteOperationAsync(
-       int manufacturingOrderId,
-       int operationId,
-       CancellationToken cancellationToken = default);
+        Task<ApiResponse<string>> UpdateStatusAsync(int orderId,ManufacturingOrderStatus newStatus,CancellationToken cancellationToken = default);
 
-        Task<ApiResponse<List<ManufacturingOrderProgressResponse>>> GetAllOrdersWithProgressAsync(
-            CancellationToken cancellationToken = default);
+        Task<ApiResponse<ManufacturingOrderOperationResponse>> CompleteOperationAsync(int orderId,int operationId,CompleteOperationRequest? request,CancellationToken cancellationToken = default
+        );
+
+        Task<ApiResponse<PagedResponse<ManufacturingOrderProgressResponse>>>
+            GetAllOrdersWithProgressAsync(SearchRequest request, CancellationToken cancellationToken = default);
     }
 }

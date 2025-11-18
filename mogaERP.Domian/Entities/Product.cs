@@ -31,5 +31,5 @@ public class ProductionOperationTemplate : BaseEntity
     public Product Product { get; set; }
     public string OperationName { get; set; }
     public int Sequence { get; set; }
-    public int? ExpectedHours { get; set; }
+    public double? ExpectedHours { get; set; }
 }

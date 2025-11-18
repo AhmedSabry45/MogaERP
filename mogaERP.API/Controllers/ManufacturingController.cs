@@ -78,25 +78,39 @@ public class ManufacturingController : ControllerBase
         return Ok(result);
     }
     [HttpGet("All-Operations")]
-    public async Task<IActionResult> GetAllOrders(CancellationToken cancellationToken)
+    public async Task<IActionResult> GetAllOrders([FromQuery] SearchRequest request, CancellationToken cancellationToken)
     {
-        var response = await _manufacturingOrderService.GetAllOrdersWithProgressAsync(cancellationToken);
+        request ??= new SearchRequest
+        {
+            PageNumber = 1,
+            PageSize = 10,
+            SearchTerm = string.Empty,
+            SortBy = "PlannedStartDate",
+            SortDescending = true
+        };
+
+        var response = await _manufacturingOrderService.GetAllOrdersWithProgressAsync(request, cancellationToken);
+
         if (!response.IsSuccess)
             return BadRequest(response);
 
         return Ok(response.Result);
     }
 
+
     [HttpPost("{orderId}/CompleteOperation/{operationId}")]
     public async Task<IActionResult> CompleteOperation(
         int orderId,
         int operationId,
+        [FromBody] CompleteOperationRequest? request,
         CancellationToken cancellationToken)
     {
-        var response = await _manufacturingOrderService.CompleteOperationAsync(orderId, operationId, cancellationToken);
+        var response = await _manufacturingOrderService
+            .CompleteOperationAsync(orderId, operationId, request, cancellationToken);
+
         if (!response.IsSuccess)
             return BadRequest(response);
 
-        return Ok(response.Result);
+        return Ok(response);
     }
 }

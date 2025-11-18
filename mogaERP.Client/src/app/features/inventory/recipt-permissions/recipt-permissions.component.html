@@ -69,8 +69,8 @@
           <tr>
             <th>إذن الإستلام</th>
             <th>التاريخ</th>
-            <!-- <th>اسم المورد</th> -->
-            <th>رقم أمر التوريد</th>
+            <th>طرف الاستلام</th>
+            <!-- <th>رقم أمر التوريد</th> -->
             <th>رقم المستند</th>
             <!-- <th>نوع الاستلام</th> -->
             <th>المبلغ</th>
@@ -88,11 +88,18 @@
             "
             [ngClass]="{
               'deleted-row': reciptPermission.isDeleted,
-              'return-row': reciptPermission.type == 'SalesReturn'
+              'return-row':
+                reciptPermission.type == 'SalesReturn' ||
+                reciptPermission.type == 'Manufacturing' ||
+                reciptPermission.type == 'StoreTransfer'
             }"
             [attr.title]="
               reciptPermission.type == 'SalesReturn'
                 ? 'إذن استلام ناتج عن مرتجع'
+                : reciptPermission.type == 'Manufacturing'
+                ? 'إذن استلام ناتج عن عملية تصنيع'
+                : reciptPermission.type == 'StoreTransfer'
+                ? 'إذن استلام ناتج عن عملية تحويل'
                 : null
             "
           >
@@ -104,13 +111,13 @@
                 reciptPermission.permissionDate | date : "dd/MM/yyyy, hh:mm a"
               }}
             </td>
-            <!-- <td>{{ reciptPermission.targetName }}</td> -->
-            <td>
+            <td>{{ reciptPermission.targetName }}</td>
+            <!-- <td>
               {{
                 reciptPermission.purchaseOrderNumber ||
                   "-----------------------"
               }}
-            </td>
+            </td> -->
             <td>{{ reciptPermission.documentNumber }}</td>
             <!-- <td>{{ getAdditionType(reciptPermission.type) }}</td> -->
             <td>{{ reciptPermission.totalAmount | number : "1.2-2" }} جنيه</td>
@@ -119,6 +126,8 @@
               [attr.title]="
                 reciptPermission.type === 'SalesReturn'
                   ? 'هذا إذن استلام ناتج عن مرتجع مبيعات'
+                  : reciptPermission.type === 'Manufacturing'
+                  ? 'هذا إذن استلام ناتج عن عملية تصنيع'
                   : reciptPermission.remainingAmount
                   ? 'المبلغ المتبقي: ' +
                     (reciptPermission.remainingAmount | number : '1.2-2') +
@@ -127,28 +136,24 @@
               "
             >
               <span
-                class="status-dot me-2"
+                class="status-dot ms-2"
                 [ngClass]="getStatusDotClass(reciptPermission)"
               ></span>
 
-              <ng-container
-                *ngIf="
-                  reciptPermission.type === 'SalesReturn';
-                  else normalStatus
-                "
-              >
-                مرتجع مبيعات
+              <ng-container [ngSwitch]="reciptPermission.type">
+                <span *ngSwitchCase="'SalesReturn'">مرتجع مبيعات</span>
+                <span *ngSwitchCase="'Manufacturing'">إذن إستلام تصنيع</span>
+                <span *ngSwitchCase="'StoreTransfer'">إذن إستلام تحويل</span>
+                <span *ngSwitchDefault>
+                  {{
+                    reciptPermission.isPaid
+                      ? "مدفوع"
+                      : reciptPermission.paidAmount > 0
+                      ? "مدفوعة جزئيًا"
+                      : "غير مدفوع"
+                  }}
+                </span>
               </ng-container>
-
-              <ng-template #normalStatus>
-                {{
-                  reciptPermission.isPaid
-                    ? "مدفوع"
-                    : reciptPermission.paidAmount > 0
-                    ? "مدفوعة جزئيًا"
-                    : "غير مدفوع"
-                }}
-              </ng-template>
             </td>
 
             <td class="text-center">
@@ -274,7 +279,9 @@
   aria-hidden="true"
   data-bs-backdrop="static"
 >
-  <div class="modal-dialog modal-xl modal-dialog-centered">
+  <div
+    class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable"
+  >
     <div class="modal-content">
       <div class="modal-header justify-content-center">
         <h5 class="modal-title" id="addReciptPermissionModalLabel">
@@ -568,8 +575,6 @@
             </button>
             <!-- <button type="button" class="btn-orange px-5 mx-2" (click)="printJournalEntry()">طباعة القيد</button>
                         <button type="button" class="btn btn-warning px-5 mx-2" (click)="printAdditionPermission()">طباعة إذن اللإضافة</button> -->
-          </div>
-        </form>
       </div>
     </div>
   </div>
