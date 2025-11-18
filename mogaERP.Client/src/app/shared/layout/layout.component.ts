@@ -53,17 +53,23 @@ export class LayoutComponent {
   RoleName: string | null = null;
   @Output() sidebarToggled = new EventEmitter<boolean>();
   @ViewChild('notificationWrapper') notificationWrapper!: ElementRef;
-  allNotifications = [
-    { text: 'طلب جديد من عميل: أحمد محمد', time: 'منذ 5 دقائق' },
-    { text: 'تمت الموافقة على الفاتورة رقم #1023', time: 'منذ ساعة' },
-    { text: 'تعليق جديد على مهمة "تقرير المبيعات"', time: 'منذ 3 ساعات' },
-    { text: 'إشعار تجربة آخر', time: 'منذ يوم' },
-  ];
+  // allNotifications = [
+  //   { text: 'طلب جديد من عميل: أحمد محمد', time: 'منذ 5 دقائق' },
+  //   { text: 'تمت الموافقة على الفاتورة رقم #1023', time: 'منذ ساعة' },
+  //   { text: 'تعليق جديد على مهمة "تقرير المبيعات"', time: 'منذ 3 ساعات' },
+  //   { text: 'إشعار تجربة آخر', time: 'منذ يوم' },
+  // ];
   //
+  // showNotifications = false;
+  // showAllModal = false;
+  // notifications: any[] = [];
+  // unreadCount = 0;
+  //
+  unreadCount: number = 0;
+  notifications: any[] = [];
+  allNotifications: any[] = [];
   showNotifications = false;
   showAllModal = false;
-  notifications: any[] = [];
-  unreadCount = 0;
 
   constructor(
     private router: Router,
@@ -88,14 +94,25 @@ export class LayoutComponent {
       });
     this.setActiveMenuBasedOnRoute();
     // Notifications Calls
-    // this.notificationsService.startConnection();
-    // this.notificationsService.notifications$.subscribe((data) => {
-    //   this.notifications = data;
-    // });
-    // this.notificationsService.unreadCount$.subscribe((count) => {
-    //   this.unreadCount = count;
-    // });
-    //
+    this.notificationsService.startConnection();
+    this.notificationsService.unreadCount$.subscribe((count) => {
+      this.unreadCount = count;
+    });
+
+    this.notificationsService.notifications$.subscribe((list) => {
+      this.notifications = list;
+      this.allNotifications = list;
+    });
+  }
+  openNotification(n: any) {
+    if (!n.isRead) {
+      this.notificationsService.markAsRead(n.id);
+    }
+
+    if (n.url) {
+      this.router.navigate([n.url]);
+      this.showNotifications = false;
+    }
   }
 
   getUserData() {

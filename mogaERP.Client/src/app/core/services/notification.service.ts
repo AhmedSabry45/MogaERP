@@ -5,8 +5,8 @@ import { BehaviorSubject } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class NotificationsService {
-  private apiUrl = 'https://moga-erp.runasp.net/api/Notifications';
-  private hubUrl = 'https://moga-erp.runasp.net/hubs/notifications';
+  private apiUrl = 'https://localhost:7041/api/Notifications';
+  private hubUrl = 'https://localhost:7041/hubs/notifications';
 
   private hubConnection!: signalR.HubConnection;
 
@@ -70,7 +70,8 @@ export class NotificationsService {
       .get<any>(`${this.apiUrl}?page=${page}&pageSize=${pageSize}`)
       .subscribe({
         next: (res) => {
-          this.notifications$.next(res?.data?.items || res?.data || []);
+          const notif = res?.result?.data || [];
+          this.notifications$.next(notif);
         },
         error: (err) => console.error('Error loading notifications:', err),
       });
@@ -79,7 +80,7 @@ export class NotificationsService {
   loadUnreadCount(): void {
     this.http.get<any>(`${this.apiUrl}/unread-count`).subscribe({
       next: (res) => {
-        const count = res?.data ?? res;
+        const count = res?.result ?? 0;
         this.unreadCount$.next(count);
       },
       error: (err) => console.error('Error loading unread count:', err),
@@ -87,7 +88,7 @@ export class NotificationsService {
   }
 
   markAsRead(id: number): void {
-    this.http.put(`${this.apiUrl}/${id}/read`, {}).subscribe({
+    this.http.post(`${this.apiUrl}/mark-read/${id}`, {}).subscribe({
       next: () => {
         const updated = this.notifications$.value.map((n) =>
           n.id === id ? { ...n, isRead: true } : n

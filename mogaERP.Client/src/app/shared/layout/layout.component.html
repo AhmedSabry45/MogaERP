@@ -146,33 +146,23 @@
               <button class="clear-btn">مسح الكل</button>
             </div>
             <ul class="notification-list">
-              <li class="notification-item unread">
-                <div class="icon"><i class="pi pi-envelope"></i></div>
+              <li
+                class="notification-item"
+                *ngFor="let n of notifications"
+                [ngClass]="{ unread: !n.isRead }"
+                (click)="openNotification(n)"
+              >
+                <div class="icon"><i class="pi pi-bell"></i></div>
                 <div class="details">
-                  <p><strong>طلب جديد</strong> من عميل: أحمد محمد</p>
-                  <small>منذ 5 دقائق</small>
-                </div>
-              </li>
-              <li class="notification-item">
-                <div class="icon"><i class="pi pi-check-circle"></i></div>
-                <div class="details">
-                  <p>تمت الموافقة على الفاتورة رقم #1023</p>
-                  <small>منذ ساعة</small>
-                </div>
-              </li>
-              <li class="notification-item">
-                <div class="icon"><i class="pi pi-comment"></i></div>
-                <div class="details">
-                  <p>تعليق جديد على مهمة "تقرير المبيعات"</p>
-                  <small>منذ 3 ساعات</small>
+                  <p>{{ n.text }}</p>
+                  <small>{{ n.time | date : "short" }}</small>
                 </div>
               </li>
             </ul>
-            <div class="dropdown-footer">
-              <button class="see-all" (click)="openAllNotifications()">
-                عرض الكل
-              </button>
-            </div>
+
+            <button class="see-all" (click)="openAllNotifications()">
+              عرض الكل
+            </button>
           </div>
         </div>
 

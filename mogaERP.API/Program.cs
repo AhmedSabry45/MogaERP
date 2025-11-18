@@ -45,6 +45,20 @@ builder.Services.AddHangfire(config =>
 builder.Services.AddHangfireServer();
 
 #endregion
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowFrontend", policy =>
+    {
+        policy.WithOrigins(
+            "http://localhost:4200",
+            "https://localhost:4200",
+            "https://moga-erp.runasp.net"
+        )
+        .AllowAnyHeader()
+        .AllowAnyMethod()
+        .AllowCredentials();
+    });
+});
 
 
 var app = builder.Build();
@@ -60,6 +74,8 @@ app.UseSwagger();
 app.UseSwaggerUI();
 
 app.UseStaticFiles();
+
+app.UseCors("AllowFrontend");
 
 app.UseStaticFiles(new StaticFileOptions
 {
