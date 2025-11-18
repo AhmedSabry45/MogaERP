@@ -9,7 +9,7 @@ namespace mogaERP.Services.Specifications
     public class MeetingActivitySpecification : BaseSpecification<MeetingActivity>
     {
         public MeetingActivitySpecification(SearchRequest request, bool asNoTracking = true)
-            : base(x => !x.IsDeleted)
+            : base(x => true)
         {
             if (!string.IsNullOrWhiteSpace(request.SearchTerm))
             {
@@ -42,7 +42,7 @@ namespace mogaERP.Services.Specifications
         }
 
         public MeetingActivitySpecification(int id)
-            : base(x => x.Id == id && !x.IsDeleted)
+            : base(x => x.Id == id)
         {
             AddIncludes();
         }

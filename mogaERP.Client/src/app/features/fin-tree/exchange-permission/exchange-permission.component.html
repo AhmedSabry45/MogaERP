@@ -20,7 +20,7 @@
           <button
             class="btn-blue"
             data-bs-toggle="modal"
-            data-bs-target="#addSupplyReceiptModal"
+            data-bs-target="#addPermissionModal"
           >
             إضافة إذن صرف
           </button>
@@ -202,15 +202,15 @@
 
 <div
   class="modal fade"
-  id="addSupplyReceiptModal"
+  id="addPermissionModal"
   tabindex="-1"
-  aria-labelledby="addSupplyReceiptModalLabel"
+  aria-labelledby="addPermissionModalLabel"
   aria-hidden="true"
 >
   <div class="modal-dialog modal-xl modal-dialog-centered">
     <div class="modal-content">
       <div class="modal-header justify-content-center">
-        <h5 class="modal-title" id="addSupplyReceiptModalLabel">
+        <h5 class="modal-title" id="addPermissionModalLabel">
           {{ isEditMode ? "تعديل إذن صرف" : "إذن صرف جديد" }}
         </h5>
       </div>
@@ -429,7 +429,7 @@
                 <textarea
                   rows="3"
                   class="form-control shadow-none text-end"
-                  formControlName="description"
+                  formControlName="notes"
                 ></textarea>
               </div>
             </div>
@@ -447,6 +447,7 @@
               type="button"
               class="btn btn-danger mx-2"
               data-bs-dismiss="modal"
+              (click)="resetFormOnClose()"
             >
               إغلاق
             </button>

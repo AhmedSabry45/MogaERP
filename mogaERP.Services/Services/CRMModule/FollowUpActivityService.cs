@@ -56,7 +56,7 @@ namespace mogaERP.Services.Services.CRMModule
         {
             try
             {
-                var query = _unitOfWork.Repository<FollowUpActivity>().Query(x => !x.IsDeleted);
+                var query = _unitOfWork.Repository<FollowUpActivity>().Query(x => true);
 
                 if (!string.IsNullOrWhiteSpace(searchRequest.SearchTerm))
                 {
@@ -113,7 +113,8 @@ namespace mogaERP.Services.Services.CRMModule
                         RelatedToId = x.RelatedToId,
                         RelatedName = relatedName,
                         RelatedPhone = relatedPhone,
-                        AssignedToName = x.AssignedTo?.FullName
+                        AssignedToName = x.AssignedTo?.FullName,
+                        IsDeleted = x.IsDeleted
                     });
                 }
 
@@ -172,7 +173,8 @@ namespace mogaERP.Services.Services.CRMModule
                     RelatedToId = followUp.RelatedToId,
                     RelatedName = relatedName,
                     RelatedPhone = relatedPhone,
-                    AssignedToName = followUp.AssignedTo?.FullName
+                    AssignedToName = followUp.AssignedTo?.FullName,
+                    IsDeleted = followUp.IsDeleted
                 };
 
                 return ApiResponse<FollowUpActivityResponse>.Success(AppErrors.Success, response);
@@ -222,7 +224,7 @@ namespace mogaERP.Services.Services.CRMModule
                 if (followUp == null)
                     return ApiResponse<string>.Failure(AppErrors.NotFound);
 
-                followUp.IsDeleted = true;
+                followUp.IsDeleted = !followUp.IsDeleted;
 
                 _unitOfWork.Repository<FollowUpActivity>().Update(followUp);
                 await _unitOfWork.CompleteAsync(cancellationToken);

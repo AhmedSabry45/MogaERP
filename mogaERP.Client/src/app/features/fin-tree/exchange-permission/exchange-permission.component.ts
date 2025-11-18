@@ -32,7 +32,7 @@ export class ExchangePermissionComponent {
   }
   //
   isEditMode: boolean = false;
-  cuerrentExchangePermissionId: number | null = null;
+  currentExchangePermissionId: number | null = null;
   isFilter: boolean = false;
   //
   receiptNumber!: number;
@@ -68,7 +68,7 @@ export class ExchangePermissionComponent {
       costCenterId: [null],
       hasReceiptPermission: [false],
       receiptPermissionId: [{ value: null, disabled: true }],
-      description: [''],
+      notes: [''],
     });
   }
   private formatDateTimeLocal(date: Date): string {
@@ -216,9 +216,9 @@ export class ExchangePermissionComponent {
     }
 
     const formData = this.addExchangePermissionForm.value;
-    if (this.isEditMode && this.cuerrentExchangePermissionId) {
+    if (this.isEditMode && this.currentExchangePermissionId) {
       this.finTreeService
-        .updateDispensePermission(this.cuerrentExchangePermissionId, formData)
+        .updateDispensePermission(this.currentExchangePermissionId, formData)
         .subscribe({
           next: () => {
             this.loadExchangePermissions();
@@ -240,12 +240,15 @@ export class ExchangePermissionComponent {
           this.amountInWords = this.convertToArabicWords(formData.amount);
           this.loadExchangePermissions();
           // this.generateCombinedPDF();
+          this.addExchangePermissionForm.reset();
+          this.isEditMode = false;
           this.messageService.add({
             severity: 'success',
             summary: 'تم الإضافة بنجاح',
             detail: 'تم إضافة إذن الصرف بنجاح',
           });
           this.addExchangePermissionForm.reset();
+          this.isEditMode = false;
         },
         error: (err) => {
           console.error('فشل الإضافة:', err);
@@ -256,19 +259,24 @@ export class ExchangePermissionComponent {
   permission!: any;
   editPermission(id: number) {
     this.isEditMode = true;
-    this.cuerrentExchangePermissionId = id;
+    this.currentExchangePermissionId = id;
 
     this.finTreeService.getDispensePermissionById(id).subscribe({
       next: (data) => {
-        this.permission = data.results;
+        console.log("Data", data)
+        this.permission = data.result;
         console.log(this.permission);
         this.addExchangePermissionForm.patchValue({
           supplierId: this.permission.supplierId,
+          treasuryId: this.permission.treasuryId,
+          accountId: this.permission.accountId,
+          costCenterId: this.permission.costCenterId,
           documentNumber: this.permission.documentNumber,
-          permissionDate: this.permission.permissionDate,
-          notes: this.permission.notes,
+          date: this.permission.dailyRestriction.restrictionDate,
+          amount: this.permission.amount,
           items: this.permission.items,
           storeId: this.permission.storeId,
+          notes: this.permission.notes,
           purchaseRequestId: this.permission.purchaseRequestId,
         });
 
@@ -598,5 +606,12 @@ export class ExchangePermissionComponent {
         console.error('فشل تحميل بيانات الفاتورة:', err);
       },
     });
+  }
+  resetFormOnClose() {
+    this.addExchangePermissionForm.reset();
+    this.addExchangePermissionForm.markAsPristine();
+    this.addExchangePermissionForm.markAsUntouched();
+    this.isEditMode = false;
+    this.currentExchangePermissionId = null;
   }
 }

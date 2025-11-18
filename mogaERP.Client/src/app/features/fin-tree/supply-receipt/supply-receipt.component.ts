@@ -62,7 +62,7 @@ export class SupplyReceiptComponent {
     this.addSupplyReceiptForm = this.fb.group({
       date: [
         this.formatDateTimeLocal(new Date()),
-        [Validators.required, todayDateValidator],
+        [Validators.required],
       ],
       treasuryId: [null, Validators.required],
       receivedFrom: ['', Validators.required],
@@ -265,7 +265,8 @@ export class SupplyReceiptComponent {
 
     this.finTreeService.getSupplyReceiptById(id).subscribe({
       next: (data) => {
-        this.supplyReceipt = data.results;
+        console.log("data", data)
+        this.supplyReceipt = data.result;
         console.log(this.supplyReceipt);
         this.addSupplyReceiptForm.patchValue({
           date: this.supplyReceipt.date,
@@ -617,5 +618,13 @@ export class SupplyReceiptComponent {
         console.error('فشل تحميل بيانات الفاتورة:', err);
       },
     });
+  }
+
+  resetFormOnClose() {
+    this.addSupplyReceiptForm.reset();
+    this.addSupplyReceiptForm.markAsPristine();
+    this.addSupplyReceiptForm.markAsUntouched();
+    this.isEditMode = false;
+    this.currentSupplyReceiptId = null;
   }
 }

@@ -35,6 +35,8 @@ namespace mogaERP.Domain.Contracts.CRMModule.Activities
         public string? AssignedToName { get; set; }
         public string? RelatedToType { get; set; }
         public int? RelatedToId { get; set; }
+
+        public bool? IsDeleted { get; set; }
     }
 
     public class MeetingActivityRequest
@@ -59,6 +61,7 @@ namespace mogaERP.Domain.Contracts.CRMModule.Activities
         public DateTime? EndDate { get; set; }
         public string Location { get; set; } = string.Empty;
         public string? Description { get; set; }
+        public bool? IsDeleted { get; set; }
 
         public string? AssignedToName { get; set; }
         public string? RelatedToType { get; set; }
@@ -99,5 +102,7 @@ namespace mogaERP.Domain.Contracts.CRMModule.Activities
         public int? RelatedToId { get; set; }
         public string? RelatedName { get; set; }
         public string? RelatedPhone { get; set; }
+
+        public bool? IsDeleted { get; set; }
     }
 }

@@ -57,7 +57,7 @@ namespace mogaERP.Services.Services.CRMModule
         {
             try
             {
-                var query = _unitOfWork.Repository<CallActivity>().Query(x => !x.IsDeleted);
+                var query = _unitOfWork.Repository<CallActivity>().Query(x => true);
 
                 if (!string.IsNullOrWhiteSpace(searchRequest.SearchTerm))
                 {
@@ -81,7 +81,8 @@ namespace mogaERP.Services.Services.CRMModule
                     ScheduledDate = x.ScheduledDate,
                     EndDate = x.EndDate,
                     RelatedToType = x.RelatedToType,
-                    RelatedToId = x.RelatedToId
+                    RelatedToId = x.RelatedToId,
+                     IsDeleted = x.IsDeleted
                 }).ToList();
 
                 return ApiResponse<IReadOnlyList<CallActivityResponse>>.Success(AppErrors.Success, result);
@@ -112,7 +113,8 @@ namespace mogaERP.Services.Services.CRMModule
                     ScheduledDate = call.ScheduledDate,
                     EndDate = call.EndDate,
                     RelatedToId = call.RelatedToId,
-                    RelatedToType = call.RelatedToType
+                    RelatedToType = call.RelatedToType,
+                     IsDeleted = call.IsDeleted
                 };
 
                 return ApiResponse<CallActivityResponse>.Success(AppErrors.Success, response);
@@ -161,7 +163,7 @@ namespace mogaERP.Services.Services.CRMModule
                 if (call == null)
                     return ApiResponse<string>.Failure(AppErrors.NotFound);
 
-                call.IsDeleted = true;
+                call.IsDeleted = !call.IsDeleted;
 
                 _unitOfWork.Repository<CallActivity>().Update(call);
                 await _unitOfWork.CompleteAsync(cancellationToken);

@@ -16,7 +16,7 @@ export class CrmService {
   calls = signal<Call[]>([]);
   loading = signal<boolean>(false);
   error = signal<string | null>(null);
-  constructor(private http : HttpClient) { }
+  constructor(private http: HttpClient) { }
 
   getAllLeads(pageNumber: number, pageSize: number, searchTerm: string = '', sortDescending: boolean = true) {
     this.loading.set(true);
@@ -86,7 +86,7 @@ export class CrmService {
   deleteFollowUp(id: number) {
     return this.http.delete(`${this.baseUrl}Activities/FollowUps/${id}`);
   }
-  // 
+  //
   getAllMeetings(pageNumber: number, pageSize: number, searchTerm: string = '', sortDescending: boolean = true) {
     this.loading.set(true);
     return this.http.get<any>(`${this.baseUrl}Activities/Meetings?SearchTerm=${searchTerm}&pageNumber=${pageNumber}&pageSize=${pageSize}&sortDescending=${sortDescending}`).pipe(
@@ -114,9 +114,9 @@ export class CrmService {
     return this.http.put<any>(`${this.baseUrl}Activities/Meetings/${id}`, meeting);
   }
   deleteMeeting(id: number) {
-    return this.http.delete(`${this.baseUrl}Activities/Meetings/${id}`);
+    return this.http.delete<any>(`${this.baseUrl}Activities/Meetings/Delete/${id}`);
   }
-  // 
+  //
   getAllCalls(pageNumber: number, pageSize: number, searchTerm: string = '', sortDescending: boolean = true) {
     this.loading.set(true);
     return this.http.get<any>(`${this.baseUrl}Activities/Calls?SearchTerm=${searchTerm}&pageNumber=${pageNumber}&pageSize=${pageSize}&sortDescending=${sortDescending}`).pipe(

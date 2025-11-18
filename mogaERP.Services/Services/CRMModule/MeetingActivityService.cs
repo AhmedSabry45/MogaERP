@@ -69,7 +69,7 @@ namespace mogaERP.Services.Services.CRMModule
             try
             {
                 IQueryable<MeetingActivity> query = _unitOfWork.Repository<MeetingActivity>()
-                    .Query(x => !x.IsDeleted)
+                    .Query(x => true)
                     .Include(x => x.AssignedTo)
                     .Include(x => x.Attendees);
 
@@ -101,6 +101,7 @@ namespace mogaERP.Services.Services.CRMModule
                     Description = x.Description,
                     RelatedToId = x.RelatedToId,
                     RelatedToType = x.RelatedToType,
+                    IsDeleted =x.IsDeleted,
                     AssignedToName = x.AssignedTo?.FullName ?? string.Empty,
                     Attendees = x.Attendees.Select(a => new AttendeeDto
                     {
@@ -144,6 +145,8 @@ namespace mogaERP.Services.Services.CRMModule
                     Description = meeting.Description,
                     RelatedToId = meeting.RelatedToId,
                     RelatedToType = meeting.RelatedToType,
+                    IsDeleted = meeting.IsDeleted,
+
                     AssignedToName = meeting.AssignedTo?.FullName ?? string.Empty,
                     Attendees = meeting.Attendees.Select(a => new AttendeeDto
                     {
@@ -202,7 +205,7 @@ namespace mogaERP.Services.Services.CRMModule
                 if (meeting == null)
                     return ApiResponse<string>.Failure(AppErrors.NotFound);
 
-                meeting.IsDeleted = true;
+                meeting.IsDeleted = !meeting.IsDeleted;
 
                 _unitOfWork.Repository<MeetingActivity>().Update(meeting);
                 await _unitOfWork.CompleteAsync(cancellationToken);

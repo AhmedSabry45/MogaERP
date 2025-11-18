@@ -5,6 +5,7 @@ import { MessageService } from 'primeng/api';
 import { Meetings } from '../../../../core/models/crm/meeting';
 import { HrService } from '../../../../core/services/hr.service';
 import { environment } from '../../../../../env/environment';
+import Swal from 'sweetalert2';
 declare var bootstrap: any;
 @Component({
   selector: 'app-meetings',
@@ -36,7 +37,7 @@ export class MeetingsComponent {
   currentMeetingId: number | null = null;
   isFilter: boolean = false;
   //
-  meetings: Meetings[] = [];
+  meetings!: any;
   users: any[] = [];
 
   // pagination state
@@ -180,7 +181,78 @@ export class MeetingsComponent {
     })
   }
   deleteMeeting(id: number) {
+    Swal.fire({
+      title: 'هل أنت متأكد؟',
+      background: 'var(--sidebar-bg)',
+      color: 'var(--text-color-2)',
+      text: 'هل تريد حذف هذا القسم؟',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'نعم، حذف',
+      cancelButtonText: 'إلغاء',
+    }).then((result) => {
+      if (result.isConfirmed) {
+        this.crmService.deleteMeeting(id).subscribe({
+          next: (res: any) => {
+            const meet = this.meetings.find((d: any) => d.id === id);
+            if (meet) meet.isDeleted = true;
 
+            this.messageService.add({
+              severity: 'success',
+              summary: 'تم الحذف',
+              detail: res?.message || 'تم حذف القسم بنجاح',
+            });
+          },
+          error: (err: any) => {
+            console.error('فشل الحذف:', err);
+            this.messageService.add({
+              severity: 'error',
+              summary: 'خطأ',
+              detail: err?.userMessage || 'حدث خطأ أثناء عملية الحذف',
+            });
+          },
+        });
+      }
+    });
+  }
+  restoreDepartment(id: number) {
+    Swal.fire({
+      title: 'هل أنت متأكد؟',
+      background: 'var(--sidebar-bg)',
+      color: 'var(--text-color-2)',
+      text: 'هل تريد استعادة هذا القسم؟',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'نعم، استعادة',
+      cancelButtonText: 'إلغاء',
+    }).then((result) => {
+      if (result.isConfirmed) {
+        this.crmService.deleteMeeting(id).subscribe({
+          next: (res: any) => {
+            const meet = this.meetings.find((d: any) => d.id === id);
+            if (meet) meet.isDeleted = false;
+
+            this.messageService.add({
+              severity: 'success',
+              summary: 'تمت الاستعادة',
+              detail: 'تم استعادة الاجتماع بنجاح',
+            });
+          },
+          error: (err: any) => {
+            console.error('فشل الاستعادة:', err);
+            this.messageService.add({
+              severity: 'error',
+              summary: 'خطأ',
+              detail: 'حدث خطأ أثناء عملية الاستعادة',
+            });
+          },
+        });
+      }
+    });
   }
   // Helpers
   getDisplayedAttendees(attendees: any[], maxToShow: number = 3) {
