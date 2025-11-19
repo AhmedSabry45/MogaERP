@@ -450,6 +450,7 @@ public class SupplyReceiptService(IUnitOfWork unitOfWork,
     {
         try
         {
+
             await _unitOfWork.BeginTransactionAsync(cancellationToken);
 
             var supplyReceipt = await _unitOfWork.Repository<SupplyReceipt>()
@@ -458,22 +459,32 @@ public class SupplyReceiptService(IUnitOfWork unitOfWork,
                 .FirstOrDefaultAsync(cancellationToken);
 
             if (supplyReceipt == null)
+            {
                 return ApiResponse<string>.Failure(AppErrors.NotFound);
-
+            }
             var treasury = await _unitOfWork.Repository<Treasury>()
                 .Query(x => x.Id == request.TreasuryId && !x.IsDeleted)
+                .AsNoTracking()
                 .FirstOrDefaultAsync(cancellationToken);
+
             if (treasury == null)
+            {
                 return ApiResponse<string>.Failure(AppErrors.NotFound);
+            }
 
             var account = await _unitOfWork.Repository<AccountTree>()
                 .Query(x => x.Id == request.AccountId)
                 .FirstOrDefaultAsync(cancellationToken);
+
             if (account == null)
+            {
                 return ApiResponse<string>.Failure(AppErrors.NotFound);
+            }
 
             if (!ValidatorHelper.BeAValidEnum<PaymentType>(request.PaymentType))
+            {
                 return ApiResponse<string>.Failure(new ErrorModel("Invalid Payment Type!", AppStatusCode.Failed));
+            }
 
             decimal amountDifference = request.Amount - supplyReceipt.Amount;
 
@@ -483,8 +494,15 @@ public class SupplyReceiptService(IUnitOfWork unitOfWork,
                 _unitOfWork.Repository<Treasury>().Update(supplyReceipt.Treasury);
             }
 
-            treasury.CurrentBalance += request.Amount;
-            _unitOfWork.Repository<Treasury>().Update(treasury);
+            if (supplyReceipt.TreasuryId != treasury.Id)
+            {
+                treasury.CurrentBalance += request.Amount;
+                _unitOfWork.Repository<Treasury>().Update(treasury);
+            }
+            else
+            {
+                supplyReceipt.Treasury.CurrentBalance += request.Amount;
+            }
 
             supplyReceipt.Date = request.Date;
             supplyReceipt.ReceivedFrom = request.ReceivedFrom;
@@ -511,6 +529,7 @@ public class SupplyReceiptService(IUnitOfWork unitOfWork,
             }
 
             await _unitOfWork.CompleteAsync(cancellationToken);
+
             await _unitOfWork.CommitTransactionAsync(cancellationToken);
 
             return ApiResponse<string>.Success(AppErrors.UpdateSuccess, supplyReceipt.Id.ToString());
@@ -518,10 +537,11 @@ public class SupplyReceiptService(IUnitOfWork unitOfWork,
         catch (Exception ex)
         {
             await _unitOfWork.RollbackTransactionAsync(cancellationToken);
-            _logger.LogError(ex, "Error updating supply receipt");
             return ApiResponse<string>.Failure(AppErrors.TransactionFailed);
         }
     }
+
+
 
     private async Task UpdateTreasuryMovement(SupplyReceipt supplyReceipt, decimal amountDifference, CancellationToken cancellationToken)
     {

@@ -213,7 +213,15 @@ export class SupplyReceiptComponent {
         .subscribe({
           next: () => {
             this.loadSupplyReceipts();
-            this.addSupplyReceiptForm.reset();
+            this.addSupplyReceiptForm.reset({
+              paymentType: 'Cash',
+              date: new Date().toISOString().substring(0, 10),
+              hasInvoice: false,
+              invoiceId: { value: null, disabled: true }
+            });
+            this.addSupplyReceiptForm.markAsPristine();
+            this.addSupplyReceiptForm.markAsUntouched();
+
             this.isEditMode = false;
             this.currentSupplyReceiptId = null;
             this.messageService.add({
@@ -246,7 +254,15 @@ export class SupplyReceiptComponent {
               detail: 'تم إضافة ايصال التوريد بنجاح',
             });
             // this.closeModal();
-            this.addSupplyReceiptForm.reset();
+            this.addSupplyReceiptForm.reset({
+              paymentType: 'Cash',
+              date: new Date().toISOString().substring(0, 10),
+              hasInvoice: false,
+              invoiceId: { value: null, disabled: true }
+            });
+            this.addSupplyReceiptForm.markAsPristine();
+            this.addSupplyReceiptForm.markAsUntouched();
+
             this.addSupplyReceiptForm.get('paymentType')?.setValue('Cash');
             this.addSupplyReceiptForm
               .get('date')
@@ -621,7 +637,12 @@ export class SupplyReceiptComponent {
   }
 
   resetFormOnClose() {
-    this.addSupplyReceiptForm.reset();
+    this.addSupplyReceiptForm.reset({
+      paymentType: 'Cash',
+      date: new Date().toISOString().substring(0, 10),
+      hasInvoice: false,
+      invoiceId: { value: null, disabled: true }
+    });
     this.addSupplyReceiptForm.markAsPristine();
     this.addSupplyReceiptForm.markAsUntouched();
     this.isEditMode = false;

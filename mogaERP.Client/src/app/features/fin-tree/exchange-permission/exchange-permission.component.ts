@@ -240,14 +240,27 @@ export class ExchangePermissionComponent {
           this.amountInWords = this.convertToArabicWords(formData.amount);
           this.loadExchangePermissions();
           // this.generateCombinedPDF();
-          this.addExchangePermissionForm.reset();
+          this.addExchangePermissionForm.reset({
+            date: new Date().toISOString().substring(0, 10),
+            hasReceiptPermission: false,
+            receiptPermissionId: { value: null, disabled: true }
+          });
+          this.addExchangePermissionForm.markAsPristine();
+          this.addExchangePermissionForm.markAsUntouched();
+
           this.isEditMode = false;
           this.messageService.add({
             severity: 'success',
             summary: 'تم الإضافة بنجاح',
             detail: 'تم إضافة إذن الصرف بنجاح',
           });
-          this.addExchangePermissionForm.reset();
+          this.addExchangePermissionForm.reset({
+            date: new Date().toISOString().substring(0, 10),
+            hasReceiptPermission: false,
+            receiptPermissionId: { value: null, disabled: true }
+          });
+          this.addExchangePermissionForm.markAsPristine();
+          this.addExchangePermissionForm.markAsUntouched();
           this.isEditMode = false;
         },
         error: (err) => {
@@ -608,7 +621,11 @@ export class ExchangePermissionComponent {
     });
   }
   resetFormOnClose() {
-    this.addExchangePermissionForm.reset();
+    this.addExchangePermissionForm.reset({
+      date: new Date().toISOString().substring(0, 10),
+      hasReceiptPermission: false,
+      receiptPermissionId: { value: null, disabled: true }
+    });
     this.addExchangePermissionForm.markAsPristine();
     this.addExchangePermissionForm.markAsUntouched();
     this.isEditMode = false;

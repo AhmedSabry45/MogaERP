@@ -580,10 +580,18 @@ public class DispensePermissionService(
             if (permission is null)
                 return ApiResponse<string>.Failure(AppErrors.NotFound);
 
-            var treasury = await _unitOfWork.Repository<Treasury>()
-                .GetByIdAsync(request.TreasuryId, cancellationToken);
-            if (treasury is null)
-                return ApiResponse<string>.Failure(AppErrors.TreasuryNotFound);
+            Treasury treasury;
+            if (permission.Treasury != null && permission.Treasury.Id == request.TreasuryId)
+            {
+                treasury = permission.Treasury;
+            }
+            else
+            {
+                treasury = await _unitOfWork.Repository<Treasury>()
+                    .GetByIdAsync(request.TreasuryId, cancellationToken);
+                if (treasury is null)
+                    return ApiResponse<string>.Failure(AppErrors.TreasuryNotFound);
+            }
 
             var account = await _unitOfWork.Repository<AccountTree>()
                 .GetByIdAsync(request.AccountId, cancellationToken);
@@ -597,15 +605,18 @@ public class DispensePermissionService(
 
             decimal amountDifference = request.Amount - permission.Amount;
 
-            if (permission.Treasury != null)
+           
+            if (permission.Treasury != null && permission.Treasury.Id != treasury.Id)
             {
                 permission.Treasury.CurrentBalance += permission.Amount;
                 _unitOfWork.Repository<Treasury>().Update(permission.Treasury);
             }
 
+          
             treasury.CurrentBalance -= request.Amount;
             _unitOfWork.Repository<Treasury>().Update(treasury);
 
+            
             permission.Date = request.Date;
             permission.CostCenterId = request.CostCenterId;
             permission.DispenseTo = request.DispenseTo;
