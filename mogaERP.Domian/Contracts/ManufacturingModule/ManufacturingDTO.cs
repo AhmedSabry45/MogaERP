@@ -64,6 +64,7 @@ public class MaterialConsumptionReportResult
     public string OrderNumber { get; set; }
     public string ProductName { get; set; }
     public string StoreName { get; set; }
+    public decimal TotalMaterialsCost { get; set; }
     public List<MaterialConsumptionItem> Materials { get; set; } = new();
 }
 
@@ -74,6 +75,10 @@ public class MaterialConsumptionItem
     public decimal QuantityRequired { get; set; }
     public decimal QuantityEffective { get; set; }
     public decimal? LossPercentage { get; set; }
+    public decimal UnitCost { get; set; }
+    public decimal TotalCost { get; set; }
+
+    public decimal ConsumptionEfficiency { get; set; }
 }
 
 public class GetOperationsReportRequest

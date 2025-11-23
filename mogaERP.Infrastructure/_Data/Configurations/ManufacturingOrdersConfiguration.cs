@@ -14,9 +14,12 @@ public class ManufacturingOrderConfiguration : IEntityTypeConfiguration<Manufact
 
         builder.HasKey(x => x.Id);
 
-        builder.Property(x => x.Quantity)
-               .HasColumnType("decimal(18,2)")
-               .IsRequired();
+        builder.Property(x => x.RequiredQuantity)
+               .HasColumnType("decimal(18,2)");
+
+        builder.Property(x => x.ProducedQuantity)
+           .HasColumnType("decimal(18,2)")
+           .IsRequired();
 
         builder.Property(x => x.IsUrgent)
                .HasDefaultValue(false);

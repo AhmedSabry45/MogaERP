@@ -64,7 +64,7 @@ export class ProductionOrderComponent {
   ) {
     this.addProductOrderForm = this.fb.group({
       productId: [null, Validators.required],
-      quantity: [1, [Validators.required, Validators.min(1)]],
+      requiredQuantity: [1, [Validators.required, Validators.min(1)]],
       plannedStartDate: ['', Validators.required],
       plannedEndDate: ['', Validators.required],
       isUrgent: [false],
@@ -110,12 +110,12 @@ export class ProductionOrderComponent {
           },
         });
       });
-    this.addProductOrderForm.get('quantity')?.valueChanges.subscribe(() => {
+    this.addProductOrderForm.get('requiredQuantity')?.valueChanges.subscribe(() => {
       this.updateBOMQuantities();
     });
   }
   updateBOMQuantities() {
-    const qty = this.addProductOrderForm.get('quantity')?.value || 1;
+    const qty = this.addProductOrderForm.get('requiredQuantity')?.value || 1;
     if (!this.productData?.billOfMaterials) return;
     this.BOMItems.controls.forEach((ctrl, index) => {
       const baseQty = this.productData.billOfMaterials[index]?.quantity || 0;

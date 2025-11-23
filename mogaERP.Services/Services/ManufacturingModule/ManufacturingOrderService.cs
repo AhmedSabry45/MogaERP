@@ -90,6 +90,7 @@ public class ManufacturingOrderService : IManufacturingOrderService
                 OrderNumber = await GenerateManufacturingNumber(cancellationToken),
                 ProductId = request.ProductId,
                 RequiredQuantity = request.RequiredQuantity,
+                ProducedQuantity = 0,
                 PlannedStartDate = request.PlannedStartDate,
                 PlannedEndDate = request.PlannedEndDate,
                 IsUrgent = request.IsUrgent,

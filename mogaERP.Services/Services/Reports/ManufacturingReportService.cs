@@ -168,26 +168,49 @@ public class ManufacturingReportService(IUnitOfWork unitOfWork, ILogger<Manufact
                     .ThenInclude(i => i.Unit)
                 .ToListAsync(cancellationToken);
 
-            var report = orders.Select(mo => new MaterialConsumptionReportResult
+            var report = orders.Select(mo =>
             {
-                OrderNumber = mo.OrderNumber,
-                ProductName = mo.Product.ProductName,
-                StoreName = store.Name,
-                Materials = mo.ManufacturingOrderItems.Select(i => new MaterialConsumptionItem
+                var groupedMaterials = mo.ManufacturingOrderItems
+                    .GroupBy(i => new { i.Item.Name })
+                    .Select(g => {
+                        var totalRequired = g.Sum(x => x.QuantityRequired);
+                        var totalEffective = g.Sum(x => x.QuantityEffective);
+                        var lossPercentage = totalRequired == 0 ? 0 : ((totalRequired - totalEffective) / totalRequired) * 100;
+                        var consumptionEfficiency = totalRequired == 0 ? 0 : (totalEffective / totalRequired) * 100;
+
+                        var unitCost = g.First().Item.PriceAfterTax;
+                        var totalCost = totalEffective * unitCost;
+
+                        return new MaterialConsumptionItem
+                        {
+                            ItemName = g.Key.Name,
+                            UnitName = g.Key.Name,
+                            QuantityRequired = totalRequired,
+                            QuantityEffective = totalEffective,
+                            LossPercentage = Math.Round(lossPercentage, 2),
+                            ConsumptionEfficiency = Math.Round(consumptionEfficiency, 2),
+                            UnitCost = unitCost,
+                            TotalCost = totalCost
+                        };
+                    }).ToList();
+
+                var totalMaterialsCost = groupedMaterials.Sum(m => m.TotalCost);
+
+                return new MaterialConsumptionReportResult
                 {
-                    ItemName = i.Item.Name,
-                    UnitName = i.Unit.Name,
-                    QuantityRequired = i.QuantityRequired,
-                    QuantityEffective = i.QuantityEffective,
-                    LossPercentage = i.LossPercentage
-                }).ToList()
+                    OrderNumber = mo.OrderNumber,
+                    ProductName = mo.Product.ProductName,
+                    StoreName = store.Name,
+                    TotalMaterialsCost = totalMaterialsCost,
+                    Materials = groupedMaterials
+                };
             }).ToList();
 
             return ApiResponse<List<MaterialConsumptionReportResult>>.Success(AppErrors.Success, report);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Failed to generate material consumption report for StoreId: {StoreId}, FromDate: {FromDate}, ToDate: {ToDate}", request.StoreId, request.FromDate, request.ToDate);
+            _logger.LogError(ex, "Failed to generate final material consumption report for StoreId: {StoreId}, FromDate: {FromDate}, ToDate: {ToDate}", request.StoreId, request.FromDate, request.ToDate);
             return ApiResponse<List<MaterialConsumptionReportResult>>.Failure(AppErrors.TransactionFailed);
         }
     }

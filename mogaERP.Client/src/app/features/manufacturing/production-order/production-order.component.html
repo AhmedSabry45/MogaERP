@@ -68,7 +68,7 @@
           >
             <td class="id">{{ product.orderNumber }}</td>
             <td>{{ product.productName }}</td>
-            <td>{{ product.quantity }}</td>
+            <td>{{ product.requiredQuantity }}</td>
             <td>{{ product.plannedEndDate | date : "dd/MM/yyyy" }}</td>
             <td>
               <span
@@ -213,7 +213,7 @@
                 <label class="form-label">الكمية</label>
                 <input
                   type="number"
-                  formControlName="quantity"
+                  formControlName="requiredQuantity"
                   class="form-control shadow-none text-end"
                   placeholder="أدخل الكمية"
                 />

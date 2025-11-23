@@ -2965,6 +2965,9 @@ namespace mogaERP.Infrastructure.Migrations
                     b.Property<int?>("DailyRestrictionId")
                         .HasColumnType("int");
 
+                    b.Property<decimal?>("EfficiencyPercentage")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
@@ -2972,6 +2975,12 @@ namespace mogaERP.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bit")
                         .HasDefaultValue(false);
+
+                    b.Property<decimal>("LaborCost")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("OperatingExpenses")
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("OrderNumber")
                         .IsRequired()
@@ -2987,10 +2996,14 @@ namespace mogaERP.Infrastructure.Migrations
                     b.Property<DateTime?>("PlannedStartDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<decimal?>("ProducedQuantity")
+                        .IsRequired()
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<int>("ProductId")
                         .HasColumnType("int");
 
-                    b.Property<decimal>("Quantity")
+                    b.Property<decimal>("RequiredQuantity")
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("UpdatedById")
