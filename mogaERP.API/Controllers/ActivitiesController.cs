@@ -60,32 +60,7 @@ namespace mogaERP.API.Controllers
             var result = await _callService.GetAllAsync(request, cancellationToken);
             return Ok(result);
         }
-        [HttpGet]
-        [Route("GetCallTypes")]
-        public IActionResult GetCallsTypes()
-        {
-            var types = Enum.GetValues(typeof(CallType))
-                .Cast<CallType>()
-                .Select(e => new
-                {
-                    Id = (int)e,
-                    Name = GetEnumDisplayName(e)
-                })
-                .ToList();
-
-            return Ok(types);
-        }
-
-        private static string GetEnumDisplayName(CallType type)
-        {
-            var member = type.GetType().GetMember(type.ToString()).FirstOrDefault();
-            var attribute = member?.GetCustomAttributes(false)
-                .OfType<EnumMemberAttribute>()
-                .FirstOrDefault();
-
-            return attribute?.Value ?? type.ToString();
-        }
-
+      
 
         // MEETING ACTIVITIES
 

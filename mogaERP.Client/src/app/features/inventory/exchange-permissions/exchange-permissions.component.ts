@@ -65,6 +65,8 @@ export class ExchangePermissionsComponent implements OnInit {
   @Output() filtersChanged = new EventEmitter<any>();
   isFilterOpen: boolean = false;
   private filtersInitialized = false;
+  selectedExchangePermission: any = null;
+
   constructor(
     private inventoryService: InventoryService,
     private fb: FormBuilder,
@@ -559,6 +561,13 @@ export class ExchangePermissionsComponent implements OnInit {
   }
   toggleFilter() {
     this.isFilterOpen = !this.isFilterOpen;
+  }
+  openExchangePermissionDetails(permission: any) {
+    this.selectedExchangePermission = permission;
+    const modal = new bootstrap.Modal(
+      document.getElementById('exchangePermissionDetailsModal')
+    );
+    modal.show();
   }
 
   getDebitAccountName(): string {

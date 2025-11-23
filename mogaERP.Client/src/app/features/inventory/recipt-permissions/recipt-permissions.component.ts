@@ -74,6 +74,8 @@ export class ReciptPermissionsComponent {
   @Output() filtersChanged = new EventEmitter<any>();
   isFilterOpen: boolean = false;
   private filtersInitialized = false;
+  selectedReciptPermission: any = null;
+
   constructor(
     private fb: FormBuilder,
     private messageService: MessageService,
@@ -652,4 +654,12 @@ export class ReciptPermissionsComponent {
   toggleFilter() {
     this.isFilterOpen = !this.isFilterOpen;
   }
+  openReciptPermissionDetails(permission: any) {
+    this.selectedReciptPermission = permission;
+    const modal = new bootstrap.Modal(
+      document.getElementById('reciptPermissionDetailsModal')
+    );
+    modal.show();
+  }
+
 }

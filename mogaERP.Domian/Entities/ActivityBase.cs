@@ -32,5 +32,9 @@ namespace mogaERP.Domain.Entities
     {
         public DateTime FollowUpDate { get; set; }
         public string? NextAction { get; set; }
+
+        public string? CustomerName { get; set; }
+
+        public string? CustomerPhone { get; set; }
     }
 }

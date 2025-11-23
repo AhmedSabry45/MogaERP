@@ -32,6 +32,7 @@ namespace mogaERP.Domain.Contracts.CRMModule.Activities
         public DateTime ScheduledDate { get; set; }
         public DateTime? EndDate { get; set; }
 
+        public int AssignedToId { get; set; }
         public string? AssignedToName { get; set; }
         public string? RelatedToType { get; set; }
         public int? RelatedToId { get; set; }
@@ -88,6 +89,10 @@ namespace mogaERP.Domain.Contracts.CRMModule.Activities
         public int? RelatedToId { get; set; }
         public string RelatedToType { get; set; } = string.Empty;
         public string? AssignedToId { get; set; }
+
+        public string? CustomerName { get; set; }
+
+        public string? CustomerPhone { get; set; }
     }
     public class FollowUpActivityResponse
     {
@@ -99,6 +104,8 @@ namespace mogaERP.Domain.Contracts.CRMModule.Activities
         public DateTime FollowUpDate { get; set; }
         public string? NextAction { get; set; }
         public string? Description { get; set; }
+
+        public int AssignedToId { get; set; }
         public string? AssignedToName { get; set; }
         public string? RelatedToType { get; set; }
         public int? RelatedToId { get; set; }
@@ -106,5 +113,9 @@ namespace mogaERP.Domain.Contracts.CRMModule.Activities
         public string? RelatedPhone { get; set; }
 
         public bool? IsDeleted { get; set; }
+
+        public string? CustomerName { get; set; }
+
+        public string? CustomerPhone { get; set; }
     }
 }

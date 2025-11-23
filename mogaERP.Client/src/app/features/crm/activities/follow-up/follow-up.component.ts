@@ -59,6 +59,11 @@ export class FollowUpComponent {
 
     this.followUpForm = this.fb.group({
       subject: ['', Validators.required],
+      customerName: ['', Validators.required],
+      customerPhone: [
+        '',
+        [Validators.required, Validators.pattern(/^01[0125][0-9]{8}$/)],
+      ],
       description: [''],
       scheduledDate: [this.formatDateTimeLocal(new Date()), Validators.required],
       followUpDate: ['', Validators.required],
@@ -133,6 +138,12 @@ export class FollowUpComponent {
       }
     })
   }
+  getUserNameById(userId: number | null): string {
+    if (!userId) return '';
+    const user = this.users.find(u => u.id === userId);
+    return user ? user.fullName : '';
+  }
+
   loadOutcomes() {
     this.crmService.getOutcomes().subscribe({
       next: (res: any) => {
@@ -195,7 +206,14 @@ export class FollowUpComponent {
     this.isEditMode = true;
     this.crmService.getFollowUpById(id).subscribe({
       next: (res) => {
-        this.followUpForm.patchValue(res.result);
+        console.log('patch res', res);
+        const arabicTypeName = this.outcomeMap[res.outcome];
+        const typeId = this.Outcomes.find(vt => vt.name === arabicTypeName)?.id ?? null;
+        this.followUpForm.patchValue({
+          ...res.result,
+          Outcome: this.Outcomes.find(o => o.name === res.result.outcome)?.id ?? null,
+        });
+
         console.log(this.followUpForm.value);
         const modal = new bootstrap.Modal(document.getElementById('addFollowUpModal')!);
         modal.show();

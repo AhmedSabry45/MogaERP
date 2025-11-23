@@ -36,7 +36,10 @@ namespace mogaERP.Services.Services.CRMModule
                     RelatedToId = request.RelatedToId,
                     RelatedToType = request.RelatedToType,
                     AssignedToId = string.IsNullOrWhiteSpace(request.AssignedToId) ? null : int.Parse(request.AssignedToId),
-                    Status = ActivityStatus.Scheduled
+                    Status = ActivityStatus.Scheduled,
+                    CustomerName = request.CustomerName,
+                    CustomerPhone = request.CustomerPhone,
+                    
                 };
 
                 await _unitOfWork.Repository<FollowUpActivity>().AddAsync(followUp, cancellationToken);
@@ -115,7 +118,9 @@ namespace mogaERP.Services.Services.CRMModule
                         RelatedName = relatedName,
                         RelatedPhone = relatedPhone,
                         AssignedToName = x.AssignedTo?.FullName,
-                        IsDeleted = x.IsDeleted
+                        IsDeleted = x.IsDeleted,
+                        CustomerName= x.CustomerName,
+                        CustomerPhone= x.CustomerPhone,
                     });
                 }
 
@@ -175,7 +180,10 @@ namespace mogaERP.Services.Services.CRMModule
                     RelatedName = relatedName,
                     RelatedPhone = relatedPhone,
                     AssignedToName = followUp.AssignedTo?.FullName,
-                    IsDeleted = followUp.IsDeleted
+                    AssignedToId = followUp.AssignedToId ?? 0,
+                    IsDeleted = followUp.IsDeleted,
+                    CustomerName = followUp.CustomerName,
+                    CustomerPhone = followUp.CustomerPhone,
                 };
 
                 return ApiResponse<FollowUpActivityResponse>.Success(AppErrors.Success, response);
@@ -198,10 +206,13 @@ namespace mogaERP.Services.Services.CRMModule
                 followUp.Description = request.Description;
                 followUp.ScheduledDate = request.ScheduledDate;
                 followUp.FollowUpDate = request.FollowUpDate;
+                followUp.Outcome = request.Outcome;
                 followUp.NextAction = request.NextAction;
                 followUp.RelatedToId = request.RelatedToId;
                 followUp.RelatedToType = request.RelatedToType;
                 followUp.AssignedToId = string.IsNullOrWhiteSpace(request.AssignedToId) ? null : int.Parse(request.AssignedToId);
+                followUp.CustomerName = request.CustomerName;
+                followUp.CustomerPhone = request.CustomerPhone;
 
                 _unitOfWork.Repository<FollowUpActivity>().Update(followUp);
                 await _unitOfWork.CompleteAsync(cancellationToken);

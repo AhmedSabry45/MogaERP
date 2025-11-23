@@ -58,6 +58,7 @@ export class PurchaseRequestComponent {
   itemForm: FormGroup;
   //
   purNumber: string = '';
+  selectedRequest: any = null;
   constructor(
     private fb: FormBuilder,
     private purchaseService: PurchaseService,
@@ -482,5 +483,14 @@ export class PurchaseRequestComponent {
     this.purchaseRequestForm.reset();
     this.isEditMode = false;
     this.currentPurchaseRequestId = null;
+  }
+
+  openPurchaseRequestDetails(order: any) {
+    this.selectedRequest = order;
+
+    const modal = new bootstrap.Modal(
+      document.getElementById('purchaseRequestDetailsModal')
+    );
+    modal.show();
   }
 }

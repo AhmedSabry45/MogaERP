@@ -228,11 +228,21 @@
           <div class="row p-3">
             <div class="col-md-6 mb-3">
               <label class="form-label">عنوان المكالمة</label>
+              <span class="text-danger fw-bold fs-5">*</span>
               <input
                 type="text"
                 formControlName="subject"
                 class="form-control text-end shadow-none"
               />
+              <div
+                *ngIf="
+                  callForm.get('subject')?.invalid &&
+                  callForm.get('subject')?.touched
+                "
+                class="text-danger"
+              >
+                عنوان المكالمة مطلوب
+              </div>
             </div>
 
             <!-- <div class="col-md-6 mb-3">
@@ -252,14 +262,17 @@
                 id="callType"
               >
                 <option value="" disabled selected>اختر نوع المكالمة</option>
-                <option *ngFor="let type of callTypes" [value]="type.id">
+                <!-- <option *ngFor="let type of callTypes" [value]="type.id">
                   {{ callTypeMap[type.name] }}
-                </option>
+                </option> -->
+                <option value="Incoming">واردة</option>
+                <option value="Outgoing">صادرة</option>
               </select>
 
               <div
                 *ngIf="
-                  callForm.get('Type')?.invalid && callForm.get('Type')?.touched
+                  callForm.get('callType')?.invalid &&
+                  callForm.get('callType')?.touched
                 "
                 class="text-danger"
               >
@@ -275,6 +288,15 @@
                 formControlName="scheduledDate"
                 class="form-control text-end shadow-none"
               />
+              <div
+                *ngIf="
+                  callForm.get('scheduledDate')?.invalid &&
+                  callForm.get('scheduledDate')?.touched
+                "
+                class="text-danger"
+              >
+                تاريخ المكالمة مطلوب
+              </div>
             </div>
 
             <div class="col-md-6 mb-3">
@@ -285,6 +307,15 @@
                 formControlName="durationInSeconds"
                 class="form-control text-end shadow-none"
               />
+              <div
+                *ngIf="
+                  callForm.get('durationInSeconds')?.invalid &&
+                  callForm.get('durationInSeconds')?.touched
+                "
+                class="text-danger"
+              >
+                المدة بالثواني مطلوبة
+              </div>
             </div>
 
             <div class="col-md-12 mb-3">
@@ -311,6 +342,15 @@
                 <option value="Meeting">اجتماع</option>
                 <option value="Task">مهام</option>
               </select>
+              <div
+                *ngIf="
+                  callForm.get('relatedToType')?.invalid &&
+                  callForm.get('relatedToType')?.touched
+                "
+                class="text-danger"
+              >
+                مرتبط بـ مطلوب
+              </div>
             </div>
 
             <div class="col-md-6 mb-3">
@@ -321,10 +361,19 @@
                 formControlName="relatedToId"
                 class="form-control text-end shadow-none"
               />
+              <div
+                *ngIf="
+                  callForm.get('relatedToId')?.invalid &&
+                  callForm.get('relatedToId')?.touched
+                "
+                class="text-danger"
+              >
+                رقم الكيان مطلوب
+              </div>
             </div>
 
             <div class="col-md-6 mb-3">
-              <label class="form-label">المسؤول عن الاجتماع</label>
+              <label class="form-label">المسؤول عن المكالمة</label>
               <span class="text-danger fw-bold fs-5">*</span>
               <select
                 formControlName="assignedToId"
@@ -335,26 +384,15 @@
                   {{ user.fullName }}
                 </option>
               </select>
-            </div>
-
-            <div class="col-md-6 mb-3">
-              <label class="form-label">الحضور</label>
-              <span class="text-danger fw-bold fs-5">*</span>
-              <!-- <select multiple formControlName="attendeeIds" class="form-select text-end shadow-none">
-                <option *ngFor="let user of users" [ngValue]="user.id">{{ user.fullName }}</option>
-              </select>
-              <small class="text-muted">اضغط Ctrl لاختيار أكثر من شخص</small> -->
-              <ng-select
-                [items]="users"
-                bindLabel="fullName"
-                bindValue="id"
-                formControlName="attendeeIds"
-                placeholder="اختر الموظفين"
-                [multiple]="true"
-                [closeOnSelect]="false"
-                [searchable]="true"
+              <div
+                *ngIf="
+                  callForm.get('assignedToId')?.invalid &&
+                  callForm.get('assignedToId')?.touched
+                "
+                class="text-danger"
               >
-              </ng-select>
+                المسؤول عن المكالمة مطلوب
+              </div>
             </div>
           </div>
 
