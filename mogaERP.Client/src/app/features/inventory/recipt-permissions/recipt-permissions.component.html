@@ -86,6 +86,8 @@
                 : reciptPermissions;
               trackBy: trackByReciptPermission
             "
+            (click)="openReciptPermissionDetails(reciptPermission)"
+            style="cursor: pointer"
             [ngClass]="{
               'deleted-row': reciptPermission.isDeleted,
               'return-row':
@@ -157,7 +159,7 @@
             </td>
 
             <td class="text-center">
-              <div class="dropdown">
+              <div class="dropdown" (click)="$event.stopPropagation()">
                 <button
                   class="btn p-0 border-0 bg-transparent"
                   type="button"
@@ -817,6 +819,112 @@
             </div>
           </div>
         </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div
+  class="modal fade"
+  id="reciptPermissionDetailsModal"
+  tabindex="-1"
+  aria-labelledby="reciptPermissionDetailsLabel"
+  aria-hidden="true"
+>
+  <div
+    class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable"
+  >
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title" id="reciptPermissionDetailsLabel">
+          تفاصيل إذن الإستلام
+        </h5>
+      </div>
+
+      <div class="modal-body p-4">
+        <h4>📋 بيانات الإذن</h4>
+        <div class="row mb-3">
+          <div class="col-lg-6">
+            <strong>رقم الإذن:</strong>
+            {{ selectedReciptPermission?.permissionNumber || "---" }}
+          </div>
+          <div class="col-lg-6">
+            <strong>التاريخ:</strong>
+            {{
+              selectedReciptPermission?.permissionDate
+                | date : "dd/MM/yyyy, hh:mm a"
+            }}
+          </div>
+        </div>
+        <div class="row mb-3">
+          <div class="col-lg-6">
+            <strong>طرف الاستلام:</strong>
+            {{ selectedReciptPermission?.targetName || "---" }}
+          </div>
+          <div class="col-lg-6">
+            <strong>رقم المستند:</strong>
+            {{ selectedReciptPermission?.documentNumber || "---" }}
+          </div>
+        </div>
+        <hr />
+        <h4>🧾 الأصناف</h4>
+        <div class="table-responsive">
+          <table class="table table-bordered text-center align-middle">
+            <thead class="table-light">
+              <tr>
+                <th>م</th>
+                <th>الصنف</th>
+                <th>الكمية</th>
+                <th>سعر الوحدة</th>
+                <th>الإجمالي</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                *ngFor="
+                  let item of selectedReciptPermission?.items;
+                  let i = index
+                "
+              >
+                <td>{{ i + 1 }}</td>
+                <td>{{ item.itemName }}</td>
+                <td>{{ item.quantity }}</td>
+                <td>{{ item.unitPrice | number : "1.2-2" }}</td>
+                <td>{{ item.totalPrice | number : "1.2-2" }}</td>
+              </tr>
+              <tr *ngIf="!selectedReciptPermission?.items?.length">
+                <td colspan="5" class="text-muted">لا توجد أصناف</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <hr />
+        <h4>📝 ملاحظات</h4>
+        <p class="text-muted">
+          {{ selectedReciptPermission?.notes || "لا توجد ملاحظات" }}
+        </p>
+      </div>
+
+      <div class="modal-footer d-flex flex-wrap justify-content-between gap-2">
+        <button
+          class="btn btn-outline-warning flex-fill"
+          data-bs-dismiss="modal"
+          (click)="editReciptPermission(selectedReciptPermission?.id)"
+        >
+          تعديل الإذن
+        </button>
+        <button
+          class="btn btn-outline-primary flex-fill"
+          data-bs-dismiss="modal"
+          (click)="
+            generateReceiptPermissionPDFById(selectedReciptPermission?.id)
+          "
+        >
+          تحويل إلى PDF
+        </button>
+        <button class="btn btn-danger flex-fill" data-bs-dismiss="modal">
+          إغلاق
+        </button>
       </div>
     </div>
   </div>

@@ -71,6 +71,7 @@ export class PurchaseOrderComponent implements OnInit {
   @Output() filtersChanged = new EventEmitter<any>();
   isFilterOpen: boolean = false;
   private filtersInitialized = false;
+  selectedOrder: any = null;
 
   constructor(
     private fb: FormBuilder,
@@ -526,7 +527,7 @@ export class PurchaseOrderComponent implements OnInit {
           matches =
             matches &&
             purchaseOrder.purchaseRequestNumber ===
-              filters['purchaseRequestNumber'];
+            filters['purchaseRequestNumber'];
         }
 
         return matches;
@@ -536,4 +537,12 @@ export class PurchaseOrderComponent implements OnInit {
   toggleFilter() {
     this.isFilterOpen = !this.isFilterOpen;
   }
+
+  openOrderDetailsModal(order: any) {
+    this.selectedOrder = order;
+    const modalElement = document.getElementById('purchaseOrderDetailsModal');
+    const modal = new bootstrap.Modal(modalElement);
+    modal.show();
+  }
+
 }

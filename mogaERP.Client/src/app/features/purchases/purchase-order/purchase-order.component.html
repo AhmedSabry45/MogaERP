@@ -84,6 +84,8 @@
               trackBy: trackByOrder
             "
             [ngClass]="{ 'deleted-row': order.isDeleted }"
+            (click)="openOrderDetailsModal(order)"
+            style="cursor: pointer"
           >
             <td class="id">{{ order.orderNumber }}</td>
             <td>{{ order.purchaseRequestNumber || "-" }}</td>
@@ -92,7 +94,7 @@
             </td>
             <td>{{ order.supplierName || "-" }}</td>
             <td class="text-center">
-              <div class="dropdown">
+              <div class="dropdown" (click)="$event.stopPropagation()">
                 <button
                   class="btn p-0 border-0 bg-transparent"
                   type="button"
@@ -560,6 +562,116 @@
         <div class="col-md-6 text-end">
           <strong>التاريخ:</strong> {{ today }}
         </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!--                  details                 -->
+<div
+  class="modal fade"
+  id="purchaseOrderDetailsModal"
+  tabindex="-1"
+  aria-labelledby="purchaseOrderDetailsModalLabel"
+  aria-hidden="true"
+>
+  <div
+    class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable"
+  >
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title" id="purchaseOrderDetailsModalLabel">
+          تفاصيل أمر التوريد
+        </h5>
+      </div>
+
+      <div class="modal-body p-4">
+        <h4>📦 بيانات أمر التوريد</h4>
+        <div class="row mb-3">
+          <div class="col-lg-6">
+            <strong>رقم أمر التوريد : </strong>
+            <span>{{ selectedOrder?.orderNumber || "---" }}</span>
+          </div>
+          <div class="col-lg-6">
+            <strong>رقم طلب الشراء : </strong>
+            <span>{{ selectedOrder?.purchaseRequestNumber || "---" }}</span>
+          </div>
+          <div class="col-lg-6 mt-2">
+            <strong>تاريخ أمر التوريد : </strong>
+            <span>{{
+              selectedOrder?.orderDate | date : "dd/MM/yyyy, hh:mm a"
+            }}</span>
+          </div>
+          <div class="col-lg-6 mt-2">
+            <strong>اسم المورد : </strong>
+            <span>{{ selectedOrder?.supplierName || "---" }}</span>
+          </div>
+        </div>
+
+        <hr />
+        <h4>🧾 الأصناف</h4>
+        <div class="table-responsive">
+          <table class="table table-bordered text-center align-middle">
+            <thead class="table-light">
+              <tr>
+                <th>م</th>
+                <th>اسم الصنف</th>
+                <th>الكمية</th>
+                <th>السعر</th>
+                <th>الإجمالي</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let item of selectedOrder?.items; let i = index">
+                <td>{{ i + 1 }}</td>
+                <td>{{ item.itemName }}</td>
+                <td>{{ item.requestedQuantity }}</td>
+                <td>{{ item.unitPrice }} ج.م</td>
+                <td>
+                  {{
+                    item.totalPrice || item.unitPrice * item.requestedQuantity
+                      | number : "1.2-2"
+                  }}
+                  ج.م
+                </td>
+              </tr>
+              <tr *ngIf="!selectedOrder?.items?.length">
+                <td colspan="5" class="text-muted">لا توجد أصناف</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <hr />
+        <h4>📝 ملاحظات</h4>
+        <div class="text-muted mb-3">
+          <p>
+            {{
+              selectedOrder?.description || "لا توجد ملاحظات خاصة بهذا الأمر"
+            }}
+          </p>
+        </div>
+      </div>
+
+      <div class="modal-footer d-flex flex-wrap justify-content-between gap-2">
+        <button
+          class="btn btn-outline-warning flex-fill"
+          data-bs-dismiss="modal"
+          (click)="editPurchaseOrder(selectedOrder?.id)"
+        >
+          تعديل الأمر
+        </button>
+
+        <button
+          class="btn btn-outline-primary flex-fill"
+          (click)="generatePurchaseOrderPDFById(selectedOrder?.id)"
+        >
+          تحويل إلى PDF
+        </button>
+
+        <button class="btn btn-danger flex-fill" data-bs-dismiss="modal">
+          إغلاق
+        </button>
       </div>
     </div>
   </div>

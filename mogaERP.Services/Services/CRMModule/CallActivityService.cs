@@ -112,9 +112,10 @@ namespace mogaERP.Services.Services.CRMModule
                     Notes = call.Notes,
                     ScheduledDate = call.ScheduledDate,
                     EndDate = call.EndDate,
+                    AssignedToId = call.AssignedToId ?? 0,
                     RelatedToId = call.RelatedToId,
                     RelatedToType = call.RelatedToType,
-                     IsDeleted = call.IsDeleted
+                    IsDeleted = call.IsDeleted,
                 };
 
                 return ApiResponse<CallActivityResponse>.Success(AppErrors.Success, response);

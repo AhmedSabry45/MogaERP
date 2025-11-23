@@ -5654,6 +5654,12 @@ namespace mogaERP.Infrastructure.Migrations
                 {
                     b.HasBaseType("mogaERP.Domain.Entities.ActivityBase");
 
+                    b.Property<string>("CustomerName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CustomerPhone")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTime>("FollowUpDate")
                         .HasColumnType("datetime2");
 

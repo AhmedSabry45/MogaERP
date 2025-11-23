@@ -59,6 +59,8 @@ export class ExchangeRequestComponent {
   @Output() filtersChanged = new EventEmitter<any>();
   isFilterOpen: boolean = false;
   private filtersInitialized = false;
+  selectedExchangeRequest: any = null;
+
 
   constructor(
     private inventoryService: InventoryService,
@@ -539,4 +541,12 @@ export class ExchangeRequestComponent {
   toggleFilter() {
     this.isFilterOpen = !this.isFilterOpen;
   }
+  openExchangeRequestDetails(request: any) {
+    this.selectedExchangeRequest = request;
+    const modal = new bootstrap.Modal(
+      document.getElementById('exchangeRequestDetailsModal')
+    );
+    modal.show();
+  }
+
 }

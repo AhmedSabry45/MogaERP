@@ -66,6 +66,8 @@
           <tr
             *ngFor="let order of purchaseRequests; trackBy: trackByRequest"
             [ngClass]="{ 'deleted-row': order.isDeleted }"
+            (click)="openPurchaseRequestDetails(order)"
+            style="cursor: pointer"
           >
             <td class="id">{{ order.requestNumber }}</td>
             <td>
@@ -81,7 +83,7 @@
               {{ getStatusName(order.status) }}
             </td>
             <td class="text-center">
-              <div class="dropdown">
+              <div class="dropdown" (click)="$event.stopPropagation()">
                 <button
                   class="btn p-0 border-0 bg-transparent"
                   type="button"
@@ -771,6 +773,115 @@
     <div class="row mt-4">
       <div class="col-md-6"><strong>إسم المستخدم:</strong> {{ userName }}</div>
       <div class="col-md-6 text-end"><strong>التاريخ:</strong> {{ today }}</div>
+    </div>
+  </div>
+</div>
+
+<div
+  class="modal fade"
+  id="purchaseRequestDetailsModal"
+  tabindex="-1"
+  aria-labelledby="purchaseRequestDetailsLabel"
+  aria-hidden="true"
+>
+  <div
+    class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable"
+  >
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title" id="purchaseRequestDetailsLabel">
+          تفاصيل طلب الشراء
+        </h5>
+      </div>
+
+      <div class="modal-body p-4">
+        <h4>📋 بيانات الطلب</h4>
+        <div class="row mb-3">
+          <div class="col-lg-6">
+            <strong>رقم الطلب: </strong>
+            <span>{{ selectedRequest?.requestNumber || "---" }}</span>
+          </div>
+          <div class="col-lg-6">
+            <strong>تاريخ الطلب: </strong>
+            <span>{{
+              selectedRequest?.requestDate | date : "dd/MM/yyyy, hh:mm a"
+            }}</span>
+          </div>
+        </div>
+
+        <div class="row mb-3">
+          <div class="col-lg-6">
+            <strong>المخزن: </strong>
+            <span>{{ selectedRequest?.storeName || "---" }}</span>
+          </div>
+          <div class="col-lg-6">
+            <strong>الغرض: </strong>
+            <span>{{ selectedRequest?.purpose || "-" }}</span>
+          </div>
+        </div>
+
+        <div class="row mb-3">
+          <div class="col-lg-12">
+            <strong>ملاحظات: </strong>
+            <span>{{ selectedRequest?.notes || "-" }}</span>
+          </div>
+        </div>
+
+        <hr />
+        <h4>🧾 الأصناف المطلوبة</h4>
+        <div class="table-responsive">
+          <table class="table table-bordered text-center align-middle">
+            <thead class="table-light">
+              <tr>
+                <th>م</th>
+                <th>الصنف</th>
+                <th>الكمية</th>
+                <th>ملاحظات</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let item of selectedRequest?.items; let i = index">
+                <td>{{ i + 1 }}</td>
+                <td>{{ getItemName(item.itemId) }}</td>
+                <td>{{ item.quantity }}</td>
+                <td>{{ item.notes || "----" }}</td>
+              </tr>
+              <tr *ngIf="!selectedRequest?.items?.length">
+                <td colspan="4" class="text-muted">لا توجد أصناف</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <hr />
+        <h4>📝 ملاحظات إضافية</h4>
+        <div class="text-muted">
+          <p>
+            {{ selectedRequest?.additionalNotes || "لا توجد ملاحظات إضافية" }}
+          </p>
+        </div>
+      </div>
+
+      <div class="modal-footer d-flex flex-wrap justify-content-between gap-2">
+        <button
+          class="btn btn-outline-warning flex-fill"
+          data-bs-dismiss="modal"
+          (click)="editPurchaseRequest(selectedRequest?.id)"
+        >
+          تعديل الطلب
+        </button>
+
+        <button
+          class="btn btn-outline-primary flex-fill"
+          (click)="generatePurchaseRequestPDFById(selectedRequest?.id)"
+        >
+          تحويل إلى PDF
+        </button>
+
+        <button class="btn btn-danger flex-fill" data-bs-dismiss="modal">
+          إغلاق
+        </button>
+      </div>
     </div>
   </div>
 </div>

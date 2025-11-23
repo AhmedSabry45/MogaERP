@@ -84,6 +84,8 @@
               trackBy: trackByExchangePermission
             "
             [ngClass]="{ 'deleted-row': order.isDeleted }"
+            (click)="openExchangeRequestDetails(order)"
+            style="cursor: pointer"
           >
             <td class="id">{{ order.number }}</td>
             <td>{{ order.date | date : "dd/MM/yyyy, hh:mm a" }}</td>
@@ -96,7 +98,7 @@
               {{ getStatusName(order.status) }}
             </td>
             <td class="text-center">
-              <div class="dropdown">
+              <div class="dropdown" (click)="$event.stopPropagation()">
                 <button
                   class="btn p-0 border-0 bg-transparent"
                   type="button"
@@ -506,6 +508,103 @@
         <div class="col-6">
           <p><strong>التاريخ:</strong> {{ today }}</p>
         </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div
+  class="modal fade"
+  id="exchangeRequestDetailsModal"
+  tabindex="-1"
+  aria-labelledby="exchangeRequestDetailsModalLabel"
+  aria-hidden="true"
+>
+  <div
+    class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable"
+  >
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title" id="exchangeRequestDetailsModalLabel">
+          تفاصيل طلب الصرف
+        </h5>
+      </div>
+
+      <div class="modal-body p-4">
+        <h4>📋 بيانات الطلب</h4>
+        <div class="row mb-3">
+          <div class="col-lg-6">
+            <strong>رقم الطلب:</strong>
+            {{ selectedExchangeRequest?.number || "---" }}
+          </div>
+          <div class="col-lg-6">
+            <strong>التاريخ:</strong>
+            {{ selectedExchangeRequest?.date | date : "dd/MM/yyyy, hh:mm a" }}
+          </div>
+        </div>
+        <div class="row mb-3">
+          <div class="col-lg-6">
+            <strong>جهة الطلب:</strong>
+            {{ selectedExchangeRequest?.targetName || "---" }}
+          </div>
+          <div class="col-lg-6">
+            <strong>الحالة:</strong>
+            {{ getStatusName(selectedExchangeRequest?.status) || "---" }}
+          </div>
+        </div>
+        <hr />
+        <h4>🧾 الأصناف</h4>
+        <div class="table-responsive">
+          <table class="table table-bordered text-center align-middle">
+            <thead class="table-light">
+              <tr>
+                <th>م</th>
+                <th>اسم الصنف</th>
+                <th>الكمية</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                *ngFor="
+                  let item of selectedExchangeRequest?.items;
+                  let i = index
+                "
+              >
+                <td>{{ i + 1 }}</td>
+                <td>{{ item.itemName }}</td>
+                <td>{{ item.quantity }}</td>
+              </tr>
+              <tr *ngIf="!selectedExchangeRequest?.items?.length">
+                <td colspan="3" class="text-muted">لا توجد أصناف</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <hr />
+        <h4>📝 ملاحظات</h4>
+        <p class="text-muted">
+          {{ selectedExchangeRequest?.notes || "لا توجد ملاحظات" }}
+        </p>
+      </div>
+
+      <div class="modal-footer d-flex flex-wrap justify-content-between gap-2">
+        <button
+          class="btn btn-outline-warning flex-fill"
+          data-bs-dismiss="modal"
+          (click)="editExchangePermission(selectedExchangeRequest?.id)"
+        >
+          تعديل الطلب
+        </button>
+        <button
+          class="btn btn-outline-primary flex-fill"
+          data-bs-dismiss="modal"
+          (click)="generateExchangeRequestPDFById(selectedExchangeRequest?.id)"
+        >
+          تحويل إلى PDF
+        </button>
+        <button class="btn btn-danger flex-fill" data-bs-dismiss="modal">
+          إغلاق
+        </button>
       </div>
     </div>
   </div>

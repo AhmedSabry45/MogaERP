@@ -68,7 +68,6 @@ export class CallsComponent {
       notes: [''],
       relatedToId: [null],
       relatedToType: ['', Validators.required],
-      attendeeIds: [[], Validators.required],
       assignedToId: [null, Validators.required],
       outcome: ['']
     });
@@ -135,7 +134,7 @@ export class CallsComponent {
   loadCallTypes() {
     this.crmService.getCallTypes().subscribe({
       next: (res: any) => {
-        console.log('Vacation types response:', res);
+        console.log('Call types response:', res);
         this.callTypes = res;
       },
       error: (err: any) => {
@@ -180,18 +179,16 @@ export class CallsComponent {
       next: (res) => {
         const data = res.result;
         console.log('Call data to edit:', data);
-        const arabicTypeName = this.callTypeMap[data.callType];
-        const typeId = this.callTypes.find(vt => vt.name === arabicTypeName)?.id ?? null;
-
 
         this.callForm.patchValue({
           ...data,
-          callType: typeId || '',
+          callType: data.callType,
           relatedToId: data.relatedTo?.id ?? data.relatedToId,
           relatedToType: data.relatedToType || '',
           assignedToId: data.assignedTo?.id ?? data.assignedToId,
-          attendeeIds: data.attendees ? data.attendees.map((x: any) => x.id) : data.attendeeIds
         });
+        console.log(this.callForm.value.callType);
+
 
         console.log(this.callForm.value);
         const modal = new bootstrap.Modal(document.getElementById('addCallModal')!);
