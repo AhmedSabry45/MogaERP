@@ -113,7 +113,9 @@ namespace mogaERP.Services.Services.Reports
             var toDate = fromDate.AddMonths(1).AddDays(-1);
 
             var details = await _unitOfWork.Repository<DailyRestrictionDetail>()
-                .Query(d => d.DailyRestriction.RestrictionDate.HasValue
+                .Query(d =>
+                            !d.DailyRestriction.IsDeleted &&
+                            d.DailyRestriction.RestrictionDate.HasValue
                             && d.DailyRestriction.RestrictionDate.Value >= fromDate
                             && d.DailyRestriction.RestrictionDate.Value <= toDate)
             .Include(d => d.Account)           

@@ -365,9 +365,19 @@ export class ItemsComponent {
           console.log('تم إضافة الرصيد الافتتاحي:', res);
           this.loadItems();
           this.resetForm();
+          this.messageService.add({
+            severity: 'success',
+            summary: 'تم الإضافة بنجاح',
+            detail: 'تم إضافة الرصيد الافتتاحي بنجاح',
+          });
         },
         error: (err) => {
           console.error('فشل إضافة الرصيد الافتتاحي:', err);
+          this.messageService.add({
+            severity: 'error',
+            summary: 'فشل الإضافة',
+            detail: 'فشل إضافة الرصيد الافتتاحي',
+          });
         },
       });
   }

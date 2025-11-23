@@ -365,7 +365,6 @@ public class StaffService(
         }
     }
 
-
     public async Task<ApiResponse<StaffCountsResponse>> GetStaffCountsAsync(CancellationToken cancellationToken = default)
     {
         var jobTitleCounts = await _unitOfWork.Repository<Staff>()
@@ -514,7 +513,6 @@ public class StaffService(
             return ApiResponse<string>.Failure(new ErrorModel("Failed to Suspended staff.", AppStatusCode.Failed));
         }
     }
-
 
     public async Task<ApiResponse<string>> UpdateAsync(int id, StaffRequest request, CancellationToken cancellationToken = default)
     {

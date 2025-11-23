@@ -13,6 +13,5 @@ public interface IMaterialIssuePermissionService
     // new 
     Task<ApiResponse<MaterialIssuePermissionToReturnResponse>> CreateAsyncV2(MaterialIssuePermissionRequest request, DailyRestriction? dailyRestriction = null, CancellationToken cancellationToken = default);
 
-    Task<ApiResponse<MaterialIssuePermissionToReturnResponse>> CreateForManufacturingAsync(MaterialIssuePermissionRequest request, DailyRestriction? dailyRestriction = null, CancellationToken cancellationToken = default);
-
+    Task<ApiResponse<MaterialIssuePermissionToReturnResponse>> CreateForManufacturingAsync(MaterialIssuePermissionRequest request,int manufacturingOrderId, CancellationToken cancellationToken = default);
 }

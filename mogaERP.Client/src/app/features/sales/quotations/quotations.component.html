@@ -47,7 +47,7 @@
         </div>
         <div>
           <button
-            class="btn btn-outline-secondary gap-1"
+            class="btn btn-danger gap-1"
             type="button"
             (click)="toggleFilter()"
           >
@@ -354,24 +354,13 @@
                 <label class="form-label"
                   >الصنف <span class="text-danger fw-bold fs-5">*</span></label
                 >
-                <!-- <select
-                  class="form-select shadow-none"
-                  formControlName="itemId"
-                >
-                  <option [ngValue]="null" disabled>اختر الصنف</option>
-                  <option
-                    *ngFor="let opt of getAvailableItems(i)"
-                    [ngValue]="opt.id"
-                  >
-                    {{ opt.name }}
-                  </option>
-                </select> -->
                 <ng-select
                   [items]="allItems"
                   bindLabel="name"
                   bindValue="id"
                   formControlName="itemId"
                   placeholder="اختر الصنف"
+                  (change)="onItemChange($event, i)"
                 ></ng-select>
                 <div
                   class="text-danger"

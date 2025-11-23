@@ -14,11 +14,13 @@ public class ProductResponse
     public string ProductName { get; set; }
     public int UnitId { get; set; }
     public string UnitName { get; set; }
-    public Item Item { get; set; }
+    public int? ItemId { get; set; }
+
     public int? GroupId { get; set; }
     public string? GroupName { get; set; }
 
-    public ItemGroup? Group { get; set; } = default!;
+    //public Item Item { get; set; }
+    //public ItemGroup? Group { get; set; } = default!;
     public List<BillOfMaterialResponse> BillOfMaterials { get; set; } = new();
     public List<ProductionOperationResponse> Operations { get; set; } = new();
 }

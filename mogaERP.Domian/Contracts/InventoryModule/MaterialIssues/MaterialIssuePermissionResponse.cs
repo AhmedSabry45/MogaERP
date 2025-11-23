@@ -25,6 +25,7 @@ public class MaterialIssuePermissionResponse : AuditResponse
     public int? TargetId { get; set; }
     public string? TargetName { get; set; }
     public string? Type { get; set; }
+    public bool IsAutoIssue { get; set; }
 }
 
 public class MaterialIssueItemResponse

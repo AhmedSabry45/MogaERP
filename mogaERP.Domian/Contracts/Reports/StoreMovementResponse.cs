@@ -24,4 +24,8 @@ public class ItemMovementResponse
     public decimal ReceivedBalance { get; set; }
     public decimal IssueBalance { get; set; }
     public decimal TotalBalance { get; set; }
+    public decimal NormalReceipts { get; set; }       // مشتريات عادية
+    public decimal ReturnReceipts { get; set; }       // مرتجعات
+    public decimal SalesIssues { get; set; }          // مبيعات
+    public decimal OtherIssues { get; set; }
 }

@@ -196,19 +196,32 @@
           <div class="row p-3 mb-3">
             <div class="col-md-4">
               <div class="form-group">
-                <label class="form-label">اسم المنتج</label>
+                <label class="form-label"
+                  >اسم المنتج <span class="text-danger fs-5">*</span></label
+                >
                 <input
                   type="text"
                   formControlName="ProductName"
                   class="form-control shadow-none text-end"
                   placeholder="أدخل اسم المنتج"
                 />
+                <small
+                  class="form-text text-danger"
+                  *ngIf="
+                    addProductForm.get('ProductName')?.hasError('required') &&
+                    addProductForm.get('ProductName')?.touched
+                  "
+                >
+                  يرجى إدخال اسم المنتج
+                </small>
               </div>
             </div>
 
             <div class="col-md-4">
               <div class="form-group">
-                <label class="form-label">الوحدة</label>
+                <label class="form-label"
+                  >الوحدة <span class="text-danger fs-5">*</span></label
+                >
                 <select
                   class="form-select shadow-none"
                   formControlName="unitId"
@@ -218,12 +231,23 @@
                     {{ u.name }}
                   </option>
                 </select>
+                <small
+                  class="form-text text-danger"
+                  *ngIf="
+                    addProductForm.get('unitId')?.hasError('required') &&
+                    addProductForm.get('unitId')?.touched
+                  "
+                >
+                  يرجى اختيار الوحدة
+                </small>
               </div>
             </div>
 
             <div class="col-md-4">
               <div class="form-group">
-                <label class="form-label">مجموعة الأصناف</label>
+                <label class="form-label"
+                  >مجموعة الأصناف <span class="text-danger fs-5">*</span></label
+                >
                 <select
                   class="form-select shadow-none"
                   formControlName="groupId"
@@ -233,6 +257,15 @@
                     {{ g.name }}
                   </option>
                 </select>
+                <small
+                  class="form-text text-danger"
+                  *ngIf="
+                    addProductForm.get('groupId')?.hasError('required') &&
+                    addProductForm.get('groupId')?.touched
+                  "
+                >
+                  يرجى اختيار المجموعة
+                </small>
               </div>
             </div>
           </div>
@@ -246,7 +279,9 @@
               [formGroupName]="i"
             >
               <div class="col-md-3">
-                <label class="form-label">الصنف </label>
+                <label class="form-label"
+                  >الصنف <span class="text-danger fs-5">*</span></label
+                >
                 <ng-select
                   [items]="items"
                   bindLabel="name"
@@ -258,20 +293,43 @@
                   (change)="onItemSelect(i)"
                 >
                 </ng-select>
+                <small
+                  class="form-text text-danger"
+                  *ngIf="
+                    bom.get('itemId')?.hasError('required') &&
+                    bom.get('itemId')?.touched
+                  "
+                >
+                  يرجى اختيار الصنف
+                </small>
               </div>
 
               <div class="col-md-2">
-                <label class="form-label">الكمية</label>
+                <label class="form-label"
+                  >الكمية <span class="text-danger fs-5">*</span></label
+                >
                 <input
                   type="number"
                   class="form-control shadow-none"
                   formControlName="quantity"
                   min="0"
                 />
+                <small
+                  class="form-text text-danger"
+                  *ngIf="
+                    bom.get('quantity')?.hasError('required') &&
+                    bom.get('quantity')?.touched
+                  "
+                >
+                  يرجى إدخال الكمية
+                </small>
               </div>
 
               <div class="col-md-2">
-                <label class="form-label">نسبة الفاقد (%)</label>
+                <label class="form-label"
+                  >نسبة الفاقد (%)
+                  <span class="text-danger fs-5">*</span></label
+                >
                 <input
                   type="number"
                   class="form-control shadow-none"
@@ -280,10 +338,21 @@
                   max="100"
                   step="0.1"
                 />
+                <small
+                  class="form-text text-danger"
+                  *ngIf="
+                    bom.get('lossPercentage')?.hasError('required') &&
+                    bom.get('lossPercentage')?.touched
+                  "
+                >
+                  يرجى إدخال نسبة الفاقد
+                </small>
               </div>
 
               <div class="col-md-2">
-                <label class="form-label">الوحدة</label>
+                <label class="form-label"
+                  >الوحدة <span class="text-danger fs-5">*</span></label
+                >
                 <select
                   class="form-select shadow-none"
                   formControlName="unitId"
@@ -293,6 +362,15 @@
                     {{ u.name }}
                   </option>
                 </select>
+                <small
+                  class="form-text text-danger"
+                  *ngIf="
+                    bom.get('unitId')?.hasError('required') &&
+                    bom.get('unitId')?.touched
+                  "
+                >
+                  يرجى اختيار الوحدة
+                </small>
               </div>
 
               <div class="col-md-2">
@@ -333,19 +411,31 @@
               </div>
 
               <div class="col-md-3">
-                <label class="form-label">اسم العملية </label>
+                <label class="form-label"
+                  >اسم العملية <span class="text-danger fs-5">*</span></label
+                >
                 <input
                   type="text"
                   class="form-control shadow-none"
                   formControlName="operationName"
                   placeholder="أدخل اسم العملية"
                 />
+                <small
+                  class="form-text text-danger"
+                  *ngIf="
+                    operation.get('operationName')?.hasError('required') &&
+                    operation.get('operationName')?.touched
+                  "
+                >
+                  يرجى إدخال اسم العملية
+                </small>
               </div>
 
               <div class="col-md-2">
                 <label class="form-label"
                   >المدة المتوقعة
-                  <span class="text-warning">(بالساعات)</span></label
+                  <span class="text-warning">(بالساعات)</span>
+                  <span class="text-danger fs-5">*</span></label
                 >
                 <input
                   type="number"
@@ -355,6 +445,15 @@
                   step="0.1"
                   placeholder="أدخل المدة المتوقعة"
                 />
+                <small
+                  class="form-text text-danger"
+                  *ngIf="
+                    operation.get('expectedHours')?.hasError('required') &&
+                    operation.get('expectedHours')?.touched
+                  "
+                >
+                  يرجى إدخال المدة المتوقعة
+                </small>
               </div>
 
               <div class="col-md-2">
@@ -549,10 +648,7 @@
           تحويل إلى PDF
         </button>
 
-        <button
-          class="btn btn-outline-secondary flex-fill"
-          data-bs-dismiss="modal"
-        >
+        <button class="btn btn-danger flex-fill" data-bs-dismiss="modal">
           إغلاق
         </button>
       </div>

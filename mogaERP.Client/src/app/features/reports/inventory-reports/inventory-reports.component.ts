@@ -410,6 +410,8 @@ export class InventoryReportsComponent {
     switch (type) {
       case 'Sales':
         return 'مبيعات';
+      case 'Manufacturing':
+        return 'تصنيع';
       case 'Return':
         return 'مرتجع';
       case 'Transfer':

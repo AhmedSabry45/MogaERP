@@ -46,3 +46,35 @@ public class MaterialIssueBatchConfiguration : IEntityTypeConfiguration<Material
         builder.Property(b => b.UnitCost).HasPrecision(18, 4);
     }
 }
+
+public class ItemAverageCostConfiguration : IEntityTypeConfiguration<ItemAverageCost>
+{
+    public void Configure(EntityTypeBuilder<ItemAverageCost> builder)
+    {
+        builder.ToTable("ItemAverageCosts", SchemaNames.Inventory);
+        builder.Property(x => x.AverageCost)
+            .HasColumnType("decimal(18,6)")
+            .IsRequired();
+
+        builder.Property(x => x.AverageDate)
+            .IsRequired();
+
+        builder.HasOne(x => x.Item)
+            .WithMany() 
+            .HasForeignKey(x => x.ItemId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasIndex(x => x.ItemId)
+            .IsUnique(false);
+
+        builder.HasIndex(x => x.AverageDate)
+            .IsUnique(false);
+
+        builder.HasIndex(x => new { x.ItemId, x.AverageDate })
+            .IsUnique(false);
+
+        builder.HasIndex(x => new { x.ItemId, x.AverageDate })
+            .HasDatabaseName("IX_ItemAverageCost_ItemId_Date");
+
+    }
+}

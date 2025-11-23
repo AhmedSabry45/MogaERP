@@ -252,7 +252,9 @@ public class AccountReportService(IUnitOfWork unitOfWork, ILogger<AccountReportS
         try
         {
             var details = await _unitOfWork.Repository<DailyRestrictionDetail>()
-                .Query(x => x.DailyRestriction.RestrictionDate >= fromDate &&
+                .Query(x =>
+                            !x.DailyRestriction.IsDeleted &&
+                            x.DailyRestriction.RestrictionDate >= fromDate &&
                             x.DailyRestriction.RestrictionDate <= toDate)
                 .Include(x => x.Account)
                 .ToListAsync(cancellationToken);
@@ -434,7 +436,9 @@ public class AccountReportService(IUnitOfWork unitOfWork, ILogger<AccountReportS
         try
         {
             var details = await _unitOfWork.Repository<DailyRestrictionDetail>()
-                .Query(d => d.DailyRestriction.RestrictionDate >= fromDate &&
+                .Query(d =>
+                            !d.DailyRestriction.IsDeleted &&
+                            d.DailyRestriction.RestrictionDate >= fromDate &&
                             d.DailyRestriction.RestrictionDate <= toDate)
                 .Include(d => d.Account)
                 .ToListAsync(cancellationToken);
@@ -499,7 +503,6 @@ public class AccountReportService(IUnitOfWork unitOfWork, ILogger<AccountReportS
                 }
             }
 
-            // إصلاح القيم لتكون موجبة
             totalRevenue = Math.Abs(totalRevenue);
             totalExpenses = Math.Abs(totalExpenses);
             totalAssets = Math.Abs(totalAssets);

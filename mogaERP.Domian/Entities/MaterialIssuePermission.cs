@@ -24,6 +24,7 @@ public class MaterialIssuePermission : BaseEntity
     // new 
     public MaterialIssueType Type { get; set; }
     public int? TargetId { get; set; }
+    public bool IsAutoIssue { get; set; } = false;
 }
 
 public class MaterialIssueItem
@@ -50,6 +51,7 @@ public class MaterialIssueBatch : BaseEntity
 
     public int ItemBatchId { get; set; }
     public ItemBatch ItemBatch { get; set; } = default!;
+    public string BatchNumber { get; set; } 
 
     public decimal Quantity { get; set; }
     public decimal UnitCost { get; set; }

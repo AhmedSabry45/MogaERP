@@ -147,9 +147,9 @@ export class QuotationsComponent {
   createItemGroup(): FormGroup {
     return this.fb.group({
       itemId: [null, Validators.required],
-      quantity: [0, [Validators.required, Validators.min(1)]],
+      quantity: [1, [Validators.required, Validators.min(1)]],
       unitPrice: [0, [Validators.required, Validators.min(1)]],
-      totalPrice: [{ value: 0 }],
+      totalPrice: [{ value: 1 }],
     });
   }
   createPaymentTermGroup(): FormGroup {
@@ -496,6 +496,14 @@ export class QuotationsComponent {
     this.currentPage = 1;
     this.loadQuotations();
   }
+  onItemChange(selectedItem: any, index: number) {
+    console.log(selectedItem);
+    this.items
+      .at(index)
+      ?.get('unitPrice')
+      ?.setValue(selectedItem.priceAfterTax);
+  }
+
   //filter
 
   applyLocalFilters(filters: { [key: string]: any }) {

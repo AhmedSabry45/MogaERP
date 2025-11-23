@@ -103,6 +103,13 @@ export class LayoutComponent {
       this.notifications = list;
       this.allNotifications = list;
     });
+    // document.addEventListener(
+    //   'click',
+    //   () => {
+    //     this.notificationsService.enableSound();
+    //   },
+    //   { once: true }
+    // );
   }
   openNotification(n: any) {
     if (!n.isRead) {

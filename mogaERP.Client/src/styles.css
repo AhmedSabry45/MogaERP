@@ -89,6 +89,9 @@ body {
 .btn-info,
 .btn-secondary,
 .btn-light,
+.btn-outline-primary,
+.btn-outline-warning,
+.btn-outline-danger,
 .btn-outline-secondary {
   padding: 3px 15px !important;
   border-radius: 16px !important;

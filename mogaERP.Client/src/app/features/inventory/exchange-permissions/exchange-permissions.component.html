@@ -47,7 +47,7 @@
         </div>
         <div>
           <button
-            class="btn btn-outline-secondary gap-1"
+            class="btn btn-danger gap-1"
             type="button"
             (click)="toggleFilter()"
           >
@@ -117,7 +117,7 @@
                     </button>
                   </li>
                   <hr class="m-0" />
-                  <li *ngIf="!order.isDeleted">
+                  <li *ngIf="!order.isDeleted && !order.isAutoIssue">
                     <button
                       class="dropdown-item"
                       (click)="editExchangePermission(order.id)"
@@ -126,7 +126,7 @@
                     </button>
                   </li>
                   <hr class="m-0" />
-                  <li *ngIf="!order.isDeleted">
+                  <li *ngIf="!order.isDeleted && !order.isAutoIssue">
                     <button
                       class="dropdown-item custom-danger"
                       (click)="deleteExchangePermission(order.id)"
@@ -135,7 +135,7 @@
                     </button>
                   </li>
                   <hr class="m-0" />
-                  <li *ngIf="order.isDeleted">
+                  <li *ngIf="order.isDeleted && !order.isAutoIssue">
                     <button
                       class="dropdown-item custom-danger"
                       (click)="restoreExchangePermission(order.id)"
@@ -456,7 +456,7 @@
                       readonly
                     />
                   </div>
-                  <div class="col-md-3 text-end d-flex align-items-end">
+                  <div class="col-md-2 text-end d-flex align-items-end">
                     <button
                       type="button"
                       class="btn btn-success"
@@ -498,7 +498,7 @@
           [disabled]="addPermissionForm.invalid"
           (click)="addExchangePermission()"
         >
-          إضافة إذن
+          {{ isEditMode ? "حفظ التعديلات" : "إضافة إذن" }}
         </button>
         <button
           class="btn btn-danger mx-2"

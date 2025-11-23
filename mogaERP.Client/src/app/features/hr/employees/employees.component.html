@@ -41,7 +41,7 @@
         </div>
         <div>
           <button
-            class="btn btn-outline-secondary gap-1"
+            class="btn btn-danger gap-1"
             type="button"
             (click)="toggleFilter()"
           >
@@ -317,7 +317,7 @@
         </button>
 
         <button
-          class="btn btn-outline-secondary flex-fill"
+          class="btn btn-danger flex-fill"
           *ngIf="selectedEmployee?.status === 'Active'"
           (click)="suspendEmployee()"
         >

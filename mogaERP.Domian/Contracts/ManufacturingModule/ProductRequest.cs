@@ -12,6 +12,7 @@ public class ProductRequest
     public string ProductName { get; set; }
     public int UnitId { get; set; }
     public int GroupId { get; set; }
+    public bool HasExpiryDate { get; set; }
     public ItemGroup? Group { get; set; } = default!;
     public List<BillOfMaterialRequest>? BillOfMaterials { get; set; }
     public List<ProductionOperationRequest>? Operations { get; set; }

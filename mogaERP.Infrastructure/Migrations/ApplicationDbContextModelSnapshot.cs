@@ -1820,6 +1820,9 @@ namespace mogaERP.Infrastructure.Migrations
 
                     b.HasIndex("CreatedById");
 
+                    b.HasIndex("Number")
+                        .IsUnique();
+
                     b.HasIndex("UpdatedById");
 
                     b.ToTable("DisbursementRequests", "Inventory");
@@ -1844,11 +1847,11 @@ namespace mogaERP.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("DisbursementRequestId");
-
                     b.HasIndex("ItemId");
 
-                    b.ToTable("DisbursementRequestItems");
+                    b.HasIndex("DisbursementRequestId", "ItemId");
+
+                    b.ToTable("DisbursementRequestItems", "Inventory");
                 });
 
             modelBuilder.Entity("mogaERP.Domain.Entities.DispensePermission", b =>
@@ -2130,7 +2133,8 @@ namespace mogaERP.Infrastructure.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("Description")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
 
                     b.Property<decimal>("Discount")
                         .HasColumnType("decimal(18,2)");
@@ -2208,11 +2212,20 @@ namespace mogaERP.Infrastructure.Migrations
 
                     b.HasIndex("DailyRestrictionId");
 
+                    b.HasIndex("Date");
+
+                    b.HasIndex("InvoiceNumber")
+                        .IsUnique();
+
                     b.HasIndex("MaterialIssuePermissionId");
 
                     b.HasIndex("QuotationId");
 
+                    b.HasIndex("ReturnId");
+
                     b.HasIndex("RevenueTypeId");
+
+                    b.HasIndex("Status");
 
                     b.HasIndex("TaxId");
 
@@ -2298,7 +2311,8 @@ namespace mogaERP.Infrastructure.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("DocumentNumber")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<int>("InvoiceId")
                         .HasColumnType("int");
@@ -2324,9 +2338,13 @@ namespace mogaERP.Infrastructure.Migrations
 
                     b.HasIndex("InvoiceId");
 
+                    b.HasIndex("PaymentDate");
+
+                    b.HasIndex("PaymentType");
+
                     b.HasIndex("UpdatedById");
 
-                    b.ToTable("InvoicePayment");
+                    b.ToTable("SalesInvoicePayments", "Sales");
                 });
 
             modelBuilder.Entity("mogaERP.Domain.Entities.Item", b =>
@@ -2421,7 +2439,7 @@ namespace mogaERP.Infrastructure.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<decimal>("AverageCost")
-                        .HasColumnType("decimal(18,2)");
+                        .HasColumnType("decimal(18,6)");
 
                     b.Property<DateTime>("AverageDate")
                         .HasColumnType("datetime2");
@@ -2446,13 +2464,18 @@ namespace mogaERP.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("AverageDate");
+
                     b.HasIndex("CreatedById");
 
                     b.HasIndex("ItemId");
 
                     b.HasIndex("UpdatedById");
 
-                    b.ToTable("ItemAverageCosts");
+                    b.HasIndex("ItemId", "AverageDate")
+                        .HasDatabaseName("IX_ItemAverageCost_ItemId_Date");
+
+                    b.ToTable("ItemAverageCosts", "Inventory");
                 });
 
             modelBuilder.Entity("mogaERP.Domain.Entities.ItemBatch", b =>
@@ -2499,6 +2522,9 @@ namespace mogaERP.Infrastructure.Migrations
                         .HasPrecision(18, 4)
                         .HasColumnType("decimal(18,4)");
 
+                    b.Property<int>("StoreId")
+                        .HasColumnType("int");
+
                     b.Property<decimal>("UnitCost")
                         .HasPrecision(18, 4)
                         .HasColumnType("decimal(18,4)");
@@ -2516,6 +2542,8 @@ namespace mogaERP.Infrastructure.Migrations
                     b.HasIndex("ItemId");
 
                     b.HasIndex("ReceiptPermissionId");
+
+                    b.HasIndex("StoreId");
 
                     b.HasIndex("UpdatedById");
 
@@ -2949,8 +2977,9 @@ namespace mogaERP.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("OrderStatus")
-                        .HasColumnType("int");
+                    b.Property<string>("OrderStatus")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime?>("PlannedEndDate")
                         .HasColumnType("datetime2");
@@ -3057,8 +3086,8 @@ namespace mogaERP.Infrastructure.Migrations
                     b.Property<DateTime?>("EndedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<double?>("ExpectedHours")
-                        .HasColumnType("float");
+                    b.Property<decimal?>("ExpectedHours")
+                        .HasColumnType("decimal(8,2)");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
@@ -3071,7 +3100,8 @@ namespace mogaERP.Infrastructure.Migrations
 
                     b.Property<string>("OperationName")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
 
                     b.Property<int>("Sequence")
                         .HasColumnType("int");
@@ -3079,8 +3109,10 @@ namespace mogaERP.Infrastructure.Migrations
                     b.Property<DateTime?>("StartedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("Status")
-                        .HasColumnType("int");
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<string>("UpdatedById")
                         .HasColumnType("nvarchar(450)");
@@ -3096,9 +3128,18 @@ namespace mogaERP.Infrastructure.Migrations
 
                     b.HasIndex("OperationId");
 
+                    b.HasIndex("Sequence");
+
+                    b.HasIndex("Status");
+
                     b.HasIndex("UpdatedById");
 
-                    b.ToTable("ManufacturingOrderOperation");
+                    b.HasIndex("ManufacturingOrderId", "Sequence");
+
+                    b.HasIndex("Status", "StartedAt")
+                        .HasFilter("[Status] IN ('InProgress', 'Pending')");
+
+                    b.ToTable("ManufacturingOrderOperations", "Manufacturing");
                 });
 
             modelBuilder.Entity("mogaERP.Domain.Entities.MaterialIssueBatch", b =>
@@ -3108,6 +3149,10 @@ namespace mogaERP.Infrastructure.Migrations
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("BatchNumber")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("CreatedById")
                         .HasColumnType("nvarchar(450)");
@@ -3211,6 +3256,9 @@ namespace mogaERP.Infrastructure.Migrations
                     b.Property<string>("DocumentNumber")
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
+
+                    b.Property<bool>("IsAutoIssue")
+                        .HasColumnType("bit");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
@@ -3507,6 +3555,9 @@ namespace mogaERP.Infrastructure.Migrations
                     b.Property<DateTime>("CreatedOn")
                         .HasColumnType("datetime2");
 
+                    b.Property<int?>("GroupId")
+                        .HasColumnType("int");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
@@ -3530,6 +3581,8 @@ namespace mogaERP.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("CreatedById");
+
+                    b.HasIndex("GroupId");
 
                     b.HasIndex("ItemId");
 
@@ -4006,7 +4059,8 @@ namespace mogaERP.Infrastructure.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("DocumentNumber")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
@@ -4014,8 +4068,10 @@ namespace mogaERP.Infrastructure.Migrations
                     b.Property<DateTime>("PaymentDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("PaymentType")
-                        .HasColumnType("int");
+                    b.Property<string>("PaymentType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<int>("ReceiptPermissionId")
                         .HasColumnType("int");
@@ -4034,7 +4090,7 @@ namespace mogaERP.Infrastructure.Migrations
 
                     b.HasIndex("UpdatedById");
 
-                    b.ToTable("ReceiptPayment");
+                    b.ToTable("ReceiptPayments", "Inventory");
                 });
 
             modelBuilder.Entity("mogaERP.Domain.Entities.ReceiptPermission", b =>
@@ -4073,7 +4129,9 @@ namespace mogaERP.Infrastructure.Migrations
                         .HasColumnType("nvarchar(750)");
 
                     b.Property<decimal>("PaidAmount")
-                        .HasColumnType("decimal(18,2)");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("decimal(18,2)")
+                        .HasDefaultValue(0m);
 
                     b.Property<DateTime?>("PermissionDate")
                         .HasColumnType("datetime2");
@@ -4087,7 +4145,9 @@ namespace mogaERP.Infrastructure.Migrations
                         .HasColumnType("int");
 
                     b.Property<decimal>("RemainingAmount")
-                        .HasColumnType("decimal(18,2)");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("decimal(18,2)")
+                        .HasDefaultValue(0m);
 
                     b.Property<int>("StoreId")
                         .HasColumnType("int");
@@ -4303,6 +4363,9 @@ namespace mogaERP.Infrastructure.Migrations
                     b.Property<string>("Description")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("InvoiceId")
+                        .HasColumnType("int");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
@@ -4331,6 +4394,8 @@ namespace mogaERP.Infrastructure.Migrations
                     b.HasIndex("CreatedById");
 
                     b.HasIndex("CustomerId");
+
+                    b.HasIndex("InvoiceId");
 
                     b.HasIndex("TaxId");
 
@@ -4369,9 +4434,6 @@ namespace mogaERP.Infrastructure.Migrations
                     b.Property<int?>("InvoiceId")
                         .HasColumnType("int");
 
-                    b.Property<int?>("InvoiceId1")
-                        .HasColumnType("int");
-
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
@@ -4401,10 +4463,6 @@ namespace mogaERP.Infrastructure.Migrations
                     b.HasIndex("DailyRestrictionId");
 
                     b.HasIndex("InvoiceId");
-
-                    b.HasIndex("InvoiceId1")
-                        .IsUnique()
-                        .HasFilter("[InvoiceId1] IS NOT NULL");
 
                     b.HasIndex("ReceiptPermissionId");
 
@@ -5112,16 +5170,16 @@ namespace mogaERP.Infrastructure.Migrations
                         .HasColumnType("bit");
 
                     b.Property<bool>("IsFromCustomer")
-                        .HasColumnType("bit");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
 
                     b.Property<string>("Message")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
 
-                    b.Property<int?>("SenderId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("SenderId1")
+                    b.Property<string>("SenderId")
                         .HasColumnType("nvarchar(450)");
 
                     b.Property<DateTime>("SentAt")
@@ -5140,13 +5198,22 @@ namespace mogaERP.Infrastructure.Migrations
 
                     b.HasIndex("CreatedById");
 
-                    b.HasIndex("SenderId1");
+                    b.HasIndex("IsFromCustomer");
+
+                    b.HasIndex("SenderId");
+
+                    b.HasIndex("SentAt")
+                        .IsDescending();
 
                     b.HasIndex("TicketId");
 
                     b.HasIndex("UpdatedById");
 
-                    b.ToTable("TicketMessages");
+                    b.HasIndex("TicketId", "SentAt")
+                        .IsDescending(false, true)
+                        .HasDatabaseName("IX_TicketMessages_TicketId_SentAt_Desc");
+
+                    b.ToTable("TicketMessages", "CRM");
                 });
 
             modelBuilder.Entity("mogaERP.Domain.Entities.Tickets", b =>
@@ -5171,17 +5238,21 @@ namespace mogaERP.Infrastructure.Migrations
 
                     b.Property<string>("Description")
                         .IsRequired()
-                        .HasMaxLength(1000)
-                        .HasColumnType("nvarchar(1000)");
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
-                    b.Property<int>("Priority")
-                        .HasColumnType("int");
+                    b.Property<string>("Priority")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
-                    b.Property<int>("Status")
-                        .HasColumnType("int");
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<string>("Subject")
                         .IsRequired()
@@ -5202,7 +5273,15 @@ namespace mogaERP.Infrastructure.Migrations
 
                     b.HasIndex("CreatedById");
 
+                    b.HasIndex("Priority");
+
+                    b.HasIndex("Status");
+
                     b.HasIndex("UpdatedById");
+
+                    b.HasIndex("AccountId", "Status");
+
+                    b.HasIndex("Status", "Priority");
 
                     b.ToTable("Tickets", "CRM");
                 });
@@ -6393,15 +6472,23 @@ namespace mogaERP.Infrastructure.Migrations
 
                     b.HasOne("mogaERP.Domain.Entities.DailyRestriction", "DailyRestriction")
                         .WithMany()
-                        .HasForeignKey("DailyRestrictionId");
+                        .HasForeignKey("DailyRestrictionId")
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.HasOne("mogaERP.Domain.Entities.MaterialIssuePermission", "MaterialIssuePermission")
                         .WithMany()
-                        .HasForeignKey("MaterialIssuePermissionId");
+                        .HasForeignKey("MaterialIssuePermissionId")
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.HasOne("mogaERP.Domain.Entities.SalesQuotation", "Quotation")
-                        .WithOne("Invoice")
-                        .HasForeignKey("mogaERP.Domain.Entities.Invoice", "QuotationId");
+                        .WithMany()
+                        .HasForeignKey("QuotationId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("mogaERP.Domain.Entities.SalesReturns", "SalesReturns")
+                        .WithMany()
+                        .HasForeignKey("ReturnId")
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.HasOne("mogaERP.Domain.Entities.AccountTree", "RevenueType")
                         .WithMany()
@@ -6429,6 +6516,8 @@ namespace mogaERP.Infrastructure.Migrations
                     b.Navigation("Quotation");
 
                     b.Navigation("RevenueType");
+
+                    b.Navigation("SalesReturns");
 
                     b.Navigation("Tax");
 
@@ -6562,6 +6651,12 @@ namespace mogaERP.Infrastructure.Migrations
                         .WithMany()
                         .HasForeignKey("ReceiptPermissionId");
 
+                    b.HasOne("mogaERP.Domain.Entities.Store", "Store")
+                        .WithMany()
+                        .HasForeignKey("StoreId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("mogaERP.Domain.Entities.ApplicationUser", "UpdatedBy")
                         .WithMany()
                         .HasForeignKey("UpdatedById");
@@ -6571,6 +6666,8 @@ namespace mogaERP.Infrastructure.Migrations
                     b.Navigation("Item");
 
                     b.Navigation("ReceiptPermission");
+
+                    b.Navigation("Store");
 
                     b.Navigation("UpdatedBy");
                 });
@@ -7005,6 +7102,10 @@ namespace mogaERP.Infrastructure.Migrations
                         .WithMany()
                         .HasForeignKey("CreatedById");
 
+                    b.HasOne("mogaERP.Domain.Entities.ItemGroup", "Group")
+                        .WithMany()
+                        .HasForeignKey("GroupId");
+
                     b.HasOne("mogaERP.Domain.Entities.Item", "Item")
                         .WithMany()
                         .HasForeignKey("ItemId")
@@ -7022,6 +7123,8 @@ namespace mogaERP.Infrastructure.Migrations
                         .HasForeignKey("UpdatedById");
 
                     b.Navigation("CreatedBy");
+
+                    b.Navigation("Group");
 
                     b.Navigation("Item");
 
@@ -7385,6 +7488,10 @@ namespace mogaERP.Infrastructure.Migrations
                         .WithMany()
                         .HasForeignKey("CustomerId");
 
+                    b.HasOne("mogaERP.Domain.Entities.Invoice", "Invoice")
+                        .WithMany()
+                        .HasForeignKey("InvoiceId");
+
                     b.HasOne("mogaERP.Domain.Entities.Tax", "Tax")
                         .WithMany()
                         .HasForeignKey("TaxId");
@@ -7396,6 +7503,8 @@ namespace mogaERP.Infrastructure.Migrations
                     b.Navigation("CreatedBy");
 
                     b.Navigation("Customer");
+
+                    b.Navigation("Invoice");
 
                     b.Navigation("Tax");
 
@@ -7421,10 +7530,6 @@ namespace mogaERP.Infrastructure.Migrations
                         .WithMany()
                         .HasForeignKey("InvoiceId")
                         .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("mogaERP.Domain.Entities.Invoice", null)
-                        .WithOne("SalesReturns")
-                        .HasForeignKey("mogaERP.Domain.Entities.SalesReturns", "InvoiceId1");
 
                     b.HasOne("mogaERP.Domain.Entities.ReceiptPermission", "ReceiptPermission")
                         .WithMany()
@@ -7728,7 +7833,8 @@ namespace mogaERP.Infrastructure.Migrations
 
                     b.HasOne("mogaERP.Domain.Entities.ApplicationUser", "Sender")
                         .WithMany()
-                        .HasForeignKey("SenderId1");
+                        .HasForeignKey("SenderId")
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.HasOne("mogaERP.Domain.Entities.Tickets", "Ticket")
                         .WithMany("Messages")
@@ -7753,11 +7859,13 @@ namespace mogaERP.Infrastructure.Migrations
                 {
                     b.HasOne("mogaERP.Domain.Entities.Accounts", "Account")
                         .WithMany()
-                        .HasForeignKey("AccountId");
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.HasOne("mogaERP.Domain.Entities.Contacts", "Contact")
                         .WithMany()
-                        .HasForeignKey("ContactId");
+                        .HasForeignKey("ContactId")
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.HasOne("mogaERP.Domain.Entities.ApplicationUser", "CreatedBy")
                         .WithMany()
@@ -7924,8 +8032,6 @@ namespace mogaERP.Infrastructure.Migrations
                     b.Navigation("Items");
 
                     b.Navigation("Payments");
-
-                    b.Navigation("SalesReturns");
                 });
 
             modelBuilder.Entity("mogaERP.Domain.Entities.Item", b =>
@@ -8032,8 +8138,6 @@ namespace mogaERP.Infrastructure.Migrations
 
             modelBuilder.Entity("mogaERP.Domain.Entities.SalesQuotation", b =>
                 {
-                    b.Navigation("Invoice");
-
                     b.Navigation("Items");
 
                     b.Navigation("PaymentTerms");

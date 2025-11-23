@@ -47,7 +47,7 @@
         </div>
         <div>
           <button
-            class="btn btn-outline-secondary gap-1"
+            class="btn btn-danger gap-1"
             type="button"
             (click)="toggleFilter()"
           >
@@ -685,9 +685,7 @@
                         <tr class="fw-bold table-light">
                           <td colspan="4">الإجمالي الكلي</td>
                           <td colspan="1">
-                            {{
-                              savedOrderData?.totalAmount | number : "1.2-2"
-                            }}
+                            {{ savedOrderData?.totalAmount | number : "1.2-2" }}
                             ج.م
                           </td>
                         </tr>

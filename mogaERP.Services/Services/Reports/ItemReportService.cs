@@ -31,49 +31,44 @@ public class ItemReportService(IUnitOfWork unitOfWork, ILogger<ItemReportService
             if (store == null)
                 return ApiResponse<ItemMovementResult>.Failure(AppErrors.NotFound);
 
-            var fromDate = request.FromDate;
-            var toDate = request.ToDate;
-
-            var receiptPermissions = await _unitOfWork.Repository<ReceiptPermission>()
-    .Query(r => r.StoreId == request.StoreId &&
-                r.PermissionDate >= fromDate &&
-                r.PermissionDate <= toDate)
-    .Select(r => r.Id)
-    .ToListAsync(cancellationToken);
+            var fromDate = request.FromDate.HasValue ? request.FromDate.Value.Date : DateTime.MinValue;
+            var toDate = request.ToDate.HasValue ? request.ToDate.Value.Date.AddDays(1).AddTicks(-1) : DateTime.MaxValue;
 
             var receiptItems = await _unitOfWork.Repository<ReceiptPermissionItem>()
-                .Query(x => x.ItemId == id && receiptPermissions.Contains(x.ReceiptPermissionId))
+                .Query(x => x.ItemId == id &&
+                           !x.ReceiptPermission.IsDeleted &&
+                           x.ReceiptPermission.StoreId == request.StoreId &&
+                           x.ReceiptPermission.PermissionDate >= fromDate &&
+                           x.ReceiptPermission.PermissionDate <= toDate)
                 .Include(x => x.ReceiptPermission)
+                    .ThenInclude(r => r.Supplier)
                 .ToListAsync(cancellationToken);
 
-
             var issueItems = await _unitOfWork.Repository<MaterialIssueItem>()
-            .Query(x => x.ItemId == id &&
-                        x.MaterialIssuePermission.StoreId == request.StoreId &&
-                        x.MaterialIssuePermission.PermissionDate >= fromDate &&
-                        x.MaterialIssuePermission.PermissionDate <= toDate)
-            .Include(x => x.MaterialIssuePermission)
-            .ToListAsync(cancellationToken);
-
-            var previousReceiptsValue = await _unitOfWork.Repository<ReceiptPermissionItem>()
                 .Query(x => x.ItemId == id &&
-                             x.ReceiptPermission.StoreId == request.StoreId &&
-                             x.ReceiptPermission.PermissionDate < fromDate)
-                .AsNoTracking()
-                .SumAsync(x => x.Quantity * x.UnitPrice, cancellationToken);
+                           !x.MaterialIssuePermission.IsDeleted &&
+                           x.MaterialIssuePermission.StoreId == request.StoreId &&
+                           x.MaterialIssuePermission.PermissionDate >= fromDate &&
+                           x.MaterialIssuePermission.PermissionDate <= toDate)
+                .Include(x => x.MaterialIssuePermission)
+                .ToListAsync(cancellationToken);
 
-            var previousIssuesValue = await _unitOfWork.Repository<MaterialIssueItem>()
+            var previousReceiptsQuantity = await _unitOfWork.Repository<ReceiptPermissionItem>()
                 .Query(x => x.ItemId == id &&
-                             x.MaterialIssuePermission.StoreId == request.StoreId &&
-                             x.MaterialIssuePermission.PermissionDate < fromDate)
+                           x.ReceiptPermission.StoreId == request.StoreId &&
+                           x.ReceiptPermission.PermissionDate < fromDate)
                 .AsNoTracking()
-                .SumAsync(x => x.Quantity * x.UnitPrice, cancellationToken);
+                .SumAsync(x => x.Quantity, cancellationToken);
+
+            var previousIssuesQuantity = await _unitOfWork.Repository<MaterialIssueItem>()
+                .Query(x => x.ItemId == id &&
+                           x.MaterialIssuePermission.StoreId == request.StoreId &&
+                           x.MaterialIssuePermission.PermissionDate < fromDate)
+                .AsNoTracking()
+                .SumAsync(x => x.Quantity, cancellationToken);
 
             var openingBalance = item.OpeningBalance;
-            var previousBalance = openingBalance + previousReceiptsValue - previousIssuesValue;
-
-            var totalReceiptsQuantity = receiptItems.Sum(x => x.Quantity);
-            var totalReceiptsValue = receiptItems.Sum(x => x.Quantity * x.UnitPrice);
+            var previousBalance = openingBalance + previousReceiptsQuantity - previousIssuesQuantity;
 
             var receiptsResponse = receiptItems.Select(x => new ReceiptItemsResponse
             {
@@ -82,25 +77,25 @@ public class ItemReportService(IUnitOfWork unitOfWork, ILogger<ItemReportService
                 ReceiptNumber = x.ReceiptPermission.PermissionNumber,
                 SupplierName = x.ReceiptPermission.Supplier?.Name ?? "",
                 ReceiptType = x.ReceiptPermission.Type.ToString(),
-                TotalReceiptsQuantity = totalReceiptsQuantity,
-                TotalPrice = totalReceiptsValue,
+                TotalReceiptsQuantity = x.Quantity,
+                TotalPrice = x.Quantity * x.UnitPrice,
                 UnitPrice = x.UnitPrice,
-            }).ToList();
-
-            var totalIssuesQuantity = issueItems.Sum(x => x.Quantity);
-            var totalIssuesValue = issueItems.Sum(x => x.Quantity * x.UnitPrice);
+            }).OrderBy(x => x.Date).ToList();
 
             var issuesResponse = issueItems.Select(x => new IssueItemsResponse
             {
                 Date = x.MaterialIssuePermission.PermissionDate,
                 DocumentNumber = x.MaterialIssuePermission.DocumentNumber,
                 IssueId = x.MaterialIssuePermission.PermissionNumber,
-                SupplierName = "",
                 IssueType = x.MaterialIssuePermission.Type.ToString(),
-                TotalIssuesQuantity = totalIssuesQuantity,
-                TotalPrice = totalIssuesValue,
-                UnitPrice = x.UnitPrice
-            }).ToList();
+                TotalIssuesQuantity = x.Quantity,
+                TotalPrice = x.Quantity * x.UnitPrice,
+                UnitPrice = x.UnitPrice,
+                InvoiceNumber = x.MaterialIssuePermission.DocumentNumber
+            }).OrderBy(x => x.Date).ToList();
+
+            var totalReceiptsQuantity = receiptsResponse.Sum(x => x.TotalReceiptsQuantity);
+            var totalIssuesQuantity = issuesResponse.Sum(x => x.TotalIssuesQuantity);
 
             var result = new ItemMovementResult
             {
@@ -294,7 +289,7 @@ public class ItemReportService(IUnitOfWork unitOfWork, ILogger<ItemReportService
                     x.Name,
                     GroupName = x.GroupId != null ? x.Group.Name : null,
                     UnitName = x.Unit != null ? x.Unit.Name : null,
-                    CurrentBalance = x.CurrentBalance
+                    CurrentBalance = x.CurrentBalance,
                 })
                 .ToListAsync(cancellationToken);
 
@@ -326,7 +321,10 @@ public class ItemReportService(IUnitOfWork unitOfWork, ILogger<ItemReportService
                 .ToListAsync(cancellationToken);
 
             var inactiveItems = allItems
-                .Where(x => !soldItemIds.Contains(x.Id))
+                .Where(x =>
+                    !soldItemIds.Contains(x.Id) &&
+                    x.CurrentBalance > 0
+                )
                 .Select(x =>
                 {
                     var lastData = lastSalesData.FirstOrDefault(s => s.ItemId == x.Id);
@@ -343,6 +341,7 @@ public class ItemReportService(IUnitOfWork unitOfWork, ILogger<ItemReportService
                     };
                 })
                 .ToList();
+
 
             return ApiResponse<List<InactiveItemResponse>>.Success(AppErrors.Success, inactiveItems);
         }

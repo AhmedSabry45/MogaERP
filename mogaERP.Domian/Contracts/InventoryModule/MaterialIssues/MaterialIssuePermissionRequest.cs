@@ -10,6 +10,7 @@ public class MaterialIssuePermissionRequest
 
     public string Type { get; set; } = string.Empty;
     public int? TargetId { get; set; }
+    public bool IsAutoIssue { get; set; } = false;
 }
 
 public class MaterialIssueItemRequest

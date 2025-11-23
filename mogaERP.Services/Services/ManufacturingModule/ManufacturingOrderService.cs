@@ -37,27 +37,20 @@ public class ManufacturingOrderService : IManufacturingOrderService
         _logger = logger;
     }
 
-    public async Task<ApiResponse<ItemStoreBalanceResponse>>
-    GetItemStoreBalanceAsync(int itemId, int storeId, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<ItemStoreBalanceResponse>> GetItemStoreBalanceAsync(int itemId, int storeId, CancellationToken cancellationToken = default)
     {
         try
         {
-            var spec = new ItemStoreBalanceSpecification(itemId, storeId);
+            var batches = await _unitOfWork.Repository<ItemBatch>()
+                .Query(b => b.ItemId == itemId
+                         && b.StoreId == storeId
+                         && b.RemainingQuantity > 0
+                         && (b.IsDeleted == false || b.IsDeleted == null)
+                         && (!b.ExpiryDate.HasValue || b.ExpiryDate.Value >= DateTime.Now))
+                .ToListAsync(cancellationToken);
 
-            var batches = await _unitOfWork.Repository<ItemBatch>().ListAsync(spec, cancellationToken);
-
-            if (!batches.Any())
-            {
-                return ApiResponse<ItemStoreBalanceResponse>.Success(
-                    AppErrors.Success,
-                    new ItemStoreBalanceResponse
-                    {
-                        ItemId = itemId,
-                        StoreId = storeId,
-                        AvailableQuantity = 0
-                    }
-                );
-            }
+            _logger.LogInformation("Direct query batches for ItemId {ItemId} in StoreId {StoreId}: {BatchCount}",
+                itemId, storeId, batches.Count);
 
             var totalAvailable = batches.Sum(b => b.RemainingQuantity);
 
@@ -72,14 +65,10 @@ public class ManufacturingOrderService : IManufacturingOrderService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex,
-                "Error occurred while getting item balance for ItemId {ItemId} in StoreId {StoreId}",
-                itemId, storeId);
-
+            _logger.LogError(ex, "Error getting item balance for ItemId {ItemId} in StoreId {StoreId}", itemId, storeId);
             return ApiResponse<ItemStoreBalanceResponse>.Failure(AppErrors.TransactionFailed);
         }
     }
-
 
     public async Task<ApiResponse<ManufacturingOrderResponse>> CreateAsync(
            ManufacturingOrderRequest request,
@@ -158,7 +147,7 @@ public class ManufacturingOrderService : IManufacturingOrderService
                     },
                     new DailyRestrictionDetail
                     {
-                        AccountId = 52, // TODO
+                        AccountId = 52, // TODO مصروفات تشغيلية متنوعة
                         Debit = 0,
                         Credit = totalOperatingExpenses,
                         Note = "مصروفات تشغيلية متنوعة",
@@ -167,7 +156,7 @@ public class ManufacturingOrderService : IManufacturingOrderService
                     },
                     new DailyRestrictionDetail
                     {
-                        AccountId = 40, // TODO
+                        AccountId = 40, // TODO مصروف اجور 
                         Debit = 0,
                         Credit = totalLaborCost,
                         Note = "أجور عمال",
@@ -189,7 +178,8 @@ public class ManufacturingOrderService : IManufacturingOrderService
                 PermissionDate = DateTime.Now,
                 StoreId = request.ProductionStoreId,
                 Type = MaterialIssueType.Manufacturing.ToString(),
-                TargetId = request.ProductionStoreId,
+                TargetId = order.Id,
+                IsAutoIssue = true,
                 Notes = $"إذن صرف مواد لأمر تصنيع رقم {order.OrderNumber}",
                 Items = order.ManufacturingOrderItems.Select(i => new MaterialIssueItemRequest
                 {
@@ -201,11 +191,24 @@ public class ManufacturingOrderService : IManufacturingOrderService
                 }).ToList()
             };
 
-            var materialIssueResult = await _materialIssuePermissionService.CreateForManufacturingAsync(
+            _logger.LogInformation("Creating material issue permission for manufacturing order {OrderId}", order.Id);
+            _logger.LogInformation("Permission request: StoreId = {StoreId}, Items count = {ItemsCount}",
+                permissionRequest.StoreId, permissionRequest.Items.Count);
+
+            foreach (var item in permissionRequest.Items)
+            {
+                _logger.LogInformation("Item: {ItemId}, Quantity: {Quantity}, UnitPrice: {UnitPrice}",
+                    item.ItemId, item.Quantity, item.UnitPrice);
+            }
+
+                var materialIssueResult = await _materialIssuePermissionService.CreateForManufacturingAsync(
                 permissionRequest,
-                dailyRestriction,
+                order.Id,
                 cancellationToken
             );
+            _logger.LogInformation("CreateForManufacturingAsync result: IsSuccess = {IsSuccess}, Message = {Message}",
+            materialIssueResult.IsSuccess, materialIssueResult.Message);
+
 
             if (!materialIssueResult.IsSuccess)
             {
@@ -614,9 +617,16 @@ public class ManufacturingOrderService : IManufacturingOrderService
 
             if (order.DailyRestrictionId.HasValue)
             {
-                var dr = await _unitOfWork.Repository<DailyRestriction>().GetByIdAsync(order.DailyRestrictionId.Value, cancellationToken);
+                var dr = await _unitOfWork.Repository<DailyRestriction>()
+                    .GetByIdAsync(order.DailyRestrictionId.Value, cancellationToken);
+
                 if (dr?.Details != null)
-                    overhead = dr.Details.Where(d => d.AccountId == productionStoreAccountIdPlaceholder()).Sum(d => d.Debit ?? 0);
+                {
+                    var overheadAccounts = new List<int> { 52, 40 }; // TODO مصروفات تشغيلية متنوعة , مصروف اجور
+                    overhead = dr.Details
+                        .Where(d => overheadAccounts.Contains(d.AccountId ?? 0))
+                        .Sum(d => d.Credit ?? 0);
+                }
             }
 
             decimal totalCost = materialCost + overhead;
@@ -653,11 +663,35 @@ public class ManufacturingOrderService : IManufacturingOrderService
             {
                 var item = await _unitOfWork.Repository<Item>().GetByIdAsync(rItem.ItemId, cancellationToken);
                 if (item == null) continue;
+                var existingBatchesCount = await _unitOfWork.Repository<ItemBatch>()
+                        .Query(x => x.ItemId == item.Id &&
+                                    x.ReceiptPermissionId != null &&
+                                    x.ReceiptPermission!.PermissionDate!.Value.Month == receipt.PermissionDate!.Value.Month &&
+                                    x.ReceiptPermission!.PermissionDate.Value.Year == receipt.PermissionDate!.Value.Year)
+                        .CountAsync(cancellationToken);
+
+                var seq = (existingBatchesCount + 1).ToString("D3");
+
+                var mmYY = receipt.PermissionDate!.Value.ToString("MMyy");
+                var expYY = (rItem.ExpiryDate?.Year ?? DateTime.Now.Year)
+                            .ToString().Substring(2, 2);
+
+                string CleanString(string name)
+                {
+                    return new string(name
+                        .Where(c => char.IsLetterOrDigit(c) || c == '-' || c == '_')
+                        .ToArray())
+                        .Replace(" ", "-")
+                        .ToLower();
+                }
+                var cleanedName = CleanString(item.Name);
+                var batchNumber = $"{cleanedName}-{mmYY}-{expYY}-{seq}";
 
                 var batch = new ItemBatch
                 {
                     ItemId = item.Id,
-                    BatchNumber = $"{item.Name}-{rItem.ProductionDate:MM}-{rItem.ProductionDate?.Year ?? DateTime.Now.Year}-{DateTime.Now.Year}",
+                    BatchNumber = batchNumber,
+                    StoreId = finalStoreId,
                     Quantity = rItem.Quantity,
                     RemainingQuantity = rItem.Quantity,
                     UnitCost = rItem.UnitPrice,
@@ -831,6 +865,6 @@ public class ManufacturingOrderService : IManufacturingOrderService
 
     private int productionStoreAccountIdPlaceholder()
     {
-        return 101; // TODO
+        return 74; // TODO
     }
 }

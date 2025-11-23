@@ -1,4 +1,5 @@
 ﻿using LinqKit;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using mogaERP.Domain.Contracts.AccountingModule.DailyRestriction;
 using mogaERP.Domain.Contracts.InventoryModule.ReceiptPermissions;
@@ -79,13 +80,39 @@ public class ReceiptPermissionService(IUnitOfWork unitOfWork, IDailyRestrictionS
 
             foreach (var receiptItem in permission.Items)
             {
-                var item = await _unitOfWork.Repository<Item>().GetByIdAsync(receiptItem.ItemId, cancellationToken);
+                var item = await _unitOfWork.Repository<Item>()
+                    .GetByIdAsync(receiptItem.ItemId, cancellationToken);
                 if (item == null) continue;
+
+                var existingBatchesCount = await _unitOfWork.Repository<ItemBatch>()
+                    .Query(x => x.ItemId == item.Id &&
+                                x.ReceiptPermissionId != null &&
+                                x.ReceiptPermission!.PermissionDate!.Value.Month == request.PermissionDate!.Value.Month &&
+                                x.ReceiptPermission!.PermissionDate.Value.Year == request.PermissionDate!.Value.Year)
+                    .CountAsync(cancellationToken);
+
+                var seq = (existingBatchesCount + 1).ToString("D3");
+
+                var mmYY = request.PermissionDate!.Value.ToString("MMyy");
+                var expYY = (receiptItem.ExpiryDate?.Year ?? DateTime.Now.Year)
+                            .ToString().Substring(2, 2);
+
+                string CleanString(string name)
+                {
+                    return new string(name
+                        .Where(c => char.IsLetterOrDigit(c) || c == '-' || c == '_')
+                        .ToArray())
+                        .Replace(" ", "-")
+                        .ToLower();
+                }
+                var cleanedName = CleanString(item.Name);
+                var batchNumber = $"{cleanedName}-{mmYY}-{expYY}-{seq}";
 
                 var batch = new ItemBatch
                 {
                     ItemId = item.Id,
-                    BatchNumber = $"{item.Name}-{request.PermissionDate:MM}-{receiptItem.ProductionDate?.Year ?? DateTime.Now.Year}-{receiptItem.ExpiryDate?.Year ?? DateTime.Now.Year}",
+                    StoreId = request.StoreId,
+                    BatchNumber = batchNumber,
                     Quantity = receiptItem.Quantity,
                     RemainingQuantity = receiptItem.Quantity,
                     UnitCost = receiptItem.UnitPrice,
@@ -97,10 +124,12 @@ public class ReceiptPermissionService(IUnitOfWork unitOfWork, IDailyRestrictionS
                 };
 
                 await _unitOfWork.Repository<ItemBatch>().AddAsync(batch, cancellationToken);
+
+                // Average cost logic
                 var lastAverage = await _unitOfWork.Repository<ItemAverageCost>()
-                .Query(x => x.ItemId == item.Id)
-                .OrderByDescending(x => x.AverageDate)
-                .FirstOrDefaultAsync(cancellationToken);
+                    .Query(x => x.ItemId == item.Id)
+                    .OrderByDescending(x => x.AverageDate)
+                    .FirstOrDefaultAsync(cancellationToken);
 
                 var oldQty = (decimal)item.CurrentBalance;
                 var oldAvgCost = lastAverage?.AverageCost ?? 0m;
@@ -109,7 +138,9 @@ public class ReceiptPermissionService(IUnitOfWork unitOfWork, IDailyRestrictionS
                 var newPrice = receiptItem.UnitPrice;
 
                 var totalQty = oldQty + newQty;
-                var weightedCost = totalQty == 0 ? newPrice : (oldQty * oldAvgCost + newQty * newPrice) / totalQty;
+                var weightedCost = totalQty == 0
+                    ? newPrice
+                    : (oldQty * oldAvgCost + newQty * newPrice) / totalQty;
 
                 var newAvgCost = new ItemAverageCost
                 {
@@ -117,6 +148,7 @@ public class ReceiptPermissionService(IUnitOfWork unitOfWork, IDailyRestrictionS
                     AverageCost = weightedCost,
                     AverageDate = DateTime.Now,
                 };
+
                 await _unitOfWork.Repository<ItemAverageCost>().AddAsync(newAvgCost, cancellationToken);
 
                 item.AverageCost = weightedCost;
@@ -124,7 +156,6 @@ public class ReceiptPermissionService(IUnitOfWork unitOfWork, IDailyRestrictionS
 
                 _unitOfWork.Repository<Item>().Update(item);
             }
-
             await _unitOfWork.CompleteAsync(cancellationToken);
             
             var dailyRestriction = new DailyRestriction
@@ -500,10 +531,35 @@ public class ReceiptPermissionService(IUnitOfWork unitOfWork, IDailyRestrictionS
                 item.CurrentBalance += (long)newQty;
                 _unitOfWork.Repository<Item>().Update(item);
 
+                var existingBatchesCount = await _unitOfWork.Repository<ItemBatch>()
+                    .Query(x => x.ItemId == item.Id &&
+                                x.ReceiptPermissionId != null &&
+                                x.ReceiptPermission!.PermissionDate!.Value.Month == request.PermissionDate!.Value.Month &&
+                                x.ReceiptPermission!.PermissionDate.Value.Year == request.PermissionDate!.Value.Year)
+                    .CountAsync(cancellationToken);
+
+                var seq = (existingBatchesCount + 1).ToString("D3");
+
+                var mmYY = request.PermissionDate!.Value.ToString("MMyy");
+                var expYY = (newItem.ExpiryDate?.Year ?? DateTime.Now.Year)
+                            .ToString().Substring(2, 2);
+
+                string CleanString(string name)
+                {
+                    return new string(name
+                        .Where(c => char.IsLetterOrDigit(c) || c == '-' || c == '_')
+                        .ToArray())
+                        .Replace(" ", "-")
+                        .ToLower();
+                }
+                var cleanedName = CleanString(item.Name);
+                var batchNumber = $"{cleanedName}-{mmYY}-{expYY}-{seq}";
+
                 var newBatch = new ItemBatch
                 {
                     ItemId = item.Id,
-                    BatchNumber = $"{item.Name}-{request.PermissionDate:MM}-{newItem.ProductionDate?.Year ?? DateTime.Now.Year}-{newItem.ExpiryDate?.Year ?? DateTime.Now.Year}",
+                    BatchNumber = batchNumber,
+                    StoreId = request.StoreId,
                     Quantity = newItem.Quantity,
                     RemainingQuantity = newItem.Quantity,
                     UnitCost = newItem.UnitPrice,
@@ -608,81 +664,15 @@ public class ReceiptPermissionService(IUnitOfWork unitOfWork, IDailyRestrictionS
             await _unitOfWork.Repository<ReceiptPermission>().AddAsync(permission, cancellationToken);
             await _unitOfWork.CompleteAsync(cancellationToken);
 
-            if (request.PurchaseOrderId.HasValue)
+            // ✅ الجزء الجديد - استعلام محسن للفاتورة الأصلية
+            if (request.ReceiptType == ReceiptType.SalesReturn && request.TargetId.HasValue)
             {
-                var purchaseOrder = await _unitOfWork.Repository<PurchaseOrder>()
-                    .GetByIdAsync(request.PurchaseOrderId.Value, cancellationToken);
-
-                if (purchaseOrder != null)
-                {
-                    purchaseOrder.HasReceiptPermission = true;
-                    _unitOfWork.Repository<PurchaseOrder>().Update(purchaseOrder);
-                    await _unitOfWork.CompleteAsync(cancellationToken);
-                }
+                await ProcessSalesReturnItems(request, permission, cancellationToken);
             }
-
-            foreach (var receiptItem in permission.Items)
+            else
             {
-                var item = await _unitOfWork.Repository<Item>().GetByIdAsync(receiptItem.ItemId, cancellationToken);
-                if (item == null) continue;
-
-                var originalBatches = await _unitOfWork.Repository<ItemBatch>()
-                    .Query(b => b.ItemId == item.Id &&
-                               b.RemainingQuantity > 0 &&
-                               !b.IsDeleted)
-                    .OrderBy(b => b.ProductionDate) // FIFO
-                    .ToListAsync(cancellationToken);
-
-                if (!originalBatches.Any())
-                {
-                    throw new Exception($"لا توجد دفعات متاحة للصنف {item.Name}");
-                }
-
-                var remainingQuantity = receiptItem.Quantity;
-
-                foreach (var batch in originalBatches)
-                {
-                    if (remainingQuantity <= 0) break;
-
-                    var quantityToReturn = Math.Min(remainingQuantity, batch.RemainingQuantity);
-
-                    batch.RemainingQuantity += quantityToReturn;
-                    _unitOfWork.Repository<ItemBatch>().Update(batch);
-
-                    remainingQuantity -= quantityToReturn;
-                }
-
-                if (remainingQuantity > 0)
-                {
-                    throw new Exception($"الكمية المرتجعة ({receiptItem.Quantity}) تتجاوز الكمية المتاحة في الدفعات الأصلية للصنف {item.Name}");
-                }
-
-                var lastAverage = await _unitOfWork.Repository<ItemAverageCost>()
-                    .Query(x => x.ItemId == item.Id)
-                    .OrderByDescending(x => x.AverageDate)
-                    .FirstOrDefaultAsync(cancellationToken);
-
-                var oldQty = (decimal)item.CurrentBalance;
-                var oldAvgCost = lastAverage?.AverageCost ?? 0m;
-
-                var newQty = receiptItem.Quantity;
-                var newPrice = receiptItem.UnitPrice;
-
-                var totalQty = oldQty + newQty;
-                var weightedCost = totalQty == 0 ? newPrice : (oldQty * oldAvgCost + newQty * newPrice) / totalQty;
-
-                var newAvgCost = new ItemAverageCost
-                {
-                    ItemId = item.Id,
-                    AverageCost = weightedCost,
-                    AverageDate = DateTime.Now,
-                };
-                await _unitOfWork.Repository<ItemAverageCost>().AddAsync(newAvgCost, cancellationToken);
-
-                item.AverageCost = weightedCost;
-                item.CurrentBalance += (long)newQty;
-
-                _unitOfWork.Repository<Item>().Update(item);
+                // النظام العادي لاستلام الشراء والتحويل
+                await ProcessNormalReceiptItems(request, permission, cancellationToken);
             }
 
             await _unitOfWork.CompleteAsync(cancellationToken);
@@ -713,7 +703,7 @@ public class ReceiptPermissionService(IUnitOfWork unitOfWork, IDailyRestrictionS
         catch (Exception ex)
         {
             await _unitOfWork.RollbackTransactionAsync(cancellationToken);
-            _logger.LogError(ex, "Error creating receipt permission");
+            _logger.LogError(ex, "Error creating receipt permission for return");
             return ApiResponse<PartialDailyRestrictionResponse>.Failure(AppErrors.TransactionFailed);
         }
     }
@@ -768,5 +758,221 @@ public class ReceiptPermissionService(IUnitOfWork unitOfWork, IDailyRestrictionS
             ReceiptType.InventoryIncrease => (await _unitOfWork.Repository<Store>().GetByIdAsync(targetId, cancellationToken))?.Name ?? "مخزن غير معروف",
             _ => "جهة غير معروفة"
         };
+    }
+    private async Task ProcessSalesReturnItems(ReceiptPermissionRequest request, ReceiptPermission permission, CancellationToken cancellationToken)
+    {
+        foreach (var receiptItem in permission.Items)
+        {
+            var item = await _unitOfWork.Repository<Item>().GetByIdAsync(receiptItem.ItemId, cancellationToken);
+            if (item == null) continue;
+
+            var originalInvoice = await _unitOfWork.Repository<Invoice>()
+                .Query(i => i.CustomerId == request.TargetId &&
+                           i.StoreId == request.StoreId &&
+                           i.MaterialIssuePermissionId != null)
+                .OrderByDescending(i => i.Date)
+                .FirstOrDefaultAsync(cancellationToken);
+
+            if (originalInvoice?.MaterialIssuePermissionId == null)
+            {
+                _logger.LogWarning("لا توجد فاتورة سابقة للعميل {CustomerId} في المخزن {StoreId} مع إذن صرف",
+                    request.TargetId, request.StoreId);
+
+                await ReturnToOldestBatches(item, receiptItem, request.StoreId, cancellationToken);
+                await UpdateItemCostAndBalance(item, receiptItem, cancellationToken);
+                continue;
+            }
+
+            var materialIssuePermission = await _unitOfWork.Repository<MaterialIssuePermission>()
+                .Query(mip => mip.Id == originalInvoice.MaterialIssuePermissionId)
+                .Include(mip => mip.Items)
+                    .ThenInclude(mii => mii.Batches)
+                    .ThenInclude(mib => mib.ItemBatch)
+                .FirstOrDefaultAsync(cancellationToken);
+
+            if (materialIssuePermission == null)
+            {
+                _logger.LogWarning("إذن الصرف {PermissionId} غير موجود", originalInvoice.MaterialIssuePermissionId);
+                await ReturnToOldestBatches(item, receiptItem, request.StoreId, cancellationToken);
+                await UpdateItemCostAndBalance(item, receiptItem, cancellationToken);
+                continue;
+            }
+
+            var originalIssueItem = materialIssuePermission.Items
+                .FirstOrDefault(mii => mii.ItemId == receiptItem.ItemId);
+
+            if (originalIssueItem == null)
+            {
+                _logger.LogWarning("الصنف {ItemId} غير موجود في إذن الصرف الأصلي {PermissionId}",
+                    receiptItem.ItemId, materialIssuePermission.Id);
+
+                await ReturnToOldestBatches(item, receiptItem, request.StoreId, cancellationToken);
+                await UpdateItemCostAndBalance(item, receiptItem, cancellationToken);
+                continue;
+            }
+
+            var remainingQuantity = receiptItem.Quantity;
+
+            foreach (var issueBatch in originalIssueItem.Batches.OrderByDescending(mib => mib.Id))
+            {
+                if (remainingQuantity <= 0) break;
+
+                var originalBatch = issueBatch.ItemBatch;
+                if (originalBatch != null && !originalBatch.IsDeleted && originalBatch.StoreId == request.StoreId)
+                {
+                    var maxCanReturn = issueBatch.Quantity;
+                    var quantityToReturn = Math.Min(remainingQuantity, maxCanReturn);
+
+                    if (quantityToReturn > 0)
+                    {
+                        originalBatch.RemainingQuantity += quantityToReturn;
+                        remainingQuantity -= quantityToReturn;
+                        _unitOfWork.Repository<ItemBatch>().Update(originalBatch);
+
+                        _logger.LogInformation("تم إرجاع {Quantity} للباتش الأصلي {BatchId} ({BatchNumber}) من إذن الصرف {PermissionId}",
+                            quantityToReturn, originalBatch.Id, originalBatch.BatchNumber, materialIssuePermission.Id);
+                    }
+                }
+            }
+
+            if (remainingQuantity > 0)
+            {
+                _logger.LogWarning("كمية مرتجعة {RemainingQty} لم تجد باتشات أصلية، سيتم إرجاعها للباتشات القديمة", remainingQuantity);
+
+                var remainingReceiptItem = new ReceiptPermissionItem
+                {
+                    ItemId = receiptItem.ItemId,
+                    Quantity = remainingQuantity,
+                    UnitPrice = receiptItem.UnitPrice,
+                    TotalPrice = remainingQuantity * receiptItem.UnitPrice
+                };
+
+                await ReturnToOldestBatches(item, remainingReceiptItem, request.StoreId, cancellationToken);
+            }
+
+            await UpdateItemCostAndBalance(item, receiptItem, cancellationToken);
+        }
+    }
+
+    private async Task ProcessNormalReceiptItems(ReceiptPermissionRequest request, ReceiptPermission permission, CancellationToken cancellationToken)
+    {
+        foreach (var receiptItem in permission.Items)
+        {
+            var item = await _unitOfWork.Repository<Item>().GetByIdAsync(receiptItem.ItemId, cancellationToken);
+            if (item == null) continue;
+
+            await CreateNewBatchForItem(item, receiptItem, request.StoreId, permission.Id, cancellationToken);
+            await UpdateItemCostAndBalance(item, receiptItem, cancellationToken);
+        }
+    }
+
+    private async Task ReturnToOldestBatches(Item item, ReceiptPermissionItem receiptItem, int storeId, CancellationToken cancellationToken)
+    {
+        var oldestBatches = await _unitOfWork.Repository<ItemBatch>()
+            .Query(b => b.ItemId == item.Id &&
+                       b.StoreId == storeId &&
+                       !b.IsDeleted)
+            .OrderBy(b => b.Id)
+            .ToListAsync(cancellationToken);
+
+        if (!oldestBatches.Any())
+        {
+            throw new Exception($"لا توجد دفعات متاحة للصنف {item.Name} في المخزن {storeId}");
+        }
+
+        var remainingQuantity = receiptItem.Quantity;
+
+        foreach (var batch in oldestBatches)
+        {
+            if (remainingQuantity <= 0) break;
+
+            var quantityToReturn = Math.Min(remainingQuantity, batch.Quantity - batch.RemainingQuantity);
+
+            if (quantityToReturn > 0)
+            {
+                batch.RemainingQuantity += quantityToReturn;
+                remainingQuantity -= quantityToReturn;
+                _unitOfWork.Repository<ItemBatch>().Update(batch);
+
+                _logger.LogInformation("تم إرجاع {Quantity} للباتش القديم {BatchId} ({BatchNumber})",
+                    quantityToReturn, batch.Id, batch.BatchNumber);
+            }
+        }
+
+        if (remainingQuantity > 0)
+        {
+            throw new Exception($"الكمية المرتجعة ({receiptItem.Quantity}) تتجاوز السعة المتاحة في الدفعات للصنف {item.Name}");
+        }
+    }
+
+    private async Task UpdateItemCostAndBalance(Item item, ReceiptPermissionItem receiptItem, CancellationToken cancellationToken)
+    {
+        var lastAverage = await _unitOfWork.Repository<ItemAverageCost>()
+            .Query(x => x.ItemId == item.Id)
+            .OrderByDescending(x => x.AverageDate)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        var oldQty = (decimal)item.CurrentBalance;
+        var oldAvgCost = lastAverage?.AverageCost ?? 0m;
+
+        var newQty = receiptItem.Quantity;
+        var newPrice = receiptItem.UnitPrice;
+
+        var totalQty = oldQty + newQty;
+        var weightedCost = totalQty == 0 ? newPrice : (oldQty * oldAvgCost + newQty * newPrice) / totalQty;
+
+        var newAvgCost = new ItemAverageCost
+        {
+            ItemId = item.Id,
+            AverageCost = weightedCost,
+            AverageDate = DateTime.Now,
+        };
+        await _unitOfWork.Repository<ItemAverageCost>().AddAsync(newAvgCost, cancellationToken);
+
+        item.AverageCost = weightedCost;
+        item.CurrentBalance += (long)newQty;
+        _unitOfWork.Repository<Item>().Update(item);
+    }
+
+    private async Task CreateNewBatchForItem(Item item, ReceiptPermissionItem receiptItem, int storeId, int permissionId, CancellationToken cancellationToken)
+    {
+        var existingBatchesCount = await _unitOfWork.Repository<ItemBatch>()
+            .Query(x => x.ItemId == item.Id &&
+                       x.ReceiptPermissionId != null &&
+                       x.ReceiptPermission!.PermissionDate!.Value.Month == DateTime.Now.Month &&
+                       x.ReceiptPermission!.PermissionDate.Value.Year == DateTime.Now.Year)
+            .CountAsync(cancellationToken);
+
+        var seq = (existingBatchesCount + 1).ToString("D3");
+        var mmYY = DateTime.Now.ToString("MMyy");
+
+        string CleanString(string name)
+        {
+            return new string(name
+                .Where(c => char.IsLetterOrDigit(c) || c == '-' || c == '_')
+                .ToArray())
+                .Replace(" ", "-")
+                .ToLower();
+        }
+
+        var cleanedName = CleanString(item.Name);
+        var batchNumber = $"{cleanedName}-{mmYY}-{seq}";
+
+        var batch = new ItemBatch
+        {
+            ItemId = item.Id,
+            StoreId = storeId,
+            BatchNumber = batchNumber,
+            Quantity = receiptItem.Quantity,
+            RemainingQuantity = receiptItem.Quantity,
+            UnitCost = receiptItem.UnitPrice,
+            ProductionDate = item.HasExpiryDate ? receiptItem.ProductionDate : null,
+            ExpiryDate = item.HasExpiryDate ? receiptItem.ExpiryDate : null,
+            IsOpeningBalance = false,
+            ReceiptPermissionId = permissionId,
+            IsDeleted = false
+        };
+
+        await _unitOfWork.Repository<ItemBatch>().AddAsync(batch, cancellationToken);
     }
 }

@@ -27,7 +27,7 @@ public class ItemBatch : BaseEntity
     public string BatchNumber { get; set; } = string.Empty;
     public DateTime? ProductionDate { get; set; }
     public DateTime? ExpiryDate { get; set; }
-
+    public int StoreId { get; set; }
     public decimal Quantity { get; set; }
     public decimal RemainingQuantity { get; set; }
     public decimal UnitCost { get; set; }
@@ -36,6 +36,7 @@ public class ItemBatch : BaseEntity
 
     public int? ReceiptPermissionId { get; set; }
     public ReceiptPermission? ReceiptPermission { get; set; }
+    public Store Store { get; set; }
 }
 public class ItemAverageCost : BaseEntity
 {

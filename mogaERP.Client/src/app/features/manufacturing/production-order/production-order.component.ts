@@ -145,8 +145,8 @@ export class ProductionOrderComponent {
 
   createItem(): FormGroup {
     return this.fb.group({
-      itemId: ['', Validators.required],
-      unitId: ['', Validators.required],
+      itemId: [null, Validators.required],
+      unitId: [null, Validators.required],
       quantityRequired: ['', Validators.required],
       lossPercentage: ['', Validators.required],
       storeBalance: [0],
@@ -490,6 +490,9 @@ export class ProductionOrderComponent {
     this.addProductOrderForm.reset();
     this.isEditMode = false;
     this.currentOrderId = null;
+    this.addProductOrderForm
+      .get('productionStoreId')
+      ?.setValue(this.productionStoreId);
   }
 
   checkFormErrors(formGroup: FormGroup | FormArray, path: string = '') {

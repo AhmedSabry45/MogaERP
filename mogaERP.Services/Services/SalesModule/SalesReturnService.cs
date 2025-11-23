@@ -19,9 +19,10 @@ namespace mogaERP.Services.Services.SalesModule
 
         public async Task<ApiResponse<SalesReturnResponse>> CreateAsync(SalesReturnRequest request, CancellationToken cancellationToken = default)
         {
+            // TODO
             const int salesReturnAccountId = 15;   // مردودات المبيعات
             const int costReturnedAccountId = 64;  // تكلفة البضاعة المرتجعة
-            const int vatRefundAccountId = 70;     // ضريبة القيمة المضافة المستردة 
+            const int vatRefundAccountId = 69;     // ضريبة القيمة المضافة المستردة 
 
             try
             {
@@ -349,9 +350,10 @@ namespace mogaERP.Services.Services.SalesModule
 
         public async Task<ApiResponse<string>> UpdateAsync(int id, SalesReturnRequest request, CancellationToken cancellationToken = default)
         {
+            // TODO
             const int salesReturnAccountId = 15;   // مردودات المبيعات
             const int costReturnedAccountId = 64;  // تكلفة البضاعة المرتجعة
-            const int vatRefundAccountId = 70;     // ضريبة القيمة المضافة المستردة 
+            const int vatRefundAccountId = 69;     // ضريبة القيمة المضافة المستردة 
 
             try
             {

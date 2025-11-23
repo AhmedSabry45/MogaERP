@@ -183,6 +183,7 @@ namespace mogaERP.Services.Services.SalesModule
                     Type = MaterialIssueType.Sales.ToString(),
                     TargetId = customer.Id,
                     Notes = $"صرف بضاعة لفاتورة المبيعات رقم {invoice.InvoiceNumber}",
+                    IsAutoIssue = true,
                     Items = createdInvoice.Items.Select(i => new MaterialIssueItemRequest
                     {
                         ItemId = i.ItemId,

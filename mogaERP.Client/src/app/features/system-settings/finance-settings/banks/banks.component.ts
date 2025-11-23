@@ -50,10 +50,19 @@ export class BanksComponent {
     private toastService: MessageService
   ) {
     this.addBankForm = this.fb.group({
-      accountId: ['', Validators.required],
+      accountId: [null, Validators.required],
+      accountNumber: ['', Validators.required],
       name: ['', Validators.required],
       currency: ['', Validators.required],
-      initialBalance: ['', Validators.required],
+      initialBalance: [
+        0,
+        [
+          Validators.required,
+          Validators.min(0),
+          Validators.max(1000000000),
+          Validators.pattern('^[0-9]*$'),
+        ],
+      ],
     });
   }
   ngOnInit(): void {

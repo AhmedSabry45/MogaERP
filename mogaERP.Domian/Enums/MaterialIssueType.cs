@@ -18,7 +18,6 @@ public enum MaterialIssueType
     [EnumMember(Value = "صرف اقسام")]
     Department,
 
-
     [EnumMember(Value = "تصنيع")]
     Manufacturing,
 }

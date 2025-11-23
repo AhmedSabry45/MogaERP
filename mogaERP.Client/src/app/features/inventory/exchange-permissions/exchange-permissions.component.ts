@@ -297,14 +297,19 @@ export class ExchangePermissionsComponent implements OnInit {
         this.permission = data.result;
         console.log('Permission:', this.permission);
         const permissionDate = this.permission.permissionDate;
-        const formattedDate = permissionDate ? permissionDate.substring(0, 16) : null
+        const formattedDate = permissionDate
+          ? permissionDate.substring(0, 16)
+          : null;
         this.addPermissionForm.patchValue({
           supplierId: this.permission.supplierId,
+          disbursementRequestId: this.permission.disbursementRequestId,
           documentNumber: this.permission.documentNumber,
           permissionDate: formattedDate,
           notes: this.permission.notes,
           items: this.permission.items,
           storeId: this.permission.storeId,
+          type: this.permission.type,
+          targetId: this.permission.targetId,
           purchaseRequestId: this.permission.purchaseRequestId,
         });
 

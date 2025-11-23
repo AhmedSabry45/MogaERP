@@ -51,5 +51,4 @@ public class ItemSpecification : BaseSpecification<Item>
             AddInclude(x => x.ReceiptPermission);
         }
     }
-
 }

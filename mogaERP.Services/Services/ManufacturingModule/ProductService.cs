@@ -43,8 +43,8 @@ public class ProductService : IProductService
                 Cost = 0,
                 SalesTax = 0,
                 Price = 0,
-                GroupId = request.GroupId
-
+                GroupId = request.GroupId,
+                HasExpiryDate = request.HasExpiryDate,
             };
 
             await _unitOfWork.Repository<Item>().AddAsync(item, cancellationToken);
@@ -55,6 +55,7 @@ public class ProductService : IProductService
                 ProductName = request.ProductName.Trim(),
                 UnitId = request.UnitId,
                 ItemId = item.Id,
+                GroupId = request.GroupId
             };
 
             if (request.BillOfMaterials?.Any() == true)
@@ -121,7 +122,14 @@ public class ProductService : IProductService
                 _logger.LogWarning("Product not found or deleted. Id={Id}", id);
                 return ApiResponse<string>.Failure(AppErrors.NotFound);
             }
-
+            if (product.Item != null)
+            {
+                product.Item.GroupId = request.GroupId;
+            }
+            else
+            {
+                _logger.LogWarning("Product.Item is null for ProductId={Id}", id);
+            }
             // Validate data
             if (string.IsNullOrWhiteSpace(request.ProductName))
             {
@@ -138,7 +146,7 @@ public class ProductService : IProductService
             // Update product
             product.ProductName = request.ProductName.Trim();
             product.UnitId = request.UnitId;
-            product.Item.GroupId = request.GroupId;
+            product.GroupId = request.GroupId;
             productRepo.Update(product);
             _logger.LogInformation("Product updated successfully");
 
@@ -415,11 +423,11 @@ public class ProductService : IProductService
         {
             Id = product.Id,
             ProductName = product.ProductName,
+            ItemId = product.Item.Id,
             UnitId = product.UnitId,
-            UnitName = product.Unit?.Name,
-            Group = product?.Item?.Group,
-            GroupId = product?.Item?.Group?.Id,
-            GroupName = product?.Item?.Group.Name,
+            UnitName = product?.Unit?.Name,
+            GroupId = product?.GroupId,
+            GroupName = product?.Group?.Name
         };
 
         if (includeBom)

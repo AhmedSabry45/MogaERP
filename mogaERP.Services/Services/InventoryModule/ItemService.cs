@@ -84,7 +84,6 @@ public class ItemService(
         }
     }
 
-
     public async Task<ApiResponse<PagedResponse<ItemResponse>>> GetAllItemsAsync(SearchRequest request, CancellationToken cancellationToken = default)
     {
         try
@@ -176,25 +175,73 @@ public class ItemService(
 
             await _unitOfWork.BeginTransactionAsync(cancellationToken);
 
-            item.CurrentBalance = request.OpeningBalance;
-            item.OpeningBalance = request.OpeningBalance;
+            var oldQty = (decimal)item.CurrentBalance;
+            var oldAvgCost = item.AverageCost;
+
+            var newQty = request.OpeningBalance;
+            var newPrice = item.Price;
+
+            decimal totalQty = oldQty + newQty;
+
+            decimal weightedCost =
+                totalQty == 0
+                ? newPrice
+                : (oldQty * oldAvgCost + newQty * newPrice) / totalQty;
+
+            item.CurrentBalance = (long)totalQty;
+            item.OpeningBalance = newQty;
+            item.AverageCost = weightedCost;
+
+            var newAvgCost = new ItemAverageCost
+            {
+                ItemId = item.Id,
+                AverageCost = weightedCost,
+                AverageDate = DateTime.Now
+            };
+
+            await _unitOfWork.Repository<ItemAverageCost>().AddAsync(newAvgCost, cancellationToken);
+
+            var existingBatchesCount = await _unitOfWork.Repository<ItemBatch>()
+                .Query(x => x.ItemId == item.Id && x.IsOpeningBalance)
+                .CountAsync(cancellationToken);
+
+            var seq = (existingBatchesCount + 1).ToString("D3");
+            var mmYY = (request.ProductionDate ?? DateTime.Now).ToString("MMyy");
+            var expYY = (request.ExpiryDate?.Year ?? DateTime.Now.Year)
+                .ToString().Substring(2, 2);
+
+            string CleanString(string name)
+            {
+                return new string(name
+                    .Where(c => char.IsLetterOrDigit(c) || c == '-' || c == '_')
+                    .ToArray())
+                    .Replace(" ", "-")
+                    .ToLower();
+            }
+
+            var cleanedName = CleanString(item.Name);
+
+            var batchNumber = $"{cleanedName}-{mmYY}-{expYY}-{seq}";
 
             var batch = new ItemBatch
             {
                 ItemId = item.Id,
-                Quantity = request.OpeningBalance,
+                StoreId = 1, // TODO المخزن الرئيسي
+                Quantity = newQty,
+                RemainingQuantity = newQty,
+                UnitCost = newPrice,
                 ProductionDate = request.ProductionDate,
                 ExpiryDate = request.ExpiryDate,
                 IsOpeningBalance = true,
-                UnitCost = item.Price,
-                RemainingQuantity = request.OpeningBalance,
-                BatchNumber = $"{item.Name}-{request.ProductionDate:MM}-{request.ProductionDate?.Year ?? DateTime.Now.Year}-{request.ExpiryDate?.Year ?? DateTime.Now.Year}"
+                BatchNumber = batchNumber,
+                IsDeleted = false
             };
 
             await _unitOfWork.Repository<ItemBatch>().AddAsync(batch, cancellationToken);
-            _unitOfWork.Repository<Item>().Update(item);
-            await _unitOfWork.CompleteAsync(cancellationToken);
 
+            _unitOfWork.Repository<Item>().Update(item);
+
+            await _unitOfWork.CompleteAsync(cancellationToken);
             await _unitOfWork.CommitTransactionAsync(cancellationToken);
 
             return ApiResponse<string>.Success(AppErrors.Success);

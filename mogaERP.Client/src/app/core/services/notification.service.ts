@@ -5,8 +5,8 @@ import { BehaviorSubject } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class NotificationsService {
-  private apiUrl = 'https://localhost:7041/api/Notifications';
-  private hubUrl = 'https://localhost:7041/hubs/notifications';
+  private apiUrl = 'https://moga-erp.runasp.net/api/Notifications';
+  private hubUrl = 'https://moga-erp.runasp.net/hubs/notifications';
 
   private hubConnection!: signalR.HubConnection;
 
@@ -22,9 +22,7 @@ export class NotificationsService {
 
   startConnection(): void {
     this.hubConnection = new signalR.HubConnectionBuilder()
-      .withUrl(this.hubUrl, {
-        withCredentials: true,
-      })
+      .withUrl(this.hubUrl + '?userId=' + sessionStorage.getItem('userId'))
       .withAutomaticReconnect()
       .build();
 
@@ -41,14 +39,14 @@ export class NotificationsService {
   private registerHubListeners(): void {
     this.hubConnection.on('ReceiveNotification', (notification) => {
       this.ngZone.run(() => {
-        console.log('New Notification Received', notification);
         const current = this.notifications$.value;
         this.notifications$.next([notification, ...current]);
         this.unreadCount$.next(this.unreadCount$.value + 1);
-        if (document.hidden) {
-          this.startTitleBlink();
-          this.startSoundAlert();
-        }
+
+        this.sound.currentTime = 0;
+        this.sound.play().catch(() => {});
+
+        if (document.hidden) this.startTitleBlink();
       });
     });
 
@@ -128,10 +126,10 @@ export class NotificationsService {
 
   private startSoundAlert(): void {
     if (this.soundInterval) return;
-    this.soundInterval = setInterval(() => {
-      this.sound.currentTime = 0;
-      this.sound.play().catch(() => {});
-    }, 3000);
+    this.sound.play().catch(() => {});
+  }
+  enableSound() {
+    this.sound.play().catch(() => {});
   }
 
   private stopAlerts(): void {

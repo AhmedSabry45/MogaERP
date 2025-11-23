@@ -178,7 +178,31 @@
       <div class="modal-body">
         <form [formGroup]="addBankForm" (ngSubmit)="addBank()">
           <div class="row">
-            <div class="col-lg-6">
+            <div class="col-lg-12">
+              <div class="form-group">
+                <label class="form-label" for="name">اسم الحساب</label>
+                <ng-select
+                  formControlName="accountId"
+                  [items]="accounts"
+                  bindLabel="nameAR"
+                  bindValue="id"
+                  placeholder="أدخل اسم الحساب"
+                ></ng-select>
+                <div
+                  *ngIf="
+                    addBankForm.get(' accountId')?.invalid &&
+                    addBankForm.get('accountId')?.touched
+                  "
+                  class="text-danger"
+                >
+                  <ng-container
+                    *ngIf="addBankForm.get('accountId')?.errors?.['required']"
+                    >اسم الحساب مطلوب</ng-container
+                  >
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-12">
               <div class="form-group">
                 <label class="form-label" for="name">اسم البنك</label>
                 <input
@@ -206,38 +230,32 @@
                 </div>
               </div>
             </div>
-            <div class="col-lg-6">
+            <div class="col-lg-12">
               <div class="form-group">
-                <label class="form-label" for="name">تكويد الحسابات</label>
-                <!-- <input
+                <label class="form-label" for="accountNumber">رقم الحساب</label>
+                <input
                   type="text"
                   class="form-control shadow-none"
-                  formControlName="accountId"
-                  id="accountId"
-                  placeholder="أدخل تكويد الحسابات"
-                /> -->
-                <ng-select
-                  formControlName="accountId"
-                  [items]="accounts"
-                  bindLabel="nameAR"
-                  bindValue="id"
-                  placeholder="أدخل تكويد الحسابات"
-                ></ng-select>
+                  formControlName="accountNumber"
+                  id="accountNumber"
+                  placeholder="أدخل رقم الحساب"
+                />
                 <div
                   *ngIf="
-                    addBankForm.get(' accountId')?.invalid &&
-                    addBankForm.get('accountId')?.touched
+                    addBankForm.get('accountNumber')?.invalid &&
+                    addBankForm.get('accountNumber')?.touched
                   "
                   class="text-danger"
                 >
                   <ng-container
-                    *ngIf="addBankForm.get('accountId')?.errors?.['required']"
-                    >تكويد الحسابات مطلوب</ng-container
+                    *ngIf="addBankForm.get('accountNumber')?.errors?.['required']"
+                    >رقم الحساب مطلوب</ng-container
                   >
                 </div>
               </div>
             </div>
-            <div class="col-lg-6">
+
+            <div class="col-lg-12">
               <div class="form-group">
                 <label class="form-label" for="name">العملة</label>
                 <!-- <input
@@ -253,7 +271,7 @@
                   id="currency"
                   placeholder="أدخل العملة"
                 >
-                  <option value="">اختر العملة</option>
+                  <option selected disabled value="">اختر العملة</option>
                   <option value="جنيه">جنيه</option>
                   <option value="دولار">دولار</option>
                 </select>
@@ -271,7 +289,7 @@
                 </div>
               </div>
             </div>
-            <div class="col-lg-6">
+            <div class="col-lg-12">
               <div class="form-group">
                 <label class="form-label" for="name">الرصيد الافتتاحي</label>
                 <input
@@ -291,6 +309,19 @@
                   <ng-container
                     *ngIf="addBankForm.get('initialBalance')?.errors?.['required']"
                     >الرصيد الافتتاحي مطلوب</ng-container
+                  >
+                  <ng-container
+                    *ngIf="addBankForm.get('initialBalance')?.errors?.['min']"
+                    >الرصيد الافتتاحي يجب أن يكون أكثر من 0</ng-container
+                  >
+                  <ng-container
+                    *ngIf="addBankForm.get('initialBalance')?.errors?.['max']"
+                    >الرصيد الافتتاحي يجب أن يكون أقل من
+                    1000000000</ng-container
+                  >
+                  <ng-container
+                    *ngIf="addBankForm.get('initialBalance')?.errors?.['pattern']"
+                    >الرصيد الافتتاحي يجب أن يكون رقمًا صحيحًا</ng-container
                   >
                 </div>
               </div>

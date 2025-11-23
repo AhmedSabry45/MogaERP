@@ -19,24 +19,25 @@ public class StoreReportService(IUnitOfWork unitOfWork, ILogger<StoreReportServi
             return ApiResponse<List<StoreMovementResponse>>.Failure(AppErrors.NotFound);
 
         var lastReceiptPermissionNo = await _unitOfWork.Repository<ReceiptPermission>()
-                .Query(x => x.StoreId == storeId)
+                .Query(x => x.StoreId == storeId && !x.IsDeleted)
                 .OrderByDescending(x => x.Id)
                 .Select(x => x.PermissionNumber)
                 .FirstOrDefaultAsync(cancellationToken);
 
         var lastIssuePermissionNo = await _unitOfWork.Repository<MaterialIssuePermission>()
-                .Query(x => x.StoreId == storeId)
+                .Query(x => x.StoreId == storeId && !x.IsDeleted)
                 .OrderByDescending(x => x.Id)
                 .Select(x => x.PermissionNumber)
                 .FirstOrDefaultAsync(cancellationToken);
 
-        var fromDate = request.fromDate;
-        var toDate = request.toDate;
+        var fromDate = request.fromDate?.Date ?? DateTime.Now.AddMonths(-1).Date;
+        var toDate = request.toDate?.Date.AddDays(1).AddTicks(-1) ?? DateTime.Now.Date.AddDays(1).AddTicks(-1);
 
         var receiptItemIds = await _unitOfWork.Repository<ReceiptPermissionItem>()
                 .Query(x => x.ReceiptPermission.StoreId == storeId
                           && x.ReceiptPermission.PermissionDate >= fromDate
-                          && x.ReceiptPermission.PermissionDate <= toDate)
+                          && x.ReceiptPermission.PermissionDate <= toDate
+                          )
                 .Include(x => x.ReceiptPermission)
                 .Select(x => x.ItemId)
                 .Distinct()
@@ -141,19 +142,21 @@ public class StoreReportService(IUnitOfWork unitOfWork, ILogger<StoreReportServi
         if (store == null)
             return ApiResponse<List<StoreRateResponse>>.Failure(AppErrors.NotFound);
 
-
+        var from = fromDate.Date;
+        var to = toDate.Date.AddDays(1).AddMilliseconds(-1);
         var storeItemIds = await _unitOfWork.Repository<ReceiptPermissionItem>()
             .Query(x =>
+                !x.ReceiptPermission.IsDeleted &&
                 x.ReceiptPermission.StoreId == storeId &&
-                x.ReceiptPermission.PermissionDate >= fromDate &&
-                x.ReceiptPermission.PermissionDate <= toDate)
+                x.ReceiptPermission.PermissionDate >= from &&
+                x.ReceiptPermission.PermissionDate <= to)
             .Select(x => x.ItemId)
             .Union(
                 _unitOfWork.Repository<MaterialIssueItem>()
                 .Query(x =>
                     x.MaterialIssuePermission.StoreId == storeId &&
-                    x.MaterialIssuePermission.PermissionDate >= fromDate &&
-                    x.MaterialIssuePermission.PermissionDate <= toDate)
+                    x.MaterialIssuePermission.PermissionDate >= from &&
+                    x.MaterialIssuePermission.PermissionDate <= to)
                 .Select(x => x.ItemId)
             )
             .Distinct()
@@ -162,7 +165,6 @@ public class StoreReportService(IUnitOfWork unitOfWork, ILogger<StoreReportServi
         if (!storeItemIds.Any())
             return ApiResponse<List<StoreRateResponse>>.Success(AppErrors.Success, new List<StoreRateResponse>());
 
-        // Get only the items linked to this store
         var items = await _unitOfWork.Repository<Item>()
             .Query(x => !x.IsDeleted && storeItemIds.Contains(x.Id) && x.GroupId != null)
             .Include(x => x.Group)
@@ -174,8 +176,9 @@ public class StoreReportService(IUnitOfWork unitOfWork, ILogger<StoreReportServi
             .Query(x =>
                 x.ReceiptPermission.StoreId == storeId &&
                 storeItemIds.Contains(x.ItemId) &&
-                x.ReceiptPermission.PermissionDate >= fromDate &&
-                x.ReceiptPermission.PermissionDate <= toDate)
+                !x.ReceiptPermission.IsDeleted &&
+                x.ReceiptPermission.PermissionDate >= from &&
+                x.ReceiptPermission.PermissionDate <= to)
             .Include(x => x.ReceiptPermission)
             .ToListAsync(cancellationToken);
 
@@ -184,12 +187,12 @@ public class StoreReportService(IUnitOfWork unitOfWork, ILogger<StoreReportServi
             .Query(x =>
                 x.MaterialIssuePermission.StoreId == storeId &&
                 storeItemIds.Contains(x.ItemId) &&
-                x.MaterialIssuePermission.PermissionDate >= fromDate &&
-                x.MaterialIssuePermission.PermissionDate <= toDate)
+                !x.MaterialIssuePermission.IsDeleted &&
+                x.MaterialIssuePermission.PermissionDate >= from &&
+                x.MaterialIssuePermission.PermissionDate <= to)
             .Include(x => x.MaterialIssuePermission)
             .ToListAsync(cancellationToken);
 
-        // Group by MainGroup → ItemGroup
         var result = items
             .Where(x => x.Group != null && x.Group.MainGroup != null)
             .GroupBy(x => x.Group.MainGroup)
@@ -206,7 +209,7 @@ public class StoreReportService(IUnitOfWork unitOfWork, ILogger<StoreReportServi
                             var received = receipts.Where(r => r.ItemId == item.Id).Sum(r => r.Quantity);
                             var issued = issues.Where(i => i.ItemId == item.Id).Sum(i => i.Quantity);
                             var balance = item.OpeningBalance + received - issued;
-                            var totalAmount = balance * item.Cost;
+                            var totalAmount = balance * item.AverageCost;
 
                             return new StoreRateItemsResponse
                             {
