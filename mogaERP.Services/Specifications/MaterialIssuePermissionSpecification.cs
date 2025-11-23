@@ -38,8 +38,9 @@ public class MaterialIssuePermissionSpecification : BaseSpecification<MaterialIs
 
         AddInclude(x => x.DisbursementRequest);
         AddInclude(x => x.DailyRestriction);
+        AddInclude(x => x.DailyRestriction.Details);
         AddInclude("Items.Item");
-
+        AddInclude("DailyRestriction.Details.Account");
         AddInclude(x => x.CreatedBy);
         AddInclude(x => x.UpdatedBy);
     }

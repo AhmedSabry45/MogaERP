@@ -143,23 +143,6 @@ public class AccountReportService(IUnitOfWork unitOfWork, ILogger<AccountReportS
         }
     }
 
-    private async Task<List<int>> GetAllChildAccountIdsAsync(
-    int parentId, IGenericRepository<AccountTree> accountRepo, CancellationToken cancellationToken)
-    {
-        var allAccounts = await accountRepo.Query().ToListAsync(cancellationToken);
-
-        var result = new List<int>();
-        void GetChildren(int id)
-        {
-            result.Add(id);
-            var children = allAccounts.Where(a => a.ParentAccountId == id).ToList();
-            foreach (var child in children)
-                GetChildren(child.Id);
-        }
-
-        GetChildren(parentId);
-        return result;
-    }
 
     public async Task<ApiResponse<IReadOnlyList<TrialBalanceResponse>>> GetTrialBalanceAsync(DateTime fromDate, DateTime toDate, CancellationToken cancellationToken = default)
     {
@@ -370,14 +353,18 @@ public class AccountReportService(IUnitOfWork unitOfWork, ILogger<AccountReportS
                 {
                     decimal debit = g.Sum(x => x.Debit ?? 0);
                     decimal credit = g.Sum(x => x.Credit ?? 0);
+                    decimal revenue = credit - debit;
+
                     return new IncomeStatementAccount
                     {
                         AccountNumber = g.Key.AccountNumber,
                         AccountName = g.Key.NameAR,
                         Debit = 0,
-                        Credit = credit - debit > 0 ? credit - debit : 0
+                        Credit = revenue > 0 ? revenue : 0,
+                        Balance = revenue
                     };
                 })
+                .Where(a => a.Credit != 0)
                 .OrderBy(x => x.AccountNumber)
                 .ToList();
 
@@ -395,14 +382,21 @@ public class AccountReportService(IUnitOfWork unitOfWork, ILogger<AccountReportS
                 {
                     decimal debit = g.Sum(x => x.Debit ?? 0);
                     decimal credit = g.Sum(x => x.Credit ?? 0);
+
+                    decimal expense = debit - credit;
+
+                    decimal absoluteExpense = Math.Abs(expense);
+
                     return new IncomeStatementAccount
                     {
                         AccountNumber = g.Key.AccountNumber,
                         AccountName = g.Key.NameAR,
-                        Debit = debit - credit > 0 ? debit - credit : 0,
-                        Credit = 0
+                        Debit = absoluteExpense,
+                        Credit = 0,
+                        Balance = -absoluteExpense 
                     };
                 })
+                .Where(a => a.Debit != 0)
                 .OrderBy(x => x.AccountNumber)
                 .ToList();
 
@@ -412,6 +406,7 @@ public class AccountReportService(IUnitOfWork unitOfWork, ILogger<AccountReportS
                 Accounts = expenseAccounts,
                 Total = expenseAccounts.Sum(a => a.Debit)
             };
+
             report.Groups.Add(revenueGroup);
             report.Groups.Add(expenseGroup);
 
@@ -419,8 +414,8 @@ public class AccountReportService(IUnitOfWork unitOfWork, ILogger<AccountReportS
             report.TotalExpenses = expenseGroup.Total;
             report.NetProfit = report.TotalRevenue - report.TotalExpenses ?? 0;
             report.ProfitMargin = report.TotalRevenue.HasValue && report.TotalRevenue.Value != 0
-            ? $"{Math.Round((report.NetProfit / report.TotalRevenue.Value) * 100, 2)}%"
-            : "0%";
+                ? $"{Math.Round((report.NetProfit / report.TotalRevenue.Value) * 100, 2)}%"
+                : "0%";
 
             return ApiResponse<IncomeStatementReportResponse>.Success(AppErrors.Success, report);
         }

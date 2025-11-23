@@ -9,7 +9,7 @@ namespace mogaERP.Domain.Contracts.ManufacturingModule;
 public class ManufacturingOrderRequest
 {
     public int ProductId { get; set; }
-    public decimal Quantity { get; set; }
+    public decimal RequiredQuantity { get; set; }
     public DateTime? PlannedStartDate { get; set; }
     public DateTime? PlannedEndDate { get; set; }
     public bool IsUrgent { get; set; }
@@ -37,7 +37,9 @@ public class ManufacturingOrderResponse
     public string ProductName { get; set; }
     public int ProductId { get; set; }
     public string UnitName { get; set; }
-    public decimal Quantity { get; set; }
+    public decimal RequiredQuantity { get; set; }
+
+    public decimal? ProducedQuantity { get; set; }
 
     public DateTime? PlannedStartDate { get; set; }
     public DateTime? PlannedEndDate { get; set; }

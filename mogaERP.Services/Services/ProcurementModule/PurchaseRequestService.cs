@@ -345,24 +345,49 @@ public class PurchaseRequestService(
                 "created" => "PurchaseRequest.Created",
                 "updated" => "PurchaseRequest.Updated",
                 "approved" => "PurchaseRequest.Approved",
+                "rejected" => "PurchaseRequest.Rejected",
                 _ => "PurchaseRequest.General"
             };
 
+            // ⬇️ التعديل: جعل الرسالة واضحة ومفصلة
+            var dateStr = request.RequestDate?.ToString("yyyy-MM-dd");
             var message = action switch
             {
-                "created" => $"تم إنشاء طلب شراء جديد رقم {request.RequestNumber}",
-                "updated" => $"تم تعديل طلب الشراء رقم {request.RequestNumber}",
-                "approved" => $"تم اعتماد طلب الشراء رقم {request.RequestNumber}",
-                _ => $"تم تنفيذ إجراء '{action}' على طلب الشراء رقم {request.RequestNumber}"
+                "created" => $" تم إنشاء طلب شراء جديد\n• الرقم: {request.RequestNumber}\n• التاريخ: {dateStr}\n• الحالة: {request.Status}",
+                "updated" => $" تم تعديل طلب الشراء\n• الرقم: {request.RequestNumber}\n• التاريخ: {dateStr}\n• الحالة: {request.Status}",
+                "approved" => $" تم اعتماد طلب الشراء\n• الرقم: {request.RequestNumber}\n• التاريخ: {dateStr}",
+                "rejected" => $" تم رفض طلب الشراء\n• الرقم: {request.RequestNumber}\n• التاريخ: {dateStr}",
+                _ => $" إجراء على طلب الشراء\n• الرقم: {request.RequestNumber}\n• الإجراء: {action}\n• التاريخ: {dateStr}"
             };
 
-            var systemAdmins = await _userManager.GetUsersInRoleAsync(DefaultRoles.SystemAdmin.Name);
-            if (systemAdmins == null || !systemAdmins.Any())
+            // ⬇️ التعديل: جلب كل المستخدمين بدل system admins فقط
+            IList<ApplicationUser>? allUsers = null;
+
+            try
+            {
+                allUsers = await _userManager.Users
+                    .Where(u => u.IsActive)
+                    .ToListAsync(cancellationToken);
+
+                _logger.LogInformation("Found {UserCount} active users to send purchase request notifications", allUsers?.Count ?? 0);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to load all users for purchase request notification");
                 return;
+            }
+
+            if (allUsers == null || !allUsers.Any())
+            {
+                _logger.LogWarning("No active users found to send purchase request notifications");
+                return;
+            }
 
             var url = $"/PurchaseRequests/{request.Id}";
 
-            var sendTasks = systemAdmins.Select(async user =>
+            _logger.LogInformation("Sending purchase request notification to {UserCount} users", allUsers.Count);
+
+            var sendTasks = allUsers.Select(async user =>
             {
                 try
                 {
@@ -375,11 +400,13 @@ public class PurchaseRequestService(
                 }
                 catch (Exception ex)
                 {
-                    _logger.LogWarning(ex, "فشل إرسال الإشعار للمستخدم {UserId}", user.Id);
+                    _logger.LogWarning(ex, "فشل إرسال إشعار طلب الشراء للمستخدم {UserId}", user.Id);
                 }
             });
 
             await Task.WhenAll(sendTasks);
+
+            _logger.LogInformation("Successfully sent purchase request notifications to {UserCount} users", allUsers.Count);
         }
         catch (Exception ex)
         {

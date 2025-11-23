@@ -165,7 +165,7 @@
           نتائج تقرير الفواتير
         </h5>
       </div>
-      <div class="modal-body">
+      <div class="modal-body" id="printInvoicesBody">
         <div *ngIf="filteratedInvoices?.length; else noData">
           <div class="table-responsive">
             <table class="table table-bordered text-center align-middle">
@@ -433,7 +433,7 @@
         </h5>
       </div>
 
-      <div class="modal-body">
+      <div class="modal-body" id="printOverDueCustomers">
         <div *ngIf="overDueCustomers?.length; else noData">
           <div class="table-responsive mt-3">
             <table class="table table-bordered align-middle text-center">

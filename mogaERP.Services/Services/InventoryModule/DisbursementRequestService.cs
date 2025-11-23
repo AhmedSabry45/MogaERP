@@ -522,27 +522,48 @@ public class DisbursementRequestService(IUnitOfWork unitOfWork,
         {
             var notificationType = action switch
             {
-                "created" => " DisbursementRequest.Created",
-                "updated" => " DisbursementRequest.Updated",
-                "approved" => " DisbursementRequest.Approved",
-                _ => " DisbursementRequest.General"
+                "created" => "DisbursementRequest.Created",
+                "updated" => "DisbursementRequest.Updated",
+                "approved" => "DisbursementRequest.Approved",
+                _ => "DisbursementRequest.General"
             };
 
+            var dateStr = request.Date?.ToString("yyyy-MM-dd");
             var message = action switch
             {
-                "created" => $"تم إنشاء طلب صرف جديد رقم {request.Number}",
-                "updated" => $"تم تعديل طلب الصرف رقم {request.Number}",
-                "approved" => $"تم اعتماد طلب الصرف رقم {request.Number}",
-                _ => $"تم تنفيذ إجراء '{action}' على طلب الصرف رقم {request.Number}"
+                "created" => $"تم إنشاء طلب صرف جديد رقم {request.Number} بتاريخ {dateStr}",
+                "updated" => $"تم تعديل طلب الصرف رقم {request.Number} بتاريخ {dateStr}",
+                "approved" => $"تم اعتماد طلب الصرف رقم {request.Number} بتاريخ {dateStr}",
+                _ => $"تم تنفيذ إجراء '{action}' على طلب الصرف رقم {request.Number} بتاريخ {dateStr}"
             };
 
-            var systemAdmins = await _userManager.GetUsersInRoleAsync(DefaultRoles.SystemAdmin.Name);
-            if (systemAdmins == null || !systemAdmins.Any())
+            IList<ApplicationUser>? allUsers = null;
+
+            try
+            {
+                allUsers = await _userManager.Users
+                    .Where(u => u.IsActive)
+                    .ToListAsync(cancellationToken);
+
+                _logger.LogInformation("Found {UserCount} active users to send disbursement request notifications", allUsers?.Count ?? 0);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to load all users for disbursement request notification");
                 return;
+            }
+
+            if (allUsers == null || !allUsers.Any())
+            {
+                _logger.LogWarning("No active users found to send disbursement request notifications");
+                return;
+            }
 
             var url = $"/DisbursementRequest/{request.Id}";
 
-            var sendTasks = systemAdmins.Select(async user =>
+            _logger.LogInformation("Sending disbursement request notification to {UserCount} users", allUsers.Count);
+
+            var sendTasks = allUsers.Select(async user =>
             {
                 try
                 {
@@ -555,11 +576,13 @@ public class DisbursementRequestService(IUnitOfWork unitOfWork,
                 }
                 catch (Exception ex)
                 {
-                    _logger.LogWarning(ex, "فشل إرسال الإشعار للمستخدم {UserId}", user.Id);
+                    _logger.LogWarning(ex, "فشل إرسال إشعار طلب الصرف للمستخدم {UserId}", user.Id);
                 }
             });
 
             await Task.WhenAll(sendTasks);
+
+            _logger.LogInformation("Successfully sent disbursement request notifications to {UserCount} users", allUsers.Count);
         }
         catch (Exception ex)
         {

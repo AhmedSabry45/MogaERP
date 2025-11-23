@@ -89,7 +89,7 @@ public class ManufacturingOrderService : IManufacturingOrderService
             {
                 OrderNumber = await GenerateManufacturingNumber(cancellationToken),
                 ProductId = request.ProductId,
-                Quantity = request.Quantity,
+                RequiredQuantity = request.RequiredQuantity,
                 PlannedStartDate = request.PlannedStartDate,
                 PlannedEndDate = request.PlannedEndDate,
                 IsUrgent = request.IsUrgent,
@@ -118,6 +118,10 @@ public class ManufacturingOrderService : IManufacturingOrderService
 
             decimal totalOperatingExpenses = (request.TotalOperatingExpenses / 100m) * totalOrderValue;
             decimal totalLaborCost = (request.TotalLaborCost / 100m) * totalOrderValue;
+
+            order.OperatingExpenses = totalOperatingExpenses;
+            order.LaborCost = totalLaborCost;
+            _unitOfWork.Repository<ManufacturingOrder>().Update(order);
 
             var productionStore = await _unitOfWork.Repository<Store>()
                 .GetByIdAsync(request.ProductionStoreId, cancellationToken);
@@ -156,7 +160,7 @@ public class ManufacturingOrderService : IManufacturingOrderService
                     },
                     new DailyRestrictionDetail
                     {
-                        AccountId = 40, // TODO مصروف اجور 
+                        AccountId = 102, // TODO مصروف اجور 
                         Debit = 0,
                         Credit = totalLaborCost,
                         Note = "أجور عمال",
@@ -243,7 +247,8 @@ public class ManufacturingOrderService : IManufacturingOrderService
                 Id = order.Id,
                 ProductId = product.Id,
                 ProductName = product.ProductName,
-                Quantity = order.Quantity,
+                RequiredQuantity = order.RequiredQuantity,
+                ProducedQuantity = order.ProducedQuantity,
                 IsUrgent = order.IsUrgent,
                 OrderStatus = order.OrderStatus,
                 PlannedStartDate = order.PlannedStartDate,
@@ -296,7 +301,8 @@ public class ManufacturingOrderService : IManufacturingOrderService
                 OrderNumber = order.OrderNumber,
                 ProductId = order.ProductId,
                 ProductName = order.Product.ProductName,
-                Quantity = order.Quantity,
+                RequiredQuantity = order.RequiredQuantity,
+                ProducedQuantity = order.ProducedQuantity,
                 PlannedStartDate = order.PlannedStartDate,
                 PlannedEndDate = order.PlannedEndDate,
                 ActualStartDate = order.ActualStartDate,
@@ -344,7 +350,8 @@ public class ManufacturingOrderService : IManufacturingOrderService
             OrderNumber = order.OrderNumber,
             ProductId = order.ProductId,
             ProductName = order.Product?.ProductName ?? "",
-            Quantity = order.Quantity,
+            RequiredQuantity = order.RequiredQuantity,
+            ProducedQuantity = order.ProducedQuantity,
             IsUrgent = order.IsUrgent,
             OrderStatus = order.OrderStatus,
             PlannedStartDate = order.PlannedStartDate,
@@ -388,7 +395,7 @@ public class ManufacturingOrderService : IManufacturingOrderService
                 return ApiResponse<string>.Failure(new ErrorModel("المنتج غير موجود", AppStatusCode.NotFound));
 
             order.ProductId = request.ProductId;
-            order.Quantity = request.Quantity;
+            order.RequiredQuantity = request.RequiredQuantity;
             order.PlannedStartDate = request.PlannedStartDate;
             order.PlannedEndDate = request.PlannedEndDate;
             order.IsUrgent = request.IsUrgent;
@@ -440,7 +447,8 @@ public class ManufacturingOrderService : IManufacturingOrderService
                 Id = order.Id,
                 ProductId = product.Id,
                 ProductName = product.ProductName,
-                Quantity = order.Quantity,
+                RequiredQuantity = order.RequiredQuantity,
+                ProducedQuantity = order.ProducedQuantity,
                 IsUrgent = order.IsUrgent,
                 OrderStatus = order.OrderStatus,
                 PlannedStartDate = order.PlannedStartDate,
@@ -603,6 +611,11 @@ public class ManufacturingOrderService : IManufacturingOrderService
 
             order.OrderStatus = ManufacturingOrderStatus.Completed;
             order.ActualEndDate = DateTime.Now;
+            order.ProducedQuantity = actualQty;
+            if (order.RequiredQuantity > 0 && actualQty > 0)
+            {
+                order.EfficiencyPercentage = (actualQty / order.RequiredQuantity) * 100;
+            }
             orderRepo.Update(order);
 
             await _unitOfWork.CompleteAsync(cancellationToken);
@@ -622,7 +635,7 @@ public class ManufacturingOrderService : IManufacturingOrderService
 
                 if (dr?.Details != null)
                 {
-                    var overheadAccounts = new List<int> { 52, 40 }; // TODO مصروفات تشغيلية متنوعة , مصروف اجور
+                    var overheadAccounts = new List<int> { 52, 102 }; // TODO مصروفات تشغيلية متنوعة , مصروف اجور
                     overhead = dr.Details
                         .Where(d => overheadAccounts.Contains(d.AccountId ?? 0))
                         .Sum(d => d.Credit ?? 0);
@@ -812,7 +825,7 @@ public class ManufacturingOrderService : IManufacturingOrderService
                     OrderId = order.Id,
                     OrderNumber = order.OrderNumber,
                     ProductName = order.Product?.ProductName,
-                    Quantity = order.Quantity,
+                    Quantity = order.RequiredQuantity,
                     PlannedStartDate = order.PlannedStartDate,
                     PlannedEndDate = order.PlannedEndDate,
                     CurrentOperationName = currentOperation?.OperationName,

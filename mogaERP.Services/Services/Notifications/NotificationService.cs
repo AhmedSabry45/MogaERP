@@ -48,7 +48,7 @@ public class NotificationService
     {
         try
         {
-            var notification = new Domain.Entities.Notification
+            var notification = new Notification
             {
                 UserId = userId,
                 Text = text,
@@ -58,7 +58,7 @@ public class NotificationService
                 Url = url
             };
 
-            await _unitOfWork.Repository<Domain.Entities.Notification>().AddAsync(notification, cancellationToken);
+            await _unitOfWork.Repository<Notification>().AddAsync(notification, cancellationToken);
             await _unitOfWork.CompleteAsync(cancellationToken);
 
             var response = new NotificationResponse

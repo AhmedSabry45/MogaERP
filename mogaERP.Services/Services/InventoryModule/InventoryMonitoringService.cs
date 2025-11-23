@@ -21,7 +21,7 @@ public class InventoryMonitoringService(
         try
         {
             var today = DateOnly.FromDateTime(DateTime.UtcNow);
-            var warningDays = 30; // عدد الأيام اللي قبل الانتهاء نبدأ نحذر فيها
+            var warningDays = 30;
 
             var batches = await _unitOfWork.Repository<ItemBatch>()
                 .Query(x =>
@@ -38,11 +38,25 @@ public class InventoryMonitoringService(
                 return;
             }
 
-            var recipients = await GetNotificationRecipientsAsync();
+            IList<ApplicationUser>? allUsers = null;
 
-            if (recipients.Count == 0)
+            try
             {
-                _logger.LogWarning("No recipients found for expiry notifications.");
+                allUsers = await _userManager.Users
+                    .Where(u => u.IsActive)
+                    .ToListAsync(cancellationToken);
+
+                _logger.LogInformation("Found {UserCount} active users for expiry notifications", allUsers?.Count ?? 0);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to load all users for expiry notifications");
+                return;
+            }
+
+            if (allUsers == null || !allUsers.Any())
+            {
+                _logger.LogWarning("No active users found for expiry notifications.");
                 return;
             }
 
@@ -61,26 +75,27 @@ public class InventoryMonitoringService(
 
                 if (daysLeft <= 0)
                 {
-                    message = $"الصنف '{batch.Item.Name}' في الدفعة رقم '{batch.BatchNumber}' انتهت صلاحيته في {batch.ExpiryDate:dd/MM/yyyy}.";
+                    message = $"⏰ انتهت الصلاحية\n• الصنف: {batch.Item.Name}\n• الدفعة: {batch.BatchNumber}\n• تاريخ الانتهاء: {batch.ExpiryDate:dd/MM/yyyy}\n• الكمية المتبقية: {batch.RemainingQuantity}";
                     notificationType = "Inventory.ItemBatchExpired";
                 }
                 else
                 {
-                    message = $"الصنف '{batch.Item.Name}' في الدفعة رقم '{batch.BatchNumber}' سينتهي خلال {daysLeft:N0} يوم (تاريخ الانتهاء: {batch.ExpiryDate:dd/MM/yyyy}).";
+                    message = $"⚠️ صلاحية قريبة\n• الصنف: {batch.Item.Name}\n• الدفعة: {batch.BatchNumber}\n• تاريخ الانتهاء: {batch.ExpiryDate:dd/MM/yyyy}\n• متبقي: {daysLeft:N0} يوم\n• الكمية المتبقية: {batch.RemainingQuantity}";
                     notificationType = "Inventory.ItemBatchNearExpiry";
                 }
 
                 var url = $"/items/{batch.ItemId}";
-                var tasks = recipients.Select(userId =>
+
+                var tasks = allUsers.Select(user =>
                     _notificationService.CreateNotificationAsync(
-                        userId,
+                        user.Id,
                         message,
                         notificationType,
                         url,
                         cancellationToken));
 
                 await Task.WhenAll(tasks);
-                _logger.LogInformation("Expiry alert sent for batch {BatchNumber} of item {ItemId}", batch.BatchNumber, batch.ItemId);
+                _logger.LogInformation("Expiry alert sent to {UserCount} users for batch {BatchNumber}", allUsers.Count, batch.BatchNumber);
             }
         }
         catch (Exception ex)
@@ -108,30 +123,52 @@ public class InventoryMonitoringService(
 
             if (item.CurrentBalance <= warningThreshold)
             {
-                var message = item.CurrentBalance <= orderLimit
-                    ? $"تنبيه: مخزون الصنف '{item.Name}' وصل إلى حد إعادة الطلب. الرصيد الحالي: {item.CurrentBalance}, حد إعادة الطلب: {orderLimit}"
-                    : $"تنبيه: مخزون الصنف '{item.Name}' يقترب من حد إعادة الطلب. الرصيد الحالي: {item.CurrentBalance}, حد إعادة الطلب: {orderLimit}";
+                string message;
+                string notificationType;
+
+                if (item.CurrentBalance <= orderLimit)
+                {
+                    message = $"📦 وصل لحد إعادة الطلب\n• الصنف: {item.Name}\n• الرصيد الحالي: {item.CurrentBalance}\n• حد إعادة الطلب: {orderLimit}\n• الحالة: وصل للحد الأدنى";
+                    notificationType = "Inventory.ReorderLevelReached";
+                }
+                else
+                {
+                    message = $"📦 يقترب من حد الطلب\n• الصنف: {item.Name}\n• الرصيد الحالي: {item.CurrentBalance}\n• حد إعادة الطلب: {orderLimit}\n• الحالة: يقترب من الحد الأدنى";
+                    notificationType = "Inventory.ApproachingReorderLevel";
+                }
 
                 var url = $"/items/{item.Id}";
-                var notificationType = item.CurrentBalance <= orderLimit
-                    ? "Inventory.ReorderLevelReached"
-                    : "Inventory.ApproachingReorderLevel";
 
-                var recipients = await GetNotificationRecipientsAsync();
+                // ⬇️ التعديل: جلب كل المستخدمين
+                IList<ApplicationUser>? allUsers = null;
 
-                if (recipients.Count == 0)
+                try
                 {
-                    _logger.LogWarning("No recipients found for stock alert. ItemId: {ItemId}", itemId);
+                    allUsers = await _userManager.Users
+                        .Where(u => u.IsActive)
+                        .ToListAsync(cancellationToken);
+
+                    _logger.LogInformation("Found {UserCount} active users for stock notifications", allUsers?.Count ?? 0);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Failed to load all users for stock notification");
                     return;
                 }
 
-                // Send notifications concurrently
-                var notificationTasks = recipients.Select(async userId =>
+                if (allUsers == null || !allUsers.Any())
+                {
+                    _logger.LogWarning("No active users found for stock alert. ItemId: {ItemId}", itemId);
+                    return;
+                }
+
+                // Send notifications to all users
+                var notificationTasks = allUsers.Select(async user =>
                 {
                     try
                     {
                         var result = await _notificationService.CreateNotificationAsync(
-                            userId,
+                            user.Id,
                             message,
                             notificationType,
                             url,
@@ -142,50 +179,27 @@ public class InventoryMonitoringService(
                         {
                             _logger.LogWarning(
                                 "Failed to send stock notification to user {UserId} for item {ItemId}. Error: {Error}",
-                                userId, itemId, result.Message);
+                                user.Id, itemId, result.Message);
                         }
                     }
                     catch (Exception ex)
                     {
                         _logger.LogError(ex,
                             "Error sending stock notification to user {UserId} for item {ItemId}",
-                            userId, itemId);
+                            user.Id, itemId);
                     }
                 });
 
                 await Task.WhenAll(notificationTasks);
 
                 _logger.LogInformation(
-                    "Stock alert sent for item {ItemId}. Current Balance: {CurrentBalance}, Reorder Level: {ReorderLevel}",
-                    itemId, item.CurrentBalance, orderLimit);
+                    "Stock alert sent to {UserCount} users for item {ItemId}. Current Balance: {CurrentBalance}, Reorder Level: {ReorderLevel}",
+                    allUsers.Count, itemId, item.CurrentBalance, orderLimit);
             }
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error checking stock for item {ItemId}", itemId);
         }
-    }
-
-    private async Task<HashSet<string>> GetNotificationRecipientsAsync()
-    {
-        var recipients = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-
-        try
-        {
-            var systemAdmins = await _userManager.GetUsersInRoleAsync(DefaultRoles.SystemAdmin.Name);
-            var storeKeepers = await _userManager.GetUsersInRoleAsync(DefaultRoles.StoreKeeper.Name);
-
-            foreach (var user in systemAdmins.Concat(storeKeepers))
-            {
-                if (!string.IsNullOrWhiteSpace(user.Id))
-                    recipients.Add(user.Id);
-            }
-        }
-        catch (Exception ex)
-        {
-            _logger.LogWarning(ex, "Error fetching notification recipients");
-        }
-
-        return recipients;
     }
 }

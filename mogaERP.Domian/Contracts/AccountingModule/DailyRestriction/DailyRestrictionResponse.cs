@@ -28,6 +28,9 @@ public class DailyRestrictionDetailResponse
     public string AccountName { get; set; } = string.Empty;
     public decimal? Debit { get; set; }
     public decimal? Credit { get; set; }
+    public string From { get; set; }
+    public string To { get; set; }
+
     public int? CostCenterId { get; set; }
     public string? CostCenterName { get; set; }
     public string? Note { get; set; }

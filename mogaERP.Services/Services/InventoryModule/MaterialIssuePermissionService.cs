@@ -170,7 +170,7 @@ public class MaterialIssuePermissionService(
                             Credit = 0,
                             Note = $"صرف {issueType.GetArabicValue()} من إذن صرف مواد رقم {permission.PermissionNumber}",
                             From = store.Name,
-                            To = targetName,
+                            To = issueType == MaterialIssueType.Sales ? "تكلفة البضاعة المباعة" : targetName,
                         },
                         new()
                         {
@@ -179,7 +179,7 @@ public class MaterialIssuePermissionService(
                             Credit = totalAmount,
                             Note = $"صرف {issueType.GetArabicValue()} من إذن صرف مواد رقم {permission.PermissionNumber}",
                             From = targetName,
-                            To = store.Name,
+                            To = issueType == MaterialIssueType.Sales ? "تكلفة البضاعة المباعة" : targetName,
                         }
                     }
                 };
@@ -295,6 +295,7 @@ public class MaterialIssuePermissionService(
                 TargetId = x.TargetId,
                 TargetName = targetName,
                 IsDeleted = x.IsDeleted,
+                IsAutoIssue = x.IsAutoIssue,
                 Items = x.Items.Select(i => new MaterialIssueItemResponse
                 {
                     ItemId = i.ItemId,
@@ -341,6 +342,7 @@ public class MaterialIssuePermissionService(
             TargetId = permission.TargetId,
             TargetName = targetName,
             Notes = permission.Notes ?? "",
+            IsAutoIssue = permission.IsAutoIssue,
             Items = permission.Items?.Select(i => new MaterialIssueItemResponse
             {
                 ItemId = i.ItemId,
@@ -363,7 +365,17 @@ public class MaterialIssuePermissionService(
                 Amount = totalAmount,
                 From = permission.Store?.Name ?? "",
                 To = targetName,
-                Number = permission.PermissionNumber
+                Number = permission.PermissionNumber,
+                Details = permission.DailyRestriction.Details?.Select(d => new DailyRestrictionDetailResponse
+                {
+                    Id = d.Id,
+                    AccountId = d.AccountId,
+                    AccountName = d.Account?.NameAR ?? d.Account?.NameEN,
+                    CostCenterId = d.CostCenterId,
+                    Debit = d.Debit,
+                    Credit = d.Credit,
+                    Note = d.Note,
+                }).ToList() ?? [],
             } : new(),
 
             CreatedById = permission.CreatedById,

@@ -243,7 +243,7 @@ export class ExchangePermissionComponent {
           this.addExchangePermissionForm.reset({
             date: new Date().toISOString().substring(0, 10),
             hasReceiptPermission: false,
-            receiptPermissionId: { value: null, disabled: true }
+            receiptPermissionId: { value: null, disabled: true },
           });
           this.addExchangePermissionForm.markAsPristine();
           this.addExchangePermissionForm.markAsUntouched();
@@ -257,7 +257,7 @@ export class ExchangePermissionComponent {
           this.addExchangePermissionForm.reset({
             date: new Date().toISOString().substring(0, 10),
             hasReceiptPermission: false,
-            receiptPermissionId: { value: null, disabled: true }
+            receiptPermissionId: { value: null, disabled: true },
           });
           this.addExchangePermissionForm.markAsPristine();
           this.addExchangePermissionForm.markAsUntouched();
@@ -276,7 +276,7 @@ export class ExchangePermissionComponent {
 
     this.finTreeService.getDispensePermissionById(id).subscribe({
       next: (data) => {
-        console.log("Data", data)
+        console.log('Data', data);
         this.permission = data.result;
         console.log(this.permission);
         this.addExchangePermissionForm.patchValue({
@@ -385,7 +385,7 @@ export class ExchangePermissionComponent {
 
             const options = {
               margin: 0.5,
-              filename: `إذن-صرف-رقم-${this.printedPermission.id}.pdf`,
+              filename: `إذن صرف رقم-${this.printedPermission.dispensePermissionNumber}.pdf`,
               image: { type: 'jpeg' as const, quality: 0.98 },
               html2canvas: { scale: 2, useCORS: true },
               jsPDF: {
@@ -624,7 +624,7 @@ export class ExchangePermissionComponent {
     this.addExchangePermissionForm.reset({
       date: new Date().toISOString().substring(0, 10),
       hasReceiptPermission: false,
-      receiptPermissionId: { value: null, disabled: true }
+      receiptPermissionId: { value: null, disabled: true },
     });
     this.addExchangePermissionForm.markAsPristine();
     this.addExchangePermissionForm.markAsUntouched();

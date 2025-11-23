@@ -1,4 +1,5 @@
-﻿using mogaERP.Domain.Contracts.Reports;
+﻿using mogaERP.Domain.Contracts.ManufacturingModule;
+using mogaERP.Domain.Contracts.Reports;
 using mogaERP.Domain.Interfaces.Reports;
 using mogaERP.Services.Services.Reports;
 
@@ -17,7 +18,9 @@ public class ReportsController(
    IEmpTurnoverReportService empTurnoverReportService,
    IVacationReportService vacationReportService,
    IPunishmentReportService punishmentReportService,
-   IAttendanceReportService attendanceReportService
+   IAttendanceReportService attendanceReportService,
+   IManufacturingReportService manufacturingReportService
+
     ) : BaseApiController
 {
     private readonly IItemReportService _itemReportService = itemReportService;
@@ -34,7 +37,7 @@ public class ReportsController(
     private readonly IVacationReportService _vacationReportService = vacationReportService;
     private readonly IPunishmentReportService _punishmentReportService = punishmentReportService;
     private readonly IAttendanceReportService _attendanceReportService = attendanceReportService;
-
+    private readonly IManufacturingReportService _manufacturingReportService = manufacturingReportService;
 
     [HttpGet("accounts/{accountId}/ledger")]
     public async Task<IActionResult> GetAccountReport(int accountId, [FromQuery] DateTime fromDate, [FromQuery] DateTime toDate, CancellationToken cancellationToken)
@@ -277,5 +280,37 @@ public class ReportsController(
         return result.IsSuccess ? Ok(result) : BadRequest(result);
     }
 
+    [HttpGet("manufacturing-orders")]
+    public async Task<IActionResult> GetManufacturingOrders(
+        [FromQuery] GetManufacturingOrdersReportRequest request,
+        CancellationToken cancellationToken)
+    {
+        var result = await _manufacturingReportService
+            .GetManufacturingOrdersReportAsync(request, cancellationToken);
+
+        return Ok(result);
+    }
+
+    [HttpGet("material-consumption")]
+    public async Task<IActionResult> GetMaterialConsumption(
+        [FromQuery] GetMaterialConsumptionReportRequest request,
+        CancellationToken cancellationToken)
+    {
+        var result = await _manufacturingReportService
+            .GetMaterialConsumptionReportAsync(request, cancellationToken);
+
+        return Ok(result);
+    }
+
+    [HttpGet("manufacturing-operations")]
+    public async Task<IActionResult> GetOperations(
+        [FromQuery] GetOperationsReportRequest request,
+        CancellationToken cancellationToken)
+    {
+        var result = await _manufacturingReportService
+            .GetOperationsReportAsync(request, cancellationToken);
+
+        return Ok(result);
+    }
 }
 

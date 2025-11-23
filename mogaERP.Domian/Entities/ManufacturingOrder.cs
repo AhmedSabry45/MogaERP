@@ -5,7 +5,8 @@ public class ManufacturingOrder : BaseEntity
     public string OrderNumber { get; set; } = string.Empty;
     public int ProductId { get; set; }
     public Product Product { get; set; }
-    public decimal Quantity { get; set; }
+    public decimal RequiredQuantity { get; set; }
+    public decimal? ProducedQuantity { get; set; }
     public DateTime? PlannedStartDate { get; set; }
     public DateTime? PlannedEndDate { get; set; }
     public DateTime? ActualStartDate { get; set; }
@@ -13,7 +14,9 @@ public class ManufacturingOrder : BaseEntity
     public bool IsUrgent { get; set; }
     public ManufacturingOrderStatus OrderStatus { get; set; }
     public string CurrentOperationName { get; set; } = string.Empty;
-
+    public decimal? EfficiencyPercentage { get; set; }
+    public decimal OperatingExpenses { get; set; }
+    public decimal LaborCost { get; set; }
     public int? DailyRestrictionId { get; set; }
     public DailyRestriction? DailyRestriction { get; set; }
     public ICollection<ManufacturingOrderItem> ManufacturingOrderItems { get; set; } = new List<ManufacturingOrderItem>();

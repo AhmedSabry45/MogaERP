@@ -308,8 +308,8 @@
               <thead class="table-light">
                 <tr>
                   <th>رقم القيد</th>
+                  <th>تاريخ القيد</th>
                   <th>اسم الحساب</th>
-                  <th>الحساب المقابل</th>
                   <th>البيان</th>
                   <th>مدين</th>
                   <th>دائن</th>
@@ -332,7 +332,9 @@
                         : "-"
                     }}
                   </td>
-                  <td class="fw-bold">{{ entry.accountName }}</td>
+                  <td class="fw-bold">
+                    {{ entry.dailyRestrictionDate | date : "yyyy-MM-dd" }}
+                  </td>
                   <td>{{ getCounterpartyAccount(entry) }}</td>
                   <td>{{ entry.description || "—" }}</td>
                   <td

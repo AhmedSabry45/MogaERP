@@ -610,47 +610,42 @@ public class DebitNoticeService(
             _ => $"تم تنفيذ إجراء '{action}' على الإشعار خصم رقم {notice.Id} بمبلغ {notice.Amount:N2}"
         };
 
-        IList<ApplicationUser>? systemAdmins = null;
-        IList<ApplicationUser>? financeManagers = null;
+        IList<ApplicationUser>? allUsers = null;
 
         try
         {
-            systemAdmins = await _userManager.GetUsersInRoleAsync(DefaultRoles.SystemAdmin.Name);
-        }
-        catch (Exception ex)
-        {
-            _logger.LogWarning(ex, "Failed to load users in role {Role}", DefaultRoles.SystemAdmin.Name);
-        }
+            allUsers = await _userManager.Users
+                .Where(u => u.IsActive)
+                .ToListAsync(cancellationToken);
 
-        try
-        {
-            financeManagers = await _userManager.GetUsersInRoleAsync(DefaultRoles.FinanceManager.Name);
+            _logger.LogInformation("Found {UserCount} active users to send debit notifications", allUsers.Count);
         }
         catch (Exception ex)
         {
-            _logger.LogWarning(ex, "Failed to load users in role {Role}", DefaultRoles.FinanceManager.Name);
+            _logger.LogError(ex, "Failed to load all users for debit notification");
+            return;
         }
 
         var recipients = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
-        if (systemAdmins != null && systemAdmins.Count > 0)
+        if (allUsers != null && allUsers.Count > 0)
         {
-            foreach (var u in systemAdmins)
-                if (!string.IsNullOrWhiteSpace(u?.Id))
-                    recipients.Add(u.Id);
-        }
-
-        if (financeManagers != null && financeManagers.Count > 0)
-        {
-            foreach (var u in financeManagers)
-                if (!string.IsNullOrWhiteSpace(u?.Id))
-                    recipients.Add(u.Id);
+            foreach (var user in allUsers)
+            {
+                if (!string.IsNullOrWhiteSpace(user?.Id))
+                    recipients.Add(user.Id);
+            }
         }
 
         if (recipients.Count == 0)
+        {
+            _logger.LogWarning("No users found to send debit notifications");
             return;
+        }
 
         var url = $"/DebitNotifications/{notice.Id}";
+
+        _logger.LogInformation("Sending debit notification to {RecipientCount} users", recipients.Count);
 
         var tasks = recipients.Select(async userId =>
         {
@@ -659,16 +654,19 @@ public class DebitNoticeService(
                 var result = await _notificationService.CreateNotificationAsync(userId, message, notificationType, url, cancellationToken);
                 if (result == null || !result.IsSuccess)
                 {
-                    _logger.LogWarning("Failed creating notification for user {UserId}. Response: {ResponseMessage}", userId, result?.Message);
+                    _logger.LogWarning("Failed creating debit notification for user {UserId}. Response: {ResponseMessage}", userId, result?.Message);
                 }
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "فشل إرسال الإشعار للمستخدم {UserId}", userId);
+                _logger.LogWarning(ex, "فشل إرسال إشعار الخصم للمستخدم {UserId}", userId);
             }
         }).ToList();
 
         await Task.WhenAll(tasks);
+
+        _logger.LogInformation("Successfully sent debit notifications to {SuccessCount} out of {TotalCount} users",
+            tasks.Count(t => t.IsCompletedSuccessfully), recipients.Count);
     }
     private async Task<string> GenerateDebitNoticeNumber(CancellationToken cancellationToken)
     {

@@ -649,9 +649,7 @@
           <tbody>
             <tr>
               <td>1</td>
-              <td>
-                من حــ / {{ exchangePermissionData?.dailyRestriction?.to }}
-              </td>
+              <td>من حــ / {{ getDebitAccountName() }}</td>
               <td>
                 {{
                   exchangePermissionData?.dailyRestriction?.amount
@@ -662,9 +660,7 @@
             </tr>
             <tr>
               <td>2</td>
-              <td>
-                إلى حــ / {{ exchangePermissionData?.dailyRestriction?.from }}
-              </td>
+              <td>إلى حــ / {{ getCreditAccountName() }}</td>
               <td>
                 {{
                   exchangePermissionData?.dailyRestriction?.amount

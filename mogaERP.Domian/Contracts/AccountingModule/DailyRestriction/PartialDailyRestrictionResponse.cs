@@ -9,4 +9,6 @@ public class PartialDailyRestrictionResponse
     public string? To { get; set; }
     public decimal Amount { get; set; }
     public string? Number { get; set; }
+    public List<DailyRestrictionDetailResponse> Details { get; set; } = [];
+
 }

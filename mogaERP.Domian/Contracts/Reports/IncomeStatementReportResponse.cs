@@ -21,5 +21,5 @@ public class IncomeStatementAccount
     public string AccountName { get; set; } = string.Empty;
     public decimal? Debit { get; set; }
     public decimal? Credit { get; set; }
-    public decimal? Balance => Credit - Debit;
+    public decimal? Balance { get; set; }
 }

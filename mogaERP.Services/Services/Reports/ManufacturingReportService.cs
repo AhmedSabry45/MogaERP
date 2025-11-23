@@ -3,6 +3,7 @@ using mogaERP.Domain.Contracts.ManufacturingModule;
 using mogaERP.Domain.Interfaces.Common;
 using mogaERP.Domain.Interfaces.Reports;
 using System;
+using System.Buffers;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -32,27 +33,107 @@ public class ManufacturingReportService(IUnitOfWork unitOfWork, ILogger<Manufact
                 .Include(x => x.ManufacturingOrderItems)
                 .ToListAsync(cancellationToken);
 
-            var result = orders.Select(mo => new ManufacturingOrderReportResult
+            var now = DateTime.Now;
+
+            var result = new List<ManufacturingOrderReportResult>();
+
+            foreach (var mo in orders)
             {
-                OrderNumber = mo.OrderNumber,
-                ProductName = mo.Product.ProductName,
-                QuantityPlanned = mo.Quantity,
-                QuantityProduced = mo.ManufacturingOrderItems.Sum(i => i.QuantityEffective),
-                PlannedStartDate = mo.PlannedStartDate,
-                PlannedEndDate = mo.PlannedEndDate,
-                ActualStartDate = mo.ActualStartDate,
-                ActualEndDate = mo.ActualEndDate,
-                CurrentOperationName = mo.CurrentOperationName,
-                Operations = mo.Operations.Select(op => new ManufacturingOrderOperationReport
+                var opReports = mo.Operations
+                    .OrderBy(o => o.Sequence)
+                    .Select(op =>
+                    {
+                        double actualHours = 0;
+                        if (op.EndedAt.HasValue && op.StartedAt.HasValue)
+                        {
+                            actualHours = (op.EndedAt.Value - op.StartedAt.Value).TotalHours;
+                        }
+                        double expectedHours = op.ExpectedHours ?? 0;
+
+                        double efficiency = 0;
+                        if (actualHours > 0)
+                            efficiency = (expectedHours / actualHours) * 100;
+
+                        int completion = 0;
+                        var statusStr = op.Status.ToString();
+                        if (statusStr.Equals("Done", StringComparison.OrdinalIgnoreCase) ||
+                            statusStr.Equals("Completed", StringComparison.OrdinalIgnoreCase))
+                            completion = 100;
+                        else if (statusStr.Equals("InProgress", StringComparison.OrdinalIgnoreCase) ||
+                                 statusStr.Equals("Running", StringComparison.OrdinalIgnoreCase))
+                            completion = 50;
+                        else
+                            completion = 0;
+
+                        return new ManufacturingOrderOperationReport
+                        {
+                            OperationName = op.OperationName,
+                            Sequence = op.Sequence,
+                            ExpectedHours = Math.Round(expectedHours, 6),
+                            ActualHours = Math.Round(actualHours, 6),
+                            StartedAt = op.StartedAt,
+                            EndedAt = op.EndedAt,
+                            Status = statusStr,
+                            CompletionPercentage = completion,
+                            EfficiencyPercentage = Math.Round(efficiency, 6),
+                        };
+                    })
+                    .ToList();
+
+                double totalExpectedHours = opReports.Sum(o => o.ExpectedHours);
+                double totalActualHours = opReports.Sum(o => o.ActualHours);
+
+                var totalOperations = opReports.Count;
+                var completedOperations = opReports.Count(o =>
+                    o.CompletionPercentage >= 100);
+                int progressPercentage = totalOperations == 0 ? 0 : (int)Math.Round((double)completedOperations / totalOperations * 100);
+
+                double totalEfficiencyPercentage;
+                if (totalActualHours <= 0)
                 {
-                    OperationName = op.OperationName,
-                    Sequence = op.Sequence,
-                    ExpectedHours = op.ExpectedHours,
-                    StartedAt = op.StartedAt,
-                    EndedAt = op.EndedAt,
-                    Status = op.Status.ToString()
-                }).OrderBy(o => o.Sequence).ToList()
-            }).ToList();
+                    totalEfficiencyPercentage = totalExpectedHours == 0 ? 0 : double.PositiveInfinity;
+                }
+                else
+                {
+                    totalEfficiencyPercentage = (totalExpectedHours / totalActualHours) * 100;
+                }
+
+                bool isFinished = mo.ActualEndDate.HasValue;
+                bool isDelayed = false;
+                if (mo.PlannedEndDate.HasValue)
+                {
+                    if (isFinished)
+                        isDelayed = mo.ActualEndDate.Value > mo.PlannedEndDate.Value;
+                    else
+                        isDelayed = now > mo.PlannedEndDate.Value;
+                }
+
+                var report = new ManufacturingOrderReportResult
+                {
+                    OrderNumber = mo.OrderNumber,
+                    ProductName = mo.Product?.ProductName ?? string.Empty,
+                    QuantityPlanned = mo.RequiredQuantity,
+                    QuantityProduced = mo.ProducedQuantity ?? 0,
+
+                    PlannedStartDate = mo.PlannedStartDate,
+                    PlannedEndDate = mo.PlannedEndDate,
+                    ActualStartDate = mo.ActualStartDate,
+                    ActualEndDate = mo.ActualEndDate,
+
+                    CurrentOperationName = mo.CurrentOperationName ?? string.Empty,
+
+                    ProgressPercentage = progressPercentage,
+                    TotalExpectedHours = Math.Round(totalExpectedHours, 6),
+                    TotalActualHours = Math.Round(totalActualHours, 6),
+                    TotalEfficiencyPercentage = double.IsPositiveInfinity(totalEfficiencyPercentage)
+                        ? double.MaxValue
+                        : Math.Round(totalEfficiencyPercentage, 6),
+                    IsDelayed = isDelayed,
+                    Operations = opReports
+                };
+
+                result.Add(report);
+            }
 
             return ApiResponse<List<ManufacturingOrderReportResult>>.Success(AppErrors.Success, result);
         }
@@ -167,8 +248,8 @@ public class ManufacturingReportService(IUnitOfWork unitOfWork, ILogger<Manufact
                 {
                     OrderNumber = mo.OrderNumber,
                     ProductName = mo.Product.ProductName,
-                    QuantityPlanned = mo.Quantity,
-                    QuantityProduced = quantityProduced,
+                    QuantityPlanned = mo.RequiredQuantity,
+                    QuantityProduced = mo.ProducedQuantity ?? 0,
                     PlannedStartDate = mo.PlannedStartDate,
                     PlannedEndDate = mo.PlannedEndDate,
                     ActualStartDate = mo.ActualStartDate,

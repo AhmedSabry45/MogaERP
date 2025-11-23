@@ -694,7 +694,8 @@ export class FinanceReportsComponent {
   getCounterpartyAccount(entry: any): string {
     if (entry.from === this.accountName) return entry.to || '-';
     if (entry.to === this.accountName) return entry.from || '-';
-
+    if (entry.from === null) return entry.to || '-';
+    if (entry.to === null) return entry.from || '-';
     if (entry.debits > 0 && entry.to) return entry.to;
     if (entry.credits > 0 && entry.from) return entry.from;
 

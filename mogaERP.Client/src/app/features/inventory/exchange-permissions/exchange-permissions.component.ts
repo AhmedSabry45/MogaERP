@@ -560,4 +560,36 @@ export class ExchangePermissionsComponent implements OnInit {
   toggleFilter() {
     this.isFilterOpen = !this.isFilterOpen;
   }
+
+  getDebitAccountName(): string {
+    if (!this.exchangePermissionData?.dailyRestriction?.details) {
+      return this.exchangePermissionData?.dailyRestriction?.to || '';
+    }
+
+    const debitDetail =
+      this.exchangePermissionData.dailyRestriction.details.find(
+        (d: any) => d.debit > 0
+      );
+    return (
+      debitDetail?.accountName ||
+      this.exchangePermissionData?.dailyRestriction?.to ||
+      ''
+    );
+  }
+
+  getCreditAccountName(): string {
+    if (!this.exchangePermissionData?.dailyRestriction?.details) {
+      return this.exchangePermissionData?.dailyRestriction?.from || '';
+    }
+
+    const creditDetail =
+      this.exchangePermissionData.dailyRestriction.details.find(
+        (d: any) => d.credit > 0
+      );
+    return (
+      creditDetail?.accountName ||
+      this.exchangePermissionData?.dailyRestriction?.from ||
+      ''
+    );
+  }
 }

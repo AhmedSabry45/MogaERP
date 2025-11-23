@@ -290,6 +290,7 @@ public class ItemReportService(IUnitOfWork unitOfWork, ILogger<ItemReportService
                     GroupName = x.GroupId != null ? x.Group.Name : null,
                     UnitName = x.Unit != null ? x.Unit.Name : null,
                     CurrentBalance = x.CurrentBalance,
+                    x.Type
                 })
                 .ToListAsync(cancellationToken);
 
@@ -300,6 +301,16 @@ public class ItemReportService(IUnitOfWork unitOfWork, ILogger<ItemReportService
                     x.Invoice.Date.Value >= fromDate &&
                     x.Invoice.Date.Value <= toDate &&
                     !x.Invoice.IsDeleted)
+                .Select(x => x.ItemId)
+                .Distinct()
+                .ToListAsync(cancellationToken);
+
+            var manufacturedItemIds = await _unitOfWork.Repository<ManufacturingOrderItem>()
+                .Query(x =>
+                    x.ManufacturingOrder != null &&
+                    x.ManufacturingOrder.PlannedStartDate >= fromDate &&
+                    x.ManufacturingOrder.PlannedStartDate <= toDate &&
+                    !x.ManufacturingOrder.IsDeleted)
                 .Select(x => x.ItemId)
                 .Distinct()
                 .ToListAsync(cancellationToken);
@@ -316,18 +327,58 @@ public class ItemReportService(IUnitOfWork unitOfWork, ILogger<ItemReportService
                 {
                     ItemId = g.Key,
                     LastInvoiceDate = g.Max(x => x.Invoice.Date),
-                    SalesCount = g.Count()
+                    SalesCount = g.Count(),
+                    TotalSoldQuantity = g.Sum(x => x.Quantity)
+                })
+                .ToListAsync(cancellationToken);
+
+            var manufacturingHistory = await _unitOfWork.Repository<ManufacturingOrderItem>()
+                .Query(x =>
+                    x.ManufacturingOrder != null &&
+                    x.ManufacturingOrder.PlannedStartDate >= oneYearAgo &&
+                    !x.ManufacturingOrder.IsDeleted)
+                .GroupBy(x => x.ItemId)
+                .Select(g => new
+                {
+                    ItemId = g.Key,
+                    LastManufacturingDate = g.Max(x => x.ManufacturingOrder.PlannedStartDate),
+                    ManufacturingUsageCount = g.Count(),
+                    TotalUsedQuantity = g.Sum(x => x.QuantityRequired)
                 })
                 .ToListAsync(cancellationToken);
 
             var inactiveItems = allItems
                 .Where(x =>
                     !soldItemIds.Contains(x.Id) &&
+                    !manufacturedItemIds.Contains(x.Id) &&
                     x.CurrentBalance > 0
                 )
                 .Select(x =>
                 {
-                    var lastData = lastSalesData.FirstOrDefault(s => s.ItemId == x.Id);
+                    var lastSaleData = lastSalesData.FirstOrDefault(s => s.ItemId == x.Id);
+                    var lastManufData = manufacturingHistory.FirstOrDefault(m => m.ItemId == x.Id);
+
+                    DateTime? lastUsedDate = null;
+                    if (lastSaleData?.LastInvoiceDate != null && lastManufData?.LastManufacturingDate != null)
+                    {
+                        lastUsedDate = lastSaleData.LastInvoiceDate > lastManufData.LastManufacturingDate
+                            ? lastSaleData.LastInvoiceDate
+                            : lastManufData.LastManufacturingDate;
+                    }
+                    else if (lastSaleData?.LastInvoiceDate != null)
+                    {
+                        lastUsedDate = lastSaleData.LastInvoiceDate;
+                    }
+                    else if (lastManufData?.LastManufacturingDate != null)
+                    {
+                        lastUsedDate = lastManufData.LastManufacturingDate;
+                    }
+
+                    string inactivityType = "كلا النشاطين";
+                    if (lastSaleData == null && lastManufData != null)
+                        inactivityType = "مبيعات فقط";
+                    else if (lastSaleData != null && lastManufData == null)
+                        inactivityType = "تصنيع فقط";
 
                     return new InactiveItemResponse
                     {
@@ -336,12 +387,20 @@ public class ItemReportService(IUnitOfWork unitOfWork, ILogger<ItemReportService
                         GroupName = x.GroupName,
                         UnitName = x.UnitName,
                         CurrentBalance = x.CurrentBalance,
-                        LastInvoiceDate = lastData?.LastInvoiceDate,
-                        SalesCountLastYear = lastData?.SalesCount ?? 0
+                        LastUsedDate = lastUsedDate,
+                        LastInvoiceDate = lastSaleData?.LastInvoiceDate,
+                        LastManufacturingDate = lastManufData?.LastManufacturingDate,
+                        SalesCountLastYear = lastSaleData?.SalesCount ?? 0,
+                        TotalSoldLastYear = lastSaleData?.TotalSoldQuantity ?? 0,
+                        ManufacturingUsageCount = lastManufData?.ManufacturingUsageCount ?? 0,
+                        TotalUsedInManufacturing = lastManufData?.TotalUsedQuantity ?? 0,
+                        InactivityType = inactivityType,
+                        DaysSinceLastUse = lastUsedDate.HasValue ? (today - lastUsedDate.Value.Date).Days : (int?)null
                     };
                 })
+                .OrderByDescending(x => x.DaysSinceLastUse)
+                .ThenBy(x => x.ItemName)
                 .ToList();
-
 
             return ApiResponse<List<InactiveItemResponse>>.Success(AppErrors.Success, inactiveItems);
         }

@@ -619,49 +619,43 @@ public class AdditionNotificationService(
             _ => $"تم تنفيذ إجراء '{action}' على اشعار اضافة رقم {notice.Id} بمبلغ {notice.Amount:N2}"
         };
 
-        // load users in both roles (best-effort, log failures)
-        IList<ApplicationUser>? systemAdmins = null;
-        IList<ApplicationUser>? financeManagers = null;
+        // ⬇️ التعديل هنا: جلب كل المستخدمين بدل roles معينة
+        IList<ApplicationUser>? allUsers = null;
 
         try
         {
-            systemAdmins = await _userManager.GetUsersInRoleAsync(DefaultRoles.SystemAdmin.Name);
+            allUsers = await _userManager.Users
+                .Where(u => u.IsActive) 
+                .ToListAsync(cancellationToken);
+
+            _logger.LogInformation("Found {UserCount} active users to send notifications", allUsers.Count);
         }
         catch (Exception ex)
         {
-            _logger.LogWarning(ex, "Failed to load users in role {Role}", DefaultRoles.SystemAdmin.Name);
+            _logger.LogError(ex, "Failed to load all users for notification");
+            return;
         }
 
-        try
-        {
-            financeManagers = await _userManager.GetUsersInRoleAsync(DefaultRoles.FinanceManager.Name);
-        }
-        catch (Exception ex)
-        {
-            _logger.LogWarning(ex, "Failed to load users in role {Role}", DefaultRoles.FinanceManager.Name);
-        }
-
-        // collect distinct recipient ids
         var recipients = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
-        if (systemAdmins != null && systemAdmins.Count > 0)
+        if (allUsers != null && allUsers.Count > 0)
         {
-            foreach (var u in systemAdmins)
-                if (!string.IsNullOrWhiteSpace(u?.Id))
-                    recipients.Add(u.Id);
-        }
-
-        if (financeManagers != null && financeManagers.Count > 0)
-        {
-            foreach (var u in financeManagers)
-                if (!string.IsNullOrWhiteSpace(u?.Id))
-                    recipients.Add(u.Id);
+            foreach (var user in allUsers)
+            {
+                if (!string.IsNullOrWhiteSpace(user?.Id))
+                    recipients.Add(user.Id);
+            }
         }
 
         if (recipients.Count == 0)
+        {
+            _logger.LogWarning("No users found to send notifications");
             return;
+        }
 
-        var url = $"/AdditionNotifications/{notice.Id}";
+        var url = $"/fin-tree/bank-actions/addition-notifications";
+
+        _logger.LogInformation("Sending notification to {RecipientCount} users", recipients.Count);
 
         var tasks = recipients.Select(async userId =>
         {
@@ -680,6 +674,9 @@ public class AdditionNotificationService(
         }).ToList();
 
         await Task.WhenAll(tasks);
+
+        _logger.LogInformation("Successfully sent notifications to {SuccessCount} out of {TotalCount} users",
+            tasks.Count(t => t.IsCompletedSuccessfully), recipients.Count);
     }
 
     private async Task<string> GenerateAdditionNoticeNumber(CancellationToken cancellationToken)

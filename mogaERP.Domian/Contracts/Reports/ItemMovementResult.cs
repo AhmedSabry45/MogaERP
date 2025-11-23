@@ -45,8 +45,37 @@ public class InactiveItemResponse
     public string ItemName { get; set; } = string.Empty;
     public string? GroupName { get; set; }
     public string? UnitName { get; set; }
-    public decimal? CurrentBalance { get; set; }
+    public decimal CurrentBalance { get; set; }
+
+    // التواريخ
+    public DateTime? LastUsedDate { get; set; }
     public DateTime? LastInvoiceDate { get; set; }
+    public DateTime? LastManufacturingDate { get; set; }
+
+    // الإحصائيات
     public int SalesCountLastYear { get; set; }
+    public decimal TotalSoldLastYear { get; set; }
+    public int ManufacturingUsageCount { get; set; }
+    public decimal TotalUsedInManufacturing { get; set; }
+
+    // معلومات الخمول
+    public string InactivityType { get; set; } = string.Empty;
+    public int? DaysSinceLastUse { get; set; }
+
+    // تصنيف إضافي
+    public string ItemCategory
+    {
+        get
+        {
+            if (SalesCountLastYear > 0 && ManufacturingUsageCount > 0)
+                return "مشترك";
+            else if (SalesCountLastYear > 0)
+                return "بيع فقط";
+            else if (ManufacturingUsageCount > 0)
+                return "تصنيع فقط";
+            else
+                return "غير مستخدم";
+        }
+    }
 }
 

@@ -60,10 +60,7 @@ export class SupplyReceiptComponent {
     private messageService: MessageService
   ) {
     this.addSupplyReceiptForm = this.fb.group({
-      date: [
-        this.formatDateTimeLocal(new Date()),
-        [Validators.required],
-      ],
+      date: [this.formatDateTimeLocal(new Date()), [Validators.required]],
       treasuryId: [null, Validators.required],
       receivedFrom: ['', Validators.required],
       accountId: [null, Validators.required],
@@ -217,7 +214,7 @@ export class SupplyReceiptComponent {
               paymentType: 'Cash',
               date: new Date().toISOString().substring(0, 10),
               hasInvoice: false,
-              invoiceId: { value: null, disabled: true }
+              invoiceId: { value: null, disabled: true },
             });
             this.addSupplyReceiptForm.markAsPristine();
             this.addSupplyReceiptForm.markAsUntouched();
@@ -258,7 +255,7 @@ export class SupplyReceiptComponent {
               paymentType: 'Cash',
               date: new Date().toISOString().substring(0, 10),
               hasInvoice: false,
-              invoiceId: { value: null, disabled: true }
+              invoiceId: { value: null, disabled: true },
             });
             this.addSupplyReceiptForm.markAsPristine();
             this.addSupplyReceiptForm.markAsUntouched();
@@ -281,7 +278,7 @@ export class SupplyReceiptComponent {
 
     this.finTreeService.getSupplyReceiptById(id).subscribe({
       next: (data) => {
-        console.log("data", data)
+        console.log('data', data);
         this.supplyReceipt = data.result;
         console.log(this.supplyReceipt);
         this.addSupplyReceiptForm.patchValue({
@@ -569,7 +566,7 @@ export class SupplyReceiptComponent {
 
             const options = {
               margin: 0.5,
-              filename: `إيصال-توريد-رقم-${this.printedSupplyReceipt.id}.pdf`,
+              filename: `إيصال توريد رقم-${this.printedSupplyReceipt.supplyReceiptNumber}.pdf`,
               image: { type: 'jpeg' as const, quality: 0.98 },
               html2canvas: { scale: 2, useCORS: true },
               jsPDF: {
@@ -641,7 +638,7 @@ export class SupplyReceiptComponent {
       paymentType: 'Cash',
       date: new Date().toISOString().substring(0, 10),
       hasInvoice: false,
-      invoiceId: { value: null, disabled: true }
+      invoiceId: { value: null, disabled: true },
     });
     this.addSupplyReceiptForm.markAsPristine();
     this.addSupplyReceiptForm.markAsUntouched();
