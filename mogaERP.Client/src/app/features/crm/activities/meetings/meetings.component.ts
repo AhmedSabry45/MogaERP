@@ -147,6 +147,8 @@ export class MeetingsComponent {
         },
         error: (err) => {
           console.log(err);
+          console.log("error", err.error.errors);
+
           this.messageService.add({ severity: 'error', summary: 'خطأ', detail: 'حدث خطأ أثناء تحديث الاجتماع' });
         }
       })
@@ -217,7 +219,7 @@ export class MeetingsComponent {
       }
     });
   }
-  restoreDepartment(id: number) {
+  restoreMeeting(id: number) {
     Swal.fire({
       title: 'هل أنت متأكد؟',
       background: 'var(--sidebar-bg)',

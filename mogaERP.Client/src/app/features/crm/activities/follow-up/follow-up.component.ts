@@ -3,12 +3,14 @@ import { FollowUp } from '../../../../core/models/crm/follow-up';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { CrmService } from '../../../../core/services/crm.service';
 import { MessageService } from 'primeng/api';
+import { HrService } from '../../../../core/services/hr.service';
+import Swal from 'sweetalert2';
 declare var bootstrap: any;
 @Component({
   selector: 'app-follow-up',
   templateUrl: './follow-up.component.html',
   styleUrl: './follow-up.component.css',
-  providers:[MessageService]
+  providers: [MessageService]
 })
 export class FollowUpComponent {
   userName: string = '';
@@ -32,7 +34,7 @@ export class FollowUpComponent {
   currentFollowUpId: number | null = null;
   isFilter: boolean = false;
   //
-  followUps: FollowUp[] = [];
+  followUps!: any;
   users: any[] = [];
 
   // pagination state
@@ -52,21 +54,44 @@ export class FollowUpComponent {
   @Output() filtersChanged = new EventEmitter<any>();
   isFilterOpen: boolean = false;
   private filtersInitialized = false;
-  constructor(private fb: FormBuilder , private crmService : CrmService , private messageService : MessageService){}
+  constructor(private fb: FormBuilder, private crmService: CrmService, private messageService: MessageService, private hrService: HrService) {
+
+    this.followUpForm = this.fb.group({
+      subject: ['', Validators.required],
+      description: [''],
+      scheduledDate: [this.formatDateTimeLocal(new Date()), Validators.required],
+      followUpDate: ['', Validators.required],
+      nextAction: ['', Validators.required],
+      relatedToId: [null],
+      relatedToType: ['', Validators.required],
+      assignedToId: [null, Validators.required]
+    });
+  }
+  private formatDateTimeLocal(date: Date): string {
+    const pad = (n: number) => n.toString().padStart(2, '0');
+    const yyyy = date.getFullYear();
+    const MM = pad(date.getMonth() + 1);
+    const dd = pad(date.getDate());
+    const hh = pad(date.getHours());
+    const mm = pad(date.getMinutes());
+
+    return `${yyyy}-${MM}-${dd}T${hh}:${mm}`;
+  }
   ngOnInit(): void {
     this.loadFollowUps();
+    this.loadUsers();
     this.filterForm = this.fb.group({});
     this.filterForm.valueChanges.subscribe(values => {
-    this.filtersChanged.emit(values);
-});
+      this.filtersChanged.emit(values);
+    });
   }
-  loadFollowUps(){
-    this.crmService.getAllFollowUps(this.currentPage , this.pageSize , this.searchTerm).subscribe({
+  loadFollowUps() {
+    this.crmService.getAllFollowUps(this.currentPage, this.pageSize, this.searchTerm).subscribe({
       next: (res) => {
         this.followUps = res.result;
         this.totalCount = res.result.length;
         console.log(this.followUps);
-           if (!this.filtersInitialized) {
+        if (!this.filtersInitialized) {
           const nextActions = Array.from(new Set(this.followUps.map((t: { nextAction: any; }) => t?.nextAction).filter(Boolean)));
           const statuses = Array.from(new Set(this.followUps.map((t: { status: any; }) => t?.status).filter(Boolean)));
 
@@ -94,17 +119,147 @@ export class FollowUpComponent {
       }
     })
   }
-  trackByFollowUp(index : number , followUp : FollowUp){
+  loadUsers() {
+    this.hrService.getEmployees(1, 100, '').subscribe({
+      next: (res: any) => {
+        this.users = res.result.data;
+        console.log(this.users);
+      },
+      error: (err) => {
+        this.messageService.add({ severity: 'error', summary: 'خطأ', detail: err.error.message });
+      }
+    })
+  }
+  trackByFollowUp(index: number, followUp: FollowUp) {
     return followUp.id;
   }
-  addFollowUp(){
-
+  addFollowUp() {
+    if (this.currentFollowUpId && this.isEditMode) {
+      this.crmService.updateFollowUp(this.currentFollowUpId, this.followUpForm.value).subscribe({
+        next: (res) => {
+          console.log(res);
+          this.followUpForm.reset();
+          this.messageService.add({ severity: 'success', summary: 'نجاح', detail: 'تم تحديث الاجتماع بنجاح' });
+          this.loadFollowUps();
+        },
+        error: (err) => {
+          console.log(err);
+          this.messageService.add({ severity: 'error', summary: 'خطأ', detail: 'حدث خطأ أثناء تحديث الاجتماع' });
+        }
+      })
+    } else {
+      this.crmService.addFollowUp(this.followUpForm.value).subscribe({
+        next: (res) => {
+          console.log(res);
+          this.followUpForm.reset();
+          this.messageService.add({ severity: 'success', summary: 'نجاح', detail: 'تم إضافة الاجتماع بنجاح' });
+          this.loadFollowUps();
+        },
+        error: (err) => {
+          console.log(err);
+          this.messageService.add({ severity: 'error', summary: 'خطأ', detail: 'حدث خطأ أثناء إضافة الاجتماع' });
+        }
+      })
+    }
   }
-  editFollowUp(id : number){}
-  deleteFollowUp(id : number){}
+  editFollowUp(id: number) {
+    this.currentFollowUpId = id;
+    this.isEditMode = true;
+    this.crmService.getFollowUpById(id).subscribe({
+      next: (res) => {
+        this.followUpForm.patchValue(res.result);
+        console.log(this.followUpForm.value);
+        const modal = new bootstrap.Modal(document.getElementById('addFollowUpModal')!);
+        modal.show();
+      },
+      error: (err) => {
+        this.messageService.add({ severity: 'error', summary: 'خطأ', detail: err.error.message });
+      }
+    })
+  }
+  deleteFollowUp(id: number) {
+    Swal.fire({
+      title: 'هل أنت متأكد؟',
+      background: 'var(--sidebar-bg)',
+      color: 'var(--text-color-2)',
+      text: 'هل تريد حذف هذه المتابعة؟',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'نعم، حذف',
+      cancelButtonText: 'إلغاء',
+    }).then((result) => {
+      if (result.isConfirmed) {
+        this.crmService.deleteFollowUp(id).subscribe({
+          next: (res: any) => {
+            const followUp = this.followUps.find((d: any) => d.id === id);
+            if (followUp) followUp.isDeleted = true;
+
+            this.messageService.add({
+              severity: 'success',
+              summary: 'تم الحذف',
+              detail: res?.message || 'تم حذف المتابعة بنجاح',
+            });
+          },
+          error: (err: any) => {
+            console.error('فشل الحذف:', err);
+            this.messageService.add({
+              severity: 'error',
+              summary: 'خطأ',
+              detail: err?.userMessage || 'حدث خطأ أثناء عملية الحذف',
+            });
+          },
+        });
+      }
+    });
+  }
+  restoreFollowUp(id: number) {
+    Swal.fire({
+      title: 'هل أنت متأكد؟',
+      background: 'var(--sidebar-bg)',
+      color: 'var(--text-color-2)',
+      text: 'هل تريد استعادة هذه المتابعة؟',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'نعم، استعادة',
+      cancelButtonText: 'إلغاء',
+    }).then((result) => {
+      if (result.isConfirmed) {
+        this.crmService.deleteFollowUp(id).subscribe({
+          next: (res: any) => {
+            const followUp = this.followUps.find((d: any) => d.id === id);
+            if (followUp) followUp.isDeleted = false;
+
+            this.messageService.add({
+              severity: 'success',
+              summary: 'تمت الاستعادة',
+              detail: 'تم استعادة الاجتماع بنجاح',
+            });
+          },
+          error: (err: any) => {
+            console.error('فشل الاستعادة:', err);
+            this.messageService.add({
+              severity: 'error',
+              summary: 'خطأ',
+              detail: 'حدث خطأ أثناء عملية الاستعادة',
+            });
+          },
+        });
+      }
+    });
+  }
+
+  resetForm() {
+    this.followUpForm.reset();
+    this.isEditMode = false;
+    this.currentFollowUpId = null;
+  }
   // Helpers
-  getStatusDotClass(status : string){
-    switch(status){
+  getStatusDotClass(status: string) {
+    switch (status) {
       case 'Completed':
         return 'bg-success';
       case 'Canceled':
@@ -115,8 +270,8 @@ export class FollowUpComponent {
         return 'bg-secondary';
     }
   }
-  getStatusName(status : string){
-    switch(status){
+  getStatusName(status: string) {
+    switch (status) {
       case 'Completed':
         return 'تم الانتهاء';
       case 'Canceled':
@@ -139,23 +294,23 @@ export class FollowUpComponent {
     this.currentPage = 1;
     this.loadFollowUps();
   }
-   //filter
+  //filter
 
-applyLocalFilters(filters: { [key: string]: any }) {
-  this.filterfollowUps = this.followUps.filter((followUp: any) => {
-    let matches = true;
+  applyLocalFilters(filters: { [key: string]: any }) {
+    this.filterfollowUps = this.followUps.filter((followUp: any) => {
+      let matches = true;
 
-    if (filters['nextAction']) {
-      matches = matches && followUp.nextAction === filters['nextAction'];
-    }
-    if (filters['status']) {
-      matches = matches && followUp.status === filters['status'];
-    }
+      if (filters['nextAction']) {
+        matches = matches && followUp.nextAction === filters['nextAction'];
+      }
+      if (filters['status']) {
+        matches = matches && followUp.status === filters['status'];
+      }
 
-    return matches;
-  });
-}
-toggleFilter() {
-  this.isFilterOpen = !this.isFilterOpen;
-}
+      return matches;
+    });
+  }
+  toggleFilter() {
+    this.isFilterOpen = !this.isFilterOpen;
+  }
 }

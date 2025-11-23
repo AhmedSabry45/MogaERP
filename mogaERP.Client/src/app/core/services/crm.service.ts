@@ -78,7 +78,7 @@ export class CrmService {
     return this.http.get<any>(`${this.baseUrl}Activities/FollowUps/${id}`);
   }
   addFollowUp(followUp: any) {
-    return this.http.post<any>(`${this.baseUrl}Activities/FollowUps`, followUp);
+    return this.http.post<any>(`${this.baseUrl}Activities/FollowUps/Add`, followUp);
   }
   updateFollowUp(id: number, followUp: any) {
     return this.http.put<any>(`${this.baseUrl}Activities/FollowUps/${id}`, followUp);
@@ -144,6 +144,15 @@ export class CrmService {
     return this.http.put<any>(`${this.baseUrl}Activities/Calls/${id}`, call);
   }
   deleteCall(id: number) {
-    return this.http.delete(`${this.baseUrl}Activities/Calls/${id}`);
+    return this.http.delete(`${this.baseUrl}Activities/Calls/Delete/${id}`);
+  }
+  getCallTypes(): Observable<any[]> {
+    const url = `${this.baseUrl}Activities/GetCallTypes`;
+    return this.http.get<any[]>(url).pipe(
+      catchError((err) => {
+        console.error('Error fetching call types', err);
+        return of([]);
+      })
+    );
   }
 }

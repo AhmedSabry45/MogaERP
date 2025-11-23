@@ -1,8 +1,10 @@
 import { Call } from '../../../../core/models/crm/call';
 import { Component, EventEmitter, Output } from '@angular/core';
-import { FormBuilder, FormGroup } from '@angular/forms';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MessageService } from 'primeng/api';
 import { CrmService } from '../../../../core/services/crm.service';
+import { HrService } from '../../../../core/services/hr.service';
+import Swal from 'sweetalert2';
 declare var bootstrap: any;
 @Component({
   selector: 'app-calls',
@@ -32,7 +34,8 @@ export class CallsComponent {
   currentCallId: number | null = null;
   isFilter: boolean = false;
   //
-  calls: Call[] = [];
+  calls!: any;
+  users: any[] = [];
 
   // pagination state
   pageSize: number = 16;
@@ -44,6 +47,7 @@ export class CallsComponent {
   callForm!: FormGroup;
   //
   callData: any;
+  callTypes: any[] = [];
   //filter
   filtercalls: any[] = [];
   filterForm!: FormGroup;
@@ -52,11 +56,37 @@ export class CallsComponent {
   isFilterOpen: boolean = false;
   private filtersInitialized = false;
 
-  constructor(private fb: FormBuilder, private crmService: CrmService, private messageService: MessageService) {
 
+
+
+  constructor(private fb: FormBuilder, private crmService: CrmService, private messageService: MessageService, private hrService: HrService) {
+    this.callForm = this.fb.group({
+      subject: ['', Validators.required],
+      scheduledDate: [this.formatDateTimeLocal(new Date()), Validators.required],
+      callType: ['', Validators.required],
+      durationInSeconds: ['', Validators.required],
+      notes: [''],
+      relatedToId: [null],
+      relatedToType: ['', Validators.required],
+      attendeeIds: [[], Validators.required],
+      assignedToId: [null, Validators.required],
+      outcome: ['']
+    });
+  }
+  private formatDateTimeLocal(date: Date): string {
+    const pad = (n: number) => n.toString().padStart(2, '0');
+    const yyyy = date.getFullYear();
+    const MM = pad(date.getMonth() + 1);
+    const dd = pad(date.getDate());
+    const hh = pad(date.getHours());
+    const mm = pad(date.getMinutes());
+
+    return `${yyyy}-${MM}-${dd}T${hh}:${mm}`;
   }
   ngOnInit(): void {
     this.loadCalls();
+    this.loadUsers();
+    this.loadCallTypes();
     this.filterForm = this.fb.group({});
     this.filterForm.valueChanges.subscribe(values => {
       this.filtersChanged.emit(values);
@@ -91,11 +121,168 @@ export class CallsComponent {
   trackByCall(index: number, call: Call) {
     return call.id;
   }
-  addCall() {
-
+  loadUsers() {
+    this.hrService.getEmployees(1, 100, '').subscribe({
+      next: (res: any) => {
+        this.users = res.result.data;
+        console.log(this.users);
+      },
+      error: (err) => {
+        this.messageService.add({ severity: 'error', summary: 'خطأ', detail: err.error.message });
+      }
+    })
   }
-  editCall(id: number) { }
-  deleteCall(id: number) { }
+  loadCallTypes() {
+    this.crmService.getCallTypes().subscribe({
+      next: (res: any) => {
+        console.log('Vacation types response:', res);
+        this.callTypes = res;
+      },
+      error: (err: any) => {
+        console.error('Error loading vacation types:', err);
+      },
+    });
+  }
+  addCall() {
+    if (this.currentCallId && this.isEditMode) {
+      this.crmService.updateCall(this.currentCallId, this.callForm.value).subscribe({
+        next: (res) => {
+          console.log(res);
+          this.callForm.reset();
+          this.messageService.add({ severity: 'success', summary: 'نجاح', detail: 'تم تحديث المكالمة بنجاح' });
+          this.loadCalls();
+        },
+        error: (err) => {
+          console.log(err);
+          this.messageService.add({ severity: 'error', summary: 'خطأ', detail: 'حدث خطأ أثناء تحديث المكالمة' });
+        }
+      })
+    } else {
+      this.crmService.addCall(this.callForm.value).subscribe({
+        next: (res) => {
+          console.log(res);
+          this.callForm.reset();
+          this.messageService.add({ severity: 'success', summary: 'نجاح', detail: 'تم إضافة المكالمة بنجاح' });
+          this.loadCalls();
+        },
+        error: (err) => {
+          console.log(err);
+          this.messageService.add({ severity: 'error', summary: 'خطأ', detail: 'حدث خطأ أثناء إضافة المكالمة' });
+        }
+      })
+    }
+  }
+  editCall(id: number) {
+    this.currentCallId = id;
+    this.isEditMode = true;
+    this.crmService.getCallById(id).subscribe({
+
+      next: (res) => {
+        const data = res.result;
+        console.log('Call data to edit:', data);
+        const arabicTypeName = this.callTypeMap[data.callType];
+        const typeId = this.callTypes.find(vt => vt.name === arabicTypeName)?.id ?? null;
+
+
+        this.callForm.patchValue({
+          ...data,
+          callType: typeId || '',
+          relatedToId: data.relatedTo?.id ?? data.relatedToId,
+          relatedToType: data.relatedToType || '',
+          assignedToId: data.assignedTo?.id ?? data.assignedToId,
+          attendeeIds: data.attendees ? data.attendees.map((x: any) => x.id) : data.attendeeIds
+        });
+
+        console.log(this.callForm.value);
+        const modal = new bootstrap.Modal(document.getElementById('addCallModal')!);
+        modal.show();
+      },
+      error: (err) => {
+        this.messageService.add({ severity: 'error', summary: 'خطأ', detail: err.error.message });
+      }
+    })
+  }
+  deleteCall(id: number) {
+    Swal.fire({
+      title: 'هل أنت متأكد؟',
+      background: 'var(--sidebar-bg)',
+      color: 'var(--text-color-2)',
+      text: 'هل تريد حذف هذه المكالمة؟',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'نعم، حذف',
+      cancelButtonText: 'إلغاء',
+    }).then((result) => {
+      if (result.isConfirmed) {
+        this.crmService.deleteCall(id).subscribe({
+          next: (res: any) => {
+            console.log('تم الحذف بنجاح:', res);
+            const call = this.calls.find((d: any) => d.id === id);
+            if (call) call.isDeleted = true;
+
+            this.messageService.add({
+              severity: 'success',
+              summary: 'تم الحذف',
+              detail: res?.message || 'تم حذف القسم بنجاح',
+            });
+          },
+          error: (err: any) => {
+            console.error('فشل الحذف:', err);
+            this.messageService.add({
+              severity: 'error',
+              summary: 'خطأ',
+              detail: err?.userMessage || 'حدث خطأ أثناء عملية الحذف',
+            });
+          },
+        });
+      }
+    });
+  }
+  restoreCall(id: number) {
+    Swal.fire({
+      title: 'هل أنت متأكد؟',
+      background: 'var(--sidebar-bg)',
+      color: 'var(--text-color-2)',
+      text: 'هل تريد استعادة هذه المكالمة',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'نعم، استعادة',
+      cancelButtonText: 'إلغاء',
+    }).then((result) => {
+      if (result.isConfirmed) {
+        this.crmService.deleteCall(id).subscribe({
+          next: (res: any) => {
+            const call = this.calls.find((d: any) => d.id === id);
+            if (call) call.isDeleted = false;
+
+            this.messageService.add({
+              severity: 'success',
+              summary: 'تمت الاستعادة',
+              detail: 'تم استعادة المكالمة بنجاح',
+            });
+          },
+          error: (err: any) => {
+            console.error('فشل الاستعادة:', err);
+            this.messageService.add({
+              severity: 'error',
+              summary: 'خطأ',
+              detail: 'حدث خطأ أثناء عملية الاستعادة',
+            });
+          },
+        });
+      }
+    });
+  }
+
+  resetForm() {
+    this.callForm.reset();
+    this.isEditMode = false;
+    this.currentCallId = null;
+  }
   // Helpers
   getStatusDotClass(status: string) {
     switch (status) {
@@ -121,6 +308,10 @@ export class CallsComponent {
         return 'غير معروف';
     }
   }
+  callTypeMap: { [key: string]: string } = {
+    Incoming: 'واردة',
+    Outgoing: 'صادرة',
+  };
   // Pagination
   goToPage(page: number) {
     this.currentPage = page;
