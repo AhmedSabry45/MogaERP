@@ -73,7 +73,7 @@
             <th>تاريخ التواصل</th>
             <th>تاريخ المتابعة</th>
             <th>العملية القادمة</th>
-            <th>الحالة</th>
+            <th>النتيجة</th>
             <th></th>
           </tr>
         </thead>
@@ -94,13 +94,7 @@
             <td>{{ followUp.scheduledDate | date : "dd/MM/yyyy" }}</td>
             <td>{{ followUp.followUpDate | date : "dd/MM/yyyy" }}</td>
             <td>{{ followUp.nextAction }}</td>
-            <td>
-              <span
-                class="status-dot me-2"
-                [ngClass]="getStatusDotClass(followUp.status)"
-              ></span>
-              {{ getStatusName(followUp.status) }}
-            </td>
+            <td>{{ outcomeMap[followUp.outcome] || "غير معروف" }}</td>
             <td class="text-center">
               <div class="dropdown">
                 <button
@@ -128,12 +122,20 @@
                   </li>
                   <hr class="m-0" />
                   <hr class="m-0" />
-                  <li>
+                  <li *ngIf="!followUp.isDeleted">
                     <button
                       class="dropdown-item custom-danger"
                       (click)="deleteFollowUp(followUp.id)"
                     >
                       حذف
+                    </button>
+                  </li>
+                  <li *ngIf="followUp.isDeleted">
+                    <button
+                      class="dropdown-item custom-warning"
+                      (click)="restoreFollowUp(followUp.id)"
+                    >
+                      إلغاء الحذف
                     </button>
                   </li>
                 </ul>
@@ -221,6 +223,7 @@
           <div class="row p-3">
             <div class="col-md-6 mb-3">
               <label class="form-label">عنوان المتابعة</label>
+              <span class="text-danger fw-bold fs-5">*</span>
               <input
                 type="text"
                 formControlName="subject"
@@ -230,6 +233,7 @@
 
             <div class="col-md-6 mb-3">
               <label class="form-label">الحدث القادم</label>
+              <span class="text-danger fw-bold fs-5">*</span>
               <input
                 type="text"
                 formControlName="nextAction"
@@ -239,6 +243,7 @@
 
             <div class="col-md-6 mb-3">
               <label class="form-label">تاريخ البداية</label>
+              <span class="text-danger fw-bold fs-5">*</span>
               <input
                 type="datetime-local"
                 formControlName="scheduledDate"
@@ -248,6 +253,7 @@
 
             <div class="col-md-6 mb-3">
               <label class="form-label">تاريخ المتابعة</label>
+              <span class="text-danger fw-bold fs-5">*</span>
               <input
                 type="datetime-local"
                 formControlName="followUpDate"
@@ -257,6 +263,7 @@
 
             <div class="col-md-12 mb-3">
               <label class="form-label">الوصف</label>
+              <span class="text-danger fw-bold fs-5">*</span>
               <textarea
                 formControlName="description"
                 rows="3"
@@ -266,6 +273,7 @@
 
             <div class="col-md-6 mb-3">
               <label class="form-label">مرتبط بـ</label>
+              <span class="text-danger fw-bold fs-5">*</span>
               <select
                 formControlName="relatedToType"
                 class="form-select text-end shadow-none"
@@ -281,6 +289,7 @@
 
             <div class="col-md-6 mb-3">
               <label class="form-label">رقم الكيان المرتبط</label>
+              <span class="text-danger fw-bold fs-5">*</span>
               <input
                 type="number"
                 formControlName="relatedToId"
@@ -290,6 +299,7 @@
 
             <div class="col-md-6 mb-3">
               <label class="form-label">المسؤول عن المتابعة</label>
+              <span class="text-danger fw-bold fs-5">*</span>
               <select
                 formControlName="assignedToId"
                 class="form-select text-end shadow-none"
@@ -299,6 +309,30 @@
                   {{ user.fullName }}
                 </option>
               </select>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label" for="Outcome">نتيجة المتابعة</label>
+              <span class="text-danger fw-bold fs-5">*</span>
+              <select
+                class="form-select shadow-none"
+                formControlName="Outcome"
+                id="Outcome"
+              >
+                <option value="" disabled selected>اختر نتيجة المتابعة</option>
+                <option *ngFor="let outcome of Outcomes" [value]="outcome.id">
+                  {{ outcomeMap[outcome.name] }}
+                </option>
+              </select>
+
+              <div
+                *ngIf="
+                  followUpForm.get('Outcome')?.invalid &&
+                  followUpForm.get('Outcome')?.touched
+                "
+                class="text-danger"
+              >
+                نتيجة المتابعة مطلوب
+              </div>
             </div>
           </div>
 

@@ -83,6 +83,8 @@ namespace mogaERP.Domain.Contracts.CRMModule.Activities
         public DateTime FollowUpDate { get; set; }
         public string? NextAction { get; set; }
 
+        public Outcome? Outcome { get; set; }
+
         public int? RelatedToId { get; set; }
         public string RelatedToType { get; set; } = string.Empty;
         public string? AssignedToId { get; set; }

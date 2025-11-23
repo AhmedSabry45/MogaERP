@@ -36,6 +36,7 @@ export class FollowUpComponent {
   //
   followUps!: any;
   users: any[] = [];
+  Outcomes: any[] = [];
 
   // pagination state
   pageSize: number = 16;
@@ -61,6 +62,7 @@ export class FollowUpComponent {
       description: [''],
       scheduledDate: [this.formatDateTimeLocal(new Date()), Validators.required],
       followUpDate: ['', Validators.required],
+      Outcome: ['', Validators.required],
       nextAction: ['', Validators.required],
       relatedToId: [null],
       relatedToType: ['', Validators.required],
@@ -80,6 +82,7 @@ export class FollowUpComponent {
   ngOnInit(): void {
     this.loadFollowUps();
     this.loadUsers();
+    this.loadOutcomes();
     this.filterForm = this.fb.group({});
     this.filterForm.valueChanges.subscribe(values => {
       this.filtersChanged.emit(values);
@@ -130,38 +133,63 @@ export class FollowUpComponent {
       }
     })
   }
+  loadOutcomes() {
+    this.crmService.getOutcomes().subscribe({
+      next: (res: any) => {
+        console.log('Outcomes response:', res);
+        this.Outcomes = res;
+      },
+      error: (err: any) => {
+        console.error('Error loading Outcomes:', err);
+      },
+    });
+  }
   trackByFollowUp(index: number, followUp: FollowUp) {
     return followUp.id;
   }
   addFollowUp() {
+    if (this.followUpForm.invalid) {
+      this.messageService.add({ severity: 'error', summary: 'خطأ', detail: 'يرجى تعبئة جميع الحقول المطلوبة' });
+      return;
+    }
+
+    const payload = {
+      ...this.followUpForm.value,
+      scheduledDate: new Date(this.followUpForm.value.scheduledDate).toISOString(),
+      followUpDate: new Date(this.followUpForm.value.followUpDate).toISOString(),
+      assignedToId: this.followUpForm.value.assignedToId?.toString(),
+      relatedToType: this.followUpForm.value.relatedToType || 'Leads'
+    };
+
     if (this.currentFollowUpId && this.isEditMode) {
-      this.crmService.updateFollowUp(this.currentFollowUpId, this.followUpForm.value).subscribe({
+      this.crmService.updateFollowUp(this.currentFollowUpId, payload).subscribe({
         next: (res) => {
           console.log(res);
           this.followUpForm.reset();
-          this.messageService.add({ severity: 'success', summary: 'نجاح', detail: 'تم تحديث الاجتماع بنجاح' });
+          this.messageService.add({ severity: 'success', summary: 'نجاح', detail: 'تم تحديث المتابعة بنجاح' });
           this.loadFollowUps();
         },
         error: (err) => {
           console.log(err);
-          this.messageService.add({ severity: 'error', summary: 'خطأ', detail: 'حدث خطأ أثناء تحديث الاجتماع' });
+          this.messageService.add({ severity: 'error', summary: 'خطأ', detail: 'حدث خطأ أثناء تحديث المتابعة' });
         }
-      })
+      });
     } else {
-      this.crmService.addFollowUp(this.followUpForm.value).subscribe({
+      this.crmService.addFollowUp(payload).subscribe({
         next: (res) => {
           console.log(res);
           this.followUpForm.reset();
-          this.messageService.add({ severity: 'success', summary: 'نجاح', detail: 'تم إضافة الاجتماع بنجاح' });
+          this.messageService.add({ severity: 'success', summary: 'نجاح', detail: 'تم إضافة المتابعة بنجاح' });
           this.loadFollowUps();
         },
         error: (err) => {
           console.log(err);
-          this.messageService.add({ severity: 'error', summary: 'خطأ', detail: 'حدث خطأ أثناء إضافة الاجتماع' });
+          this.messageService.add({ severity: 'error', summary: 'خطأ', detail: 'حدث خطأ أثناء إضافة المتابعة' });
         }
-      })
+      });
     }
   }
+
   editFollowUp(id: number) {
     this.currentFollowUpId = id;
     this.isEditMode = true;
@@ -282,6 +310,11 @@ export class FollowUpComponent {
         return 'غير معروف';
     }
   }
+  outcomeMap: { [key: string]: string } = {
+    Successful: 'ناجحة',
+    Unsuccessful: 'غير ناجحة',
+    NoAnswer: 'لا يوجد رد'
+  };
   // Pagination
   goToPage(page: number) {
     this.currentPage = page;

@@ -81,10 +81,10 @@ export class CrmService {
     return this.http.post<any>(`${this.baseUrl}Activities/FollowUps/Add`, followUp);
   }
   updateFollowUp(id: number, followUp: any) {
-    return this.http.put<any>(`${this.baseUrl}Activities/FollowUps/${id}`, followUp);
+    return this.http.put<any>(`${this.baseUrl}Activities/FollowUps/Update/${id}`, followUp);
   }
   deleteFollowUp(id: number) {
-    return this.http.delete(`${this.baseUrl}Activities/FollowUps/${id}`);
+    return this.http.delete(`${this.baseUrl}Activities/FollowUps/Delete/${id}`);
   }
   //
   getAllMeetings(pageNumber: number, pageSize: number, searchTerm: string = '', sortDescending: boolean = true) {
@@ -111,7 +111,7 @@ export class CrmService {
     return this.http.post<any>(`${this.baseUrl}Activities/Meetings/Add`, meeting);
   }
   updateMeeting(id: number, meeting: any) {
-    return this.http.put<any>(`${this.baseUrl}Activities/Meetings/${id}`, meeting);
+    return this.http.put<any>(`${this.baseUrl}Activities/Meetings/Update/${id}`, meeting);
   }
   deleteMeeting(id: number) {
     return this.http.delete<any>(`${this.baseUrl}Activities/Meetings/Delete/${id}`);
@@ -141,7 +141,7 @@ export class CrmService {
     return this.http.post<any>(`${this.baseUrl}Activities/Calls/Add`, call);
   }
   updateCall(id: number, call: any) {
-    return this.http.put<any>(`${this.baseUrl}Activities/Calls/${id}`, call);
+    return this.http.put<any>(`${this.baseUrl}Activities/Calls/Update/${id}`, call);
   }
   deleteCall(id: number) {
     return this.http.delete(`${this.baseUrl}Activities/Calls/Delete/${id}`);
@@ -151,6 +151,16 @@ export class CrmService {
     return this.http.get<any[]>(url).pipe(
       catchError((err) => {
         console.error('Error fetching call types', err);
+        return of([]);
+      })
+    );
+  }
+
+  getOutcomes(): Observable<any[]> {
+    const url = `${this.baseUrl}Activities/GetOutCome`;
+    return this.http.get<any[]>(url).pipe(
+      catchError((err) => {
+        console.error('Error fetching Outcomes', err);
         return of([]);
       })
     );
