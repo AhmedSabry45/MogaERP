@@ -62,7 +62,7 @@ namespace mogaERP.API.Controllers
         }
         [HttpGet]
         [Route("GetCallTypes")]
-        public IActionResult GetVacationTypes()
+        public IActionResult GetCallsTypes()
         {
             var types = Enum.GetValues(typeof(CallType))
                 .Cast<CallType>()
@@ -160,5 +160,32 @@ namespace mogaERP.API.Controllers
             var result = await _followUpService.GetAllAsync(request, cancellationToken);
             return Ok(result);
         }
+
+        [HttpGet]
+        [Route("GetOutCome")]
+        public IActionResult GetOutCome()
+        {
+            var Outcomes = Enum.GetValues(typeof(Outcome))
+               .Cast<Outcome>()
+                .Select(e => new
+                {
+                    Id = (int)e,
+                    Name = GetEnumDisplayName(e)
+                })
+                .ToList();
+
+            return Ok(Outcomes);
+        }
+
+        private static string GetEnumDisplayName(Outcome Outcome)
+        {
+            var member = Outcome.GetType().GetMember(Outcome.ToString()).FirstOrDefault();
+            var attribute = member?.GetCustomAttributes(false)
+                .OfType<EnumMemberAttribute>()
+                .FirstOrDefault();
+
+            return attribute?.Value ?? Outcome.ToString();
+        }
+
     }
 }

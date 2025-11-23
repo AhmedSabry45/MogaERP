@@ -32,6 +32,7 @@ namespace mogaERP.Services.Services.CRMModule
                     ScheduledDate = request.ScheduledDate,
                     FollowUpDate = request.FollowUpDate,
                     NextAction = request.NextAction,
+                    Outcome = request.Outcome,
                     RelatedToId = request.RelatedToId,
                     RelatedToType = request.RelatedToType,
                     AssignedToId = string.IsNullOrWhiteSpace(request.AssignedToId) ? null : int.Parse(request.AssignedToId),

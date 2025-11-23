@@ -254,6 +254,7 @@
           <div class="row p-3">
             <div class="col-md-6 mb-3">
               <label class="form-label">عنوان الاجتماع</label>
+              <span class="text-danger fw-bold fs-5">*</span>
               <input
                 type="text"
                 formControlName="subject"
@@ -263,6 +264,7 @@
 
             <div class="col-md-6 mb-3">
               <label class="form-label">الموقع</label>
+              <span class="text-danger fw-bold fs-5">*</span>
               <input
                 type="text"
                 formControlName="location"
@@ -272,6 +274,7 @@
 
             <div class="col-md-6 mb-3">
               <label class="form-label">تاريخ البداية</label>
+              <span class="text-danger fw-bold fs-5">*</span>
               <input
                 type="datetime-local"
                 formControlName="scheduledDate"
@@ -281,6 +284,7 @@
 
             <div class="col-md-6 mb-3">
               <label class="form-label">تاريخ النهاية</label>
+              <span class="text-danger fw-bold fs-5">*</span>
               <input
                 type="datetime-local"
                 formControlName="endDate"
@@ -290,6 +294,7 @@
 
             <div class="col-md-12 mb-3">
               <label class="form-label">الوصف</label>
+              <span class="text-danger fw-bold fs-5">*</span>
               <textarea
                 formControlName="description"
                 rows="3"
@@ -299,6 +304,7 @@
 
             <div class="col-md-6 mb-3">
               <label class="form-label">مرتبط بـ</label>
+              <span class="text-danger fw-bold fs-5">*</span>
               <select
                 formControlName="relatedToType"
                 class="form-select text-end shadow-none"
@@ -314,6 +320,7 @@
 
             <div class="col-md-6 mb-3">
               <label class="form-label">رقم الكيان المرتبط</label>
+              <span class="text-danger fw-bold fs-5">*</span>
               <input
                 type="number"
                 formControlName="relatedToId"
@@ -323,6 +330,7 @@
 
             <div class="col-md-6 mb-3">
               <label class="form-label">المسؤول عن الاجتماع</label>
+              <span class="text-danger fw-bold fs-5">*</span>
               <select
                 formControlName="assignedToId"
                 class="form-select text-end shadow-none"
