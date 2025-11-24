@@ -99,6 +99,8 @@ public class OperationsReportResult
     public DateTime? ActualEndDate { get; set; }
     public string CurrentOperationName { get; set; }
     public List<OperationDetail> Operations { get; set; } = new();
+    public OperationsSummary Summary { get; set; } = new();
+
 }
 
 public class OperationDetail
@@ -107,10 +109,130 @@ public class OperationDetail
     public int Sequence { get; set; }
     public double? ExpectedHours { get; set; }
     public double? ActualHours { get; set; }
+    public decimal? ExpectedHoursPerUnit { get; set; }
+    public decimal? ActualHoursPerUnit { get; set; }
+
     public DateTime? StartedAt { get; set; }
     public DateTime? EndedAt { get; set; }
     public string Status { get; set; }
     public decimal CompletionPercentage { get; set; }
     public decimal EfficiencyPercentage { get; set; }
+    public OperationFlags Flags { get; set; } = new();
     public string Notes { get; set; }
 }
+
+public class OperationFlags
+{
+    public bool IsMissingTimes { get; set; }
+    public bool IsZeroActualHours { get; set; }
+    public bool IsHighEfficiency { get; set; }
+
+}
+
+public class OperationsSummary
+{
+    public decimal TotalExpectedHours { get; set; }
+    public decimal TotalActualHours { get; set; }
+    public decimal OverallEfficiencyPercentage { get; set; }
+    public bool IsDelayed { get; set; }
+    public decimal ProgressPercentage { get; set; }
+    public decimal AverageOperationHours { get; set; }
+    public decimal StdDevOperationHours { get; set; }
+    public decimal OpsCount { get; set; }
+    public decimal OpsCompleted { get; set; }
+}
+
+public class GetManufacturingOrderCostReportRequest
+{
+    public DateTime? FromDate { get; set; }
+    public DateTime? ToDate { get; set; }
+}
+
+public class ManufacturingOrderCostReportResult
+{
+    public string OrderNumber { get; set; } = string.Empty;
+    public string ProductName { get; set; } = string.Empty;
+    public decimal QuantityPlanned { get; set; }
+    public decimal QuantityProduced { get; set; }
+
+    public decimal TotalMaterialCost { get; set; }
+    public decimal TotalLaborCost { get; set; }
+    public decimal TotalOperatingExpenses { get; set; }
+    public decimal TotalCost => TotalMaterialCost + TotalLaborCost + TotalOperatingExpenses;
+
+    public List<ManufacturingOrderItemCostReport> Items { get; set; } = new();
+    public List<ManufacturingOrderOperationCostReport> Operations { get; set; } = new();
+}
+
+public class ManufacturingOrderItemCostReport
+{
+    public string ItemName { get; set; } = string.Empty;
+    public decimal QuantityRequired { get; set; }
+    public decimal EffectiveQuantity { get; set; }
+    public decimal UnitCost { get; set; }
+    public decimal TotalCost { get; set; }
+}
+
+public class ManufacturingOrderOperationCostReport
+{
+    public string OperationName { get; set; } = string.Empty;
+    public double ExpectedHours { get; set; }
+    public double ActualHours { get; set; }
+    public decimal LaborCost { get; set; }
+    public string Status { get; set; } = string.Empty;
+}
+
+
+public class GetManufacturingOrderMaterialReportRequest
+{
+    public DateTime? FromDate { get; set; }
+    public DateTime? ToDate { get; set; }
+}
+
+public class ManufacturingOrderMaterialReportResult
+{
+    public string OrderNumber { get; set; } = string.Empty;
+    public string ProductName { get; set; } = string.Empty;
+    public decimal QuantityPlanned { get; set; }
+    public decimal QuantityProduced { get; set; }
+    public decimal TotalMaterialCost { get; set; }
+    public List<MaterialReportItem> Items { get; set; } = new List<MaterialReportItem>();
+}
+
+public class MaterialReportItem
+{
+    public string ItemName { get; set; } = string.Empty;
+    public decimal QuantityRequired { get; set; }
+    public decimal EffectiveQuantity { get; set; }
+    public decimal UnitCost { get; set; }
+    public decimal TotalCost { get; set; }
+    public decimal LossPercentage { get; set; }
+    public string Notes { get; set; } = string.Empty;
+}
+
+public class GetMaterialLossReportRequest
+{
+    public DateTime? FromDate { get; set; }
+    public DateTime? ToDate { get; set; }
+}
+public class MaterialLossReportResult
+{
+    public string OrderNumber { get; set; } = string.Empty;
+    public string ProductName { get; set; } = string.Empty;
+    public decimal QuantityPlanned { get; set; }
+    public decimal QuantityProduced { get; set; }
+    public decimal TotalLossCost { get; set; }
+    public List<MaterialLossItem> Items { get; set; } = new List<MaterialLossItem>();
+}
+
+public class MaterialLossItem
+{
+    public string ItemName { get; set; } = string.Empty;
+    public decimal QuantityRequired { get; set; }
+    public decimal EffectiveQuantity { get; set; }
+    public decimal UnitCost { get; set; }
+    public decimal LostQuantity { get; set; }
+    public decimal LossPercentage { get; set; }
+    public decimal LossCost { get; set; }
+}
+
