@@ -7,6 +7,7 @@ using mogaERP.Domain.Interfaces.AccountingModule;
 using mogaERP.Domain.Interfaces.Auth;
 using mogaERP.Domain.Interfaces.Common;
 using mogaERP.Domain.Interfaces.CRMModule;
+using mogaERP.Domain.Interfaces.Dashboard;
 using mogaERP.Domain.Interfaces.HR_Module;
 using mogaERP.Domain.Interfaces.InventoryModule;
 using mogaERP.Domain.Interfaces.ManufacturingModule;
@@ -21,6 +22,7 @@ using mogaERP.Services.Services.AccountingModule;
 using mogaERP.Services.Services.Auth;
 using mogaERP.Services.Services.Common;
 using mogaERP.Services.Services.CRMModule;
+using mogaERP.Services.Services.Dashboard;
 using mogaERP.Services.Services.HR_Module;
 using mogaERP.Services.Services.InventoryModule;
 using mogaERP.Services.Services.ManufacturingModule;
@@ -93,6 +95,9 @@ public static class ServicesModuleDependencies
         services.AddScoped<IVacationService, VacationService>();
         services.AddScoped<IStaffSalariesService, StaffSalariesService>();
         services.AddScoped<INotificationService, NotificationService>();
+
+        //Add Dashboard Service
+        services.AddScoped<IDashboardService, DashboardService>();
 
 
         // Add Report Services

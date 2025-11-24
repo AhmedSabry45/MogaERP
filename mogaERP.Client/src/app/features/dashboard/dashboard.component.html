@@ -1,279 +1,319 @@
-
 <div class="container-fluid">
-
-  
-  <div class="row mt-4" style="background-color: var(--card-bg); border-radius: 16px;">
-      <div class="col-lg-3 p-4">
-        <h4>هامش الربح</h4>
-        <h2 class="text-success fw-bold">65%</h2>
-      </div>
-      <div class="col-lg-3 p-4">
-        <h4>المصروفات</h4>
-        <h2 class="text-success fw-bold">15%</h2>
-      </div>
-      <div class="col-lg-3 p-4">
-        <h4>الرصيد النقدي الحالي</h4>
-        <h2 class=" fw-bold">10,000 جنيه</h2>
-      </div>
-      <div class="col-lg-3 p-4">
-        <h4>التوقع للشهر القادم</h4>
-        <h2 class=" fw-bold">8,000 جنيه</h2>
-      </div>
+  <div
+    class="row mt-4"
+    style="background-color: var(--card-bg); border-radius: 16px"
+  >
+    <div class="col-lg-3 p-4">
+      <h4>هامش الربح</h4>
+      <h2 class="text-success fw-bold">
+        {{ totalProfitMargin | number : "1.2-2" }}%
+      </h2>
+    </div>
+    <div class="col-lg-3 p-4">
+      <h4>المصروفات</h4>
+      <h2 class="text-success fw-bold">15%</h2>
+    </div>
+    <div class="col-lg-3 p-4">
+      <h4>الرصيد النقدي الحالي</h4>
+      <h2 class="fw-bold">10,000 جنيه</h2>
+    </div>
+    <div class="col-lg-3 p-4">
+      <h4>التوقع للشهر القادم</h4>
+      <h2 class="fw-bold">8,000 جنيه</h2>
+    </div>
   </div>
-
 
   <div class="row mt-4">
-
     <div class="col-12 col-sm-6 col-md-4 col-lg-3">
-          <div class="card shadow-sm text-center ">
-            <div class="icon mb-2 ">
-              <img src="../../../assets/vendors/imgs/icon1.png" alt="" width="80" height="80">
-            </div>
-            <h4 class="">إجمالي الأرباح</h4>
-            <h3 class="text-blue">3000 $</h3>
-
-            
-          </div>
-    </div>
-
-    <div class="col-12 col-sm-6 col-md-4 col-lg-3">
-          <div class="card shadow-sm text-center ">
-            <div class="icon mb-2 custom-danger">
-              <img src="../../../assets/vendors/imgs/icon2.png" alt="" width="80" height="80">
-            </div>
-            <h4 class="">إجمالي المصروفات</h4>
-            <h3 class="custom-danger">3000 $</h3>
-          </div>
-    </div>
-
-    <div class="col-12 col-sm-6 col-md-4 col-lg-3">
-      <div class="card shadow-sm text-center ">
-        <div class="icon mb-2 text-success">
-          <img src="../../../assets/vendors/imgs/icon3.png" alt="" width="80" height="80">
+      <div class="card shadow-sm text-center">
+        <div class="icon mb-2">
+          <img
+            src="../../../assets/vendors/imgs/icon1.png"
+            alt=""
+            width="80"
+            height="80"
+          />
         </div>
-        <h4 class="">عدد المشاريع</h4>
-        <h3 class="text-success">2100</h3>
+        <h4 class="">إجمالي الأرباح</h4>
+        <h3 class="text-blue">{{ netProfit | number }} $</h3>
       </div>
     </div>
 
     <div class="col-12 col-sm-6 col-md-4 col-lg-3">
-      <div class="card shadow-sm text-center ">
+      <div class="card shadow-sm text-center">
+        <div class="icon mb-2 custom-danger">
+          <img
+            src="../../../assets/vendors/imgs/icon2.png"
+            alt=""
+            width="80"
+            height="80"
+          />
+        </div>
+        <h4 class="">إجمالي المصروفات</h4>
+        <h3 class="custom-danger">{{ totalExpenses | number }} $</h3>
+      </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+      <div class="card shadow-sm text-center">
+        <div class="icon mb-2 text-success">
+          <img
+            src="../../../assets/vendors/imgs/icon3.png"
+            alt=""
+            width="80"
+            height="80"
+          />
+        </div>
+        <h4 class="">إجمالي أوامر التصنيع</h4>
+        <h3 class="text-success">{{ manufacturingOrdersCount }}</h3>
+      </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+      <div class="card shadow-sm text-center">
         <div class="icon mb-2 text-warning">
-          <img src="../../../assets/vendors/imgs/icon4.png" alt="" width="80" height="80">
+          <img
+            src="../../../assets/vendors/imgs/icon4.png"
+            alt=""
+            width="80"
+            height="80"
+          />
         </div>
         <h4 class="">عدد العملاء</h4>
-        <h3 class="text-warning">61</h3>
+        <h3 class="text-warning">{{ customersCount }}</h3>
       </div>
     </div>
-
   </div>
 
-
-
   <div class="row g-3 mt-4">
-      <div class="chart col-12 col-sm-6 col-md-4 col-lg-6 mt-3 ">
-        <div class="card shadow-sm text-center">
-          <div class="chart-container">
-            <div [chart]="cashFlowChart"></div>
-          </div>
+    <div class="chart col-12 col-sm-6 col-md-4 col-lg-6 mt-3">
+      <div class="card shadow-sm text-center">
+        <div class="chart-container">
+          <div [chart]="cashFlowChart"></div>
         </div>
       </div>
-      <div class="col-lg-2">
-        <div class="card text-center shadow-sm p-3 h-100">
-          <h5>نسبة الإيرادات إلى المصروفات</h5>
-          <h3 class="fw-bold text-blue">2.5 : 1</h3>
-          <small class="text-muted">كل 2.5 جنيه إيراد مقابل جنيه مصروف</small>
+    </div>
+    <div class="col-lg-2">
+      <div class="card text-center shadow-sm p-3 h-100">
+        <h5>نسبة الإيرادات إلى المصروفات</h5>
+        <h3 class="fw-bold text-blue">{{ revenueToExpenseRatio }}</h3>
+        <small class="text-muted"
+          >كل {{ revenueToExpenseRatio.split(" : ")[0] }} جنيه إيراد مقابل جنيه
+          مصروف</small
+        >
+      </div>
+    </div>
+    <div class="chart col-12 col-sm-6 col-md-4 col-lg-4 mt-3">
+      <div class="card shadow-sm text-center h-100">
+        <div class="chart-container">
+          <div [chart]="expenseBreakdownChart"></div>
         </div>
       </div>
-      <div class="chart col-12 col-sm-6 col-md-4 col-lg-4 mt-3">
-        <div class="card shadow-sm text-center h-100 ">
-          <div class="chart-container">
-            <div [chart]="expenseBreakdownChart"></div>
-          </div>
-        </div>
-      </div>
+    </div>
   </div>
 
   <div class="row g-3 mt-3">
-      <div class="chart col-lg-6 h-100">
-        <div class="card shadow-sm text-center  ">
-          <div class="chart-container">
-            <div [chart]="receivablePayableChart"></div>
-          </div>
+    <div class="chart col-lg-6 h-100">
+      <div class="card shadow-sm text-center">
+        <div class="chart-container">
+          <div [chart]="receivablePayableChart"></div>
         </div>
       </div>
-    
-      <div class="chart col-lg-6 h-100">
-        <div class="card shadow-sm text-center  ">
-          <div class="chart-container">
-            <div [chart]="profitGrowthChart"></div>
-          </div>
-        </div>
-      </div>
-    
+    </div>
 
+    <div class="chart col-lg-6 h-100">
+      <div class="card shadow-sm text-center">
+        <div class="chart-container">
+          <div [chart]="profitGrowthChart"></div>
+        </div>
+      </div>
+    </div>
   </div>
 
   <div class="row g-3 mt-4">
     <div class="col-12 h-100">
-      <div class="card shadow-sm text-center ">
+      <div class="card shadow-sm text-center">
         <div class="chart-container">
           <div [chart]="profitBreakdownChart"></div>
         </div>
       </div>
     </div>
-</div>
-
+  </div>
 
   <div class="row g-3 mt-4">
-      <div class="col-lg-6">
-        <div class="card shadow-sm h-100 ">
-          <div [chart]="revenuesByDeptChart"></div>
-        </div>
+    <div class="col-lg-6">
+      <div class="card shadow-sm h-100">
+        <div [chart]="revenuesByDeptChart"></div>
       </div>
-      <div class="col-lg-6">
-        <div class="card shadow-sm h-100 ">
-          <div [chart]="clientGrowthChart"></div>
-        </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="card shadow-sm h-100">
+        <div [chart]="clientGrowthChart"></div>
       </div>
+    </div>
   </div>
-  
+
   <div class="row g-3 mt-4">
-
-  <div class="col-lg-3">
-    <div class="card shadow-sm h-100 border-0">
-      <div class="card-header bg-transparent border-0 fw-bold fs-5 text-blue">
-        🌟 أفضل الموظفين
-      </div>
-      <ul class="list-group list-group-flush p-0">
-        <li class="list-group-item d-flex align-items-center">
-          <div class="avatar-circle bg-primary text-white fw-bold me-2">ع</div>
-          <div class="flex-grow-1 mx-2">
-            <div class="fw-semibold">عمر مجدالإسلام</div>
-            <small class="text-muted">التطوير</small>
-          </div>
-          <span class="badge bg-success rounded-pill px-3">99%</span>
-        </li>
-        <li class="list-group-item d-flex align-items-center">
-          <div class="avatar-circle bg-primary text-white fw-bold me-2">س</div>
-          <div class="flex-grow-1 mx-2">
-            <div class="fw-semibold">سارة محمود</div>
-            <small class="text-muted">التسويق</small>
-          </div>
-          <span class="badge bg-success rounded-pill px-3">95%</span>
-        </li>
-        <li class="list-group-item d-flex align-items-center">
-          <div class="avatar-circle bg-primary text-white fw-bold me-2">ي</div>
-          <div class="flex-grow-1 mx-2">
-            <div class="fw-semibold">يحيى موسى</div>
-            <small class="text-muted">التسويق</small>
-          </div>
-          <span class="badge bg-success rounded-pill px-3">95%</span>
-        </li>
-        <li class="list-group-item d-flex align-items-center">
-          <div class="avatar-circle bg-primary text-white fw-bold me-2">ا</div>
-          <div class="flex-grow-1 mx-2">
-            <div class="fw-semibold">آية علاء</div>
-            <small class="text-muted">التصوير</small>
-          </div>
-          <span class="badge bg-success rounded-pill px-3">92%</span>
-        </li>
-        <li class="list-group-item d-flex align-items-center">
-          <div class="avatar-circle bg-primary text-white fw-bold me-2">إ</div>
-          <div class="flex-grow-1 mx-2">
-            <div class="fw-semibold">إسلام الطيار</div>
-            <small class="text-muted">التطوير</small>
-          </div>
-          <span class="badge bg-success rounded-pill px-3">86%</span>
-        </li>
-      </ul>
-    </div>
-  </div>
-
-  <div class="col-lg-3">
-    <div class="card shadow-sm h-100 border-0">
-      <div class="card-header bg-transparent border-0 fw-bold fs-5 text-blue">
-        👑 أفضل العملاء
-      </div>
-      <ul class="list-group list-group-flush p-0">
-        <li class="list-group-item d-flex align-items-center">
-          <div class="avatar-circle bg-primary text-white fw-bold me-2">JSM</div>
-          <div class="flex-grow-1 mx-2">
-            <div class="fw-semibold">الجمعية الشرعية</div>
-            <small class="text-muted">30 مشروع</small>
-          </div>
-          <span class="badge bg-primary rounded-pill px-3">+120K</span>
-        </li>
-        <li class="list-group-item d-flex align-items-center">
-          <div class="avatar-circle bg-primary text-white fw-bold me-2">CIU</div>
-          <div class="flex-grow-1 mx-2">
-            <div class="fw-semibold">الجامعة الكندية</div>
-            <small class="text-muted">20 مشروع</small>
-          </div>
-          <span class="badge bg-primary rounded-pill px-3">+85K</span>
-        </li>
-        <li class="list-group-item d-flex align-items-center">
-          <div class="avatar-circle bg-primary text-white fw-bold me-2">NVC</div>
-          <div class="flex-grow-1 mx-2">
-            <div class="fw-semibold">نوفي كلينيك</div>
-            <small class="text-muted">8 مشروع</small>
-          </div>
-          <span class="badge bg-primary rounded-pill px-3">+70K</span>
-        </li>
-        <li class="list-group-item d-flex align-items-center">
-          <div class="avatar-circle bg-primary text-white fw-bold me-2">MFH</div>
-          <div class="flex-grow-1 mx-2">
-            <div class="fw-semibold">مصنع الفهد</div>
-            <small class="text-muted">5 مشروع</small>
-          </div>
-          <span class="badge bg-primary rounded-pill px-3">+55K</span>
-        </li>
-        <li class="list-group-item d-flex align-items-center">
-          <div class="avatar-circle bg-primary text-white fw-bold me-2">ART</div>
-          <div class="flex-grow-1 mx-2">
-            <div class="fw-semibold">شركة عرب تيك</div>
-            <small class="text-muted">3 مشروع</small>
-          </div>
-          <span class="badge bg-primary rounded-pill px-3">+48K</span>
-        </li>
-      </ul>
-    </div>
-  </div>
-
-  <div class="col-lg-6">
-    <div class="card shadow-sm h-100 border-0">
-      <div class="card-header bg-transparent border-0 fw-bold fs-5 text-blue">
-        💡 التنبيهات المالية الذكية
-      </div>
-      <div class="card-body">
-        <div class="alert alert-warning d-flex align-items-center mb-3" role="alert">
-          <i class="bi bi-exclamation-triangle-fill fs-4 mx-2"></i>
-          <div>
-            انخفاض الأرباح في قسم التسويق بنسبة <b>15%</b> هذا الشهر.
-          </div>
+    <div class="col-lg-3">
+      <div class="card shadow-sm h-100 border-0">
+        <div class="card-header bg-transparent border-0 fw-bold fs-5 text-blue">
+          🌟 أفضل الموظفين
         </div>
-        <div class="alert alert-danger d-flex align-items-center mb-3" role="alert">
-          <i class="bi bi-graph-down-arrow fs-4 mx-2"></i>
-          <div>
-            ارتفاع المصروفات التشغيلية بنسبة <b>20%</b> مقارنة بالشهر الماضي.
-          </div>
-        </div>
-        <div class="alert alert-info d-flex align-items-center mb-3" role="alert">
-          <i class="bi bi-cash-coin fs-4 mx-2"></i>
-          <div>
-            تحسن التدفق النقدي بنسبة <b>10%</b> بفضل مشاريع الويب الجديدة.
-          </div>
-        </div>
-        <div class="alert alert-success d-flex align-items-center mb-3" role="alert">
-          <i class="bi bi-graph-up-arrow fs-4 mx-2"></i>
-          <div>
-            زيادة الأرباح الكلية بنسبة <b>8%</b> هذا الربع.
-          </div>
-        </div>
+        <ul class="list-group list-group-flush p-0">
+          <li class="list-group-item d-flex align-items-center">
+            <div class="avatar-circle bg-primary text-white fw-bold me-2">
+              ع
+            </div>
+            <div class="flex-grow-1 mx-2">
+              <div class="fw-semibold">عمر مجدالإسلام</div>
+              <small class="text-muted">التطوير</small>
+            </div>
+            <span class="badge bg-success rounded-pill px-3">99%</span>
+          </li>
+          <li class="list-group-item d-flex align-items-center">
+            <div class="avatar-circle bg-primary text-white fw-bold me-2">
+              س
+            </div>
+            <div class="flex-grow-1 mx-2">
+              <div class="fw-semibold">سارة محمود</div>
+              <small class="text-muted">التسويق</small>
+            </div>
+            <span class="badge bg-success rounded-pill px-3">95%</span>
+          </li>
+          <li class="list-group-item d-flex align-items-center">
+            <div class="avatar-circle bg-primary text-white fw-bold me-2">
+              ي
+            </div>
+            <div class="flex-grow-1 mx-2">
+              <div class="fw-semibold">يحيى موسى</div>
+              <small class="text-muted">التسويق</small>
+            </div>
+            <span class="badge bg-success rounded-pill px-3">95%</span>
+          </li>
+          <li class="list-group-item d-flex align-items-center">
+            <div class="avatar-circle bg-primary text-white fw-bold me-2">
+              ا
+            </div>
+            <div class="flex-grow-1 mx-2">
+              <div class="fw-semibold">آية علاء</div>
+              <small class="text-muted">التصوير</small>
+            </div>
+            <span class="badge bg-success rounded-pill px-3">92%</span>
+          </li>
+          <li class="list-group-item d-flex align-items-center">
+            <div class="avatar-circle bg-primary text-white fw-bold me-2">
+              إ
+            </div>
+            <div class="flex-grow-1 mx-2">
+              <div class="fw-semibold">إسلام الطيار</div>
+              <small class="text-muted">التطوير</small>
+            </div>
+            <span class="badge bg-success rounded-pill px-3">86%</span>
+          </li>
+        </ul>
       </div>
     </div>
+
+    <div class="col-lg-3">
+      <div class="card shadow-sm h-100 border-0">
+        <div class="card-header bg-transparent border-0 fw-bold fs-5 text-blue">
+          👑 أفضل العملاء
+        </div>
+        <ul class="list-group list-group-flush p-0">
+          <li class="list-group-item d-flex align-items-center">
+            <div class="avatar-circle bg-primary text-white fw-bold me-2">
+              JSM
+            </div>
+            <div class="flex-grow-1 mx-2">
+              <div class="fw-semibold">الجمعية الشرعية</div>
+              <small class="text-muted">30 مشروع</small>
+            </div>
+            <span class="badge bg-primary rounded-pill px-3">+120K</span>
+          </li>
+          <li class="list-group-item d-flex align-items-center">
+            <div class="avatar-circle bg-primary text-white fw-bold me-2">
+              CIU
+            </div>
+            <div class="flex-grow-1 mx-2">
+              <div class="fw-semibold">الجامعة الكندية</div>
+              <small class="text-muted">20 مشروع</small>
+            </div>
+            <span class="badge bg-primary rounded-pill px-3">+85K</span>
+          </li>
+          <li class="list-group-item d-flex align-items-center">
+            <div class="avatar-circle bg-primary text-white fw-bold me-2">
+              NVC
+            </div>
+            <div class="flex-grow-1 mx-2">
+              <div class="fw-semibold">نوفي كلينيك</div>
+              <small class="text-muted">8 مشروع</small>
+            </div>
+            <span class="badge bg-primary rounded-pill px-3">+70K</span>
+          </li>
+          <li class="list-group-item d-flex align-items-center">
+            <div class="avatar-circle bg-primary text-white fw-bold me-2">
+              MFH
+            </div>
+            <div class="flex-grow-1 mx-2">
+              <div class="fw-semibold">مصنع الفهد</div>
+              <small class="text-muted">5 مشروع</small>
+            </div>
+            <span class="badge bg-primary rounded-pill px-3">+55K</span>
+          </li>
+          <li class="list-group-item d-flex align-items-center">
+            <div class="avatar-circle bg-primary text-white fw-bold me-2">
+              ART
+            </div>
+            <div class="flex-grow-1 mx-2">
+              <div class="fw-semibold">شركة عرب تيك</div>
+              <small class="text-muted">3 مشروع</small>
+            </div>
+            <span class="badge bg-primary rounded-pill px-3">+48K</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="card shadow-sm h-100 border-0">
+        <div class="card-header bg-transparent border-0 fw-bold fs-5 text-blue">
+          💡 التنبيهات المالية الذكية
+        </div>
+        <div class="card-body">
+          <div
+            class="alert alert-warning d-flex align-items-center mb-3"
+            role="alert"
+          >
+            <i class="bi bi-exclamation-triangle-fill fs-4 mx-2"></i>
+            <div>انخفاض الأرباح في قسم التسويق بنسبة <b>15%</b> هذا الشهر.</div>
+          </div>
+          <div
+            class="alert alert-danger d-flex align-items-center mb-3"
+            role="alert"
+          >
+            <i class="bi bi-graph-down-arrow fs-4 mx-2"></i>
+            <div>
+              ارتفاع المصروفات التشغيلية بنسبة <b>20%</b> مقارنة بالشهر الماضي.
+            </div>
+          </div>
+          <div
+            class="alert alert-info d-flex align-items-center mb-3"
+            role="alert"
+          >
+            <i class="bi bi-cash-coin fs-4 mx-2"></i>
+            <div>
+              تحسن التدفق النقدي بنسبة <b>10%</b> بفضل مشاريع الويب الجديدة.
+            </div>
+          </div>
+          <div
+            class="alert alert-success d-flex align-items-center mb-3"
+            role="alert"
+          >
+            <i class="bi bi-graph-up-arrow fs-4 mx-2"></i>
+            <div>زيادة الأرباح الكلية بنسبة <b>8%</b> هذا الربع.</div>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
-
-</div>
-
 </div>

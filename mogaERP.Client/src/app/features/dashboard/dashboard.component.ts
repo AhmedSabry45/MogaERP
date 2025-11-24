@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { Chart } from 'angular-highcharts';
+import { DashboardService } from '../../core/services/dashboard.service';
 
 @Component({
   selector: 'app-dashboard',
@@ -17,6 +18,17 @@ export class DashboardComponent {
   revenuesByDeptChart!: Chart;
   clientGrowthChart!: Chart;
   profitBreakdownChart!: Chart;
+  ///
+  totalRevenues: number = 0;
+  totalExpenses: number = 0;
+  netProfit: number = 0;
+  revenueToExpenseRatio: string = '0 : 1';
+  totalProfitMargin: number = 0;
+  //Manufacturing Orders Count
+  manufacturingOrdersCount: number = 0;
+  //Customers Count
+  customersCount: number = 0;
+  clientGrowthData: number[] = [];
   //
   topClients = [
     {
@@ -65,16 +77,27 @@ export class DashboardComponent {
     { name: 'تطبيق XYZ', status: 'جاري' },
     { name: 'حملة تسويق 2025', status: 'مكتمل' },
   ];
+
+  constructor(private dashboardService: DashboardService) { }
   ngOnInit(): void {
     // this.renderFinancialChart();
     // this.renderProjectsChart();
-    this.renderCashFlowChart();
+    // this.renderCashFlowChart();
     this.renderExpenseBreakdownChart();
     this.renderRevenuesByDeptChart();
     this.renderClientGrowthChart();
-    this.renderProfitGrowthChart();
+    this.loadAndRenderProfitGrowthChart();
     this.renderReceivablePayableChart();
     this.renderProfitBreakdownChart();
+    //
+    this.loadTotalRevenues();
+    this.loadTotalExpenses();
+    this.loadNetProfit();
+    this.loadCashFlowData();
+    this.loadTotalProfitMargin()
+    this.loadManufacturingOrdersCount();
+    this.loadCustomersCount();
+    this.loadClientsGrowth();
   }
 
   // renderFinancialChart() {
@@ -182,22 +205,7 @@ export class DashboardComponent {
   //   });
   // }
 
-  renderCashFlowChart() {
-    const categories = [
-      'يناير',
-      'فبراير',
-      'مارس',
-      'أبريل',
-      'مايو',
-      'يونيو',
-      'يوليو',
-      'أغسطس',
-      'سبتمبر',
-    ];
-
-    const incomeData = [45, 50, 60, 75, 85, 70, 60, 65, 72];
-    const expenseData = [30, 35, 45, 55, 65, 60, 55, 58, 60];
-
+  renderCashFlowChart(months: string[], incomes: number[], expenses: number[]) {
     const primaryColor = getComputedStyle(document.documentElement)
       .getPropertyValue('--main-color')
       .trim();
@@ -211,60 +219,25 @@ export class DashboardComponent {
         backgroundColor: 'transparent',
         style: { fontFamily: 'Tajawal' },
       },
-      accessibility: { enabled: false },
       title: {
         text: 'تحليل التدفق النقدي',
-        style: {
-          color: 'var(--text-color-2)',
-          fontSize: '22px',
-          fontWeight: 'bold',
-        },
+        style: { color: 'var(--text-color-2)', fontSize: '22px', fontWeight: 'bold' },
       },
       xAxis: {
-        categories: categories,
+        categories: months,
         labels: { style: { color: '#ccc', fontSize: '13px' } },
-        gridLineWidth: 0,
       },
       yAxis: {
         title: { text: 'القيمة (بالألف)', style: { color: '#999' } },
         labels: { style: { color: '#ccc', fontSize: '12px' } },
-        gridLineColor: '#2E2E3A',
       },
-      tooltip: {
-        shared: true,
-        backgroundColor: '#1E1E2D',
-        borderColor: secondaryColor,
-        borderRadius: 10,
-        style: { color: '#fff', fontSize: '13px' },
-        pointFormat:
-          '<span style="color:{series.color}">●</span> {series.name}: <b>{point.y}</b><br/>',
-      },
-      plotOptions: {
-        areaspline: {
-          fillOpacity: 0.4,
-          marker: { radius: 4 },
-          lineWidth: 2,
-        },
-      },
+      tooltip: { shared: true, backgroundColor: '#1E1E2D', borderRadius: 10, style: { color: '#fff', fontSize: '13px' } },
+      plotOptions: { areaspline: { fillOpacity: 0.4, marker: { radius: 4 }, lineWidth: 2 } },
       series: [
-        {
-          name: 'الإيرادات',
-          data: incomeData,
-          type: 'areaspline',
-          color: primaryColor,
-        },
-        {
-          name: 'المصروفات',
-          data: expenseData,
-          type: 'areaspline',
-          color: secondaryColor,
-        },
+        { name: 'الإيرادات', data: incomes, type: 'areaspline', color: primaryColor },
+        { name: 'المصروفات', data: expenses.map(e => Math.abs(e)), type: 'areaspline', color: secondaryColor },
       ],
-      legend: {
-        align: 'center',
-        verticalAlign: 'bottom',
-        itemStyle: { color: '#ddd', fontSize: '13px' },
-      },
+      legend: { align: 'center', verticalAlign: 'bottom', itemStyle: { color: '#ddd', fontSize: '13px' } },
       credits: { enabled: false },
     });
   }
@@ -551,86 +524,50 @@ export class DashboardComponent {
         {
           name: 'عدد العملاء',
           type: 'area',
-          data: [10, 15, 15, 18, 25, 25, 25, 25, 22],
+          data: this.clientGrowthData,
           color: '#FAA21A',
         },
       ],
       credits: { enabled: false },
     });
   }
-  renderProfitGrowthChart() {
-    const mainColor = getComputedStyle(document.documentElement)
-      .getPropertyValue('--main-color')
-      .trim();
-    const secondColor = getComputedStyle(document.documentElement)
-      .getPropertyValue('--second-color')
-      .trim();
+  loadAndRenderProfitGrowthChart() {
 
-    const months = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو'];
-    const growthRates = [5, 8, 4, 10, 12, 7];
+    this.dashboardService.getMonthlyCashFlow().subscribe({
+      next: (cashFlow: any) => {
+        const months = cashFlow.months;
 
-    this.profitGrowthChart = new Chart({
-      chart: {
-        type: 'line',
-        backgroundColor: 'transparent',
-        style: { fontFamily: 'Tajawal' },
-      },
-      title: {
-        text: 'معدل النمو الشهري للأرباح',
-        style: {
-          color: 'var(--text-color-2)',
-          fontSize: '22px',
-          fontWeight: 'bold',
-        },
-      },
-      accessibility: { enabled: false },
-      xAxis: {
-        categories: months,
-        labels: { style: { color: '#ccc', fontSize: '13px' } },
-        lineColor: '#2E2E3A',
-      },
-      yAxis: {
-        title: { text: 'النسبة %', style: { color: '#999' } },
-        labels: { style: { color: '#ccc', fontSize: '12px' } },
-        gridLineColor: '#2E2E3A',
-      },
-      tooltip: {
-        backgroundColor: '#1E1E2D',
-        borderColor: secondColor,
-        borderRadius: 10,
-        style: { color: '#fff', fontSize: '13px' },
-        headerFormat: '<span style="font-size:13px">{point.key}</span><br/>',
-        pointFormat:
-          '<span style="color:{series.color}">●</span> {series.name}: <b>{point.y:.1f}%</b><br/>',
-        shared: true,
-        useHTML: true,
-      },
-      plotOptions: {
-        line: {
-          marker: { symbol: 'circle', radius: 4 },
-          dataLabels: {
-            enabled: true,
-            format: '{point.y:.1f}%',
-            style: { color: '#ddd', fontSize: '12px', textOutline: 'none' },
+        this.dashboardService.getMonthlyProfitGrowth().subscribe({
+          next: (growthData: any) => {
+            const growthRates = growthData.growthRates;
+
+            const mainColor = getComputedStyle(document.documentElement)
+              .getPropertyValue('--main-color')
+              .trim();
+            const secondColor = getComputedStyle(document.documentElement)
+              .getPropertyValue('--second-color')
+              .trim();
+
+            this.profitGrowthChart = new Chart({
+              chart: { type: 'line', backgroundColor: 'transparent', style: { fontFamily: 'Tajawal' } },
+              title: { text: 'معدل النمو الشهري للأرباح', style: { color: 'var(--text-color-2)', fontSize: '22px', fontWeight: 'bold' } },
+              accessibility: { enabled: false },
+              xAxis: { categories: months, labels: { style: { color: '#ccc', fontSize: '13px' } }, lineColor: '#2E2E3A' },
+              yAxis: { title: { text: 'النسبة %', style: { color: '#999' } }, labels: { style: { color: '#ccc', fontSize: '12px' } }, gridLineColor: '#2E2E3A' },
+              tooltip: { backgroundColor: '#1E1E2D', borderColor: secondColor, borderRadius: 10, style: { color: '#fff', fontSize: '13px' }, headerFormat: '<span style="font-size:13px">{point.key}</span><br/>', pointFormat: '<span style="color:{series.color}">●</span> {series.name}: <b>{point.y:.1f}%</b><br/>', shared: true, useHTML: true },
+              plotOptions: { line: { marker: { symbol: 'circle', radius: 4 }, dataLabels: { enabled: true, format: '{point.y:.1f}%', style: { color: '#ddd', fontSize: '12px', textOutline: 'none' } } } },
+              series: [{ name: 'معدل النمو', type: 'line', data: growthRates, color: mainColor }],
+              legend: { align: 'center', verticalAlign: 'bottom', itemStyle: { color: '#ccc', fontSize: '13px' } },
+              credits: { enabled: false },
+            });
           },
-        },
+          error: (err) => console.error('Error fetching monthly profit growth', err)
+        });
       },
-      series: [
-        {
-          name: 'معدل النمو',
-          type: 'line',
-          data: growthRates,
-          color: mainColor,
-        },
-      ],
-      legend: {
-        align: 'center',
-        verticalAlign: 'bottom',
-        itemStyle: { color: '#ccc', fontSize: '13px' },
-      },
-      credits: { enabled: false },
+      error: (err) => console.error('Error fetching monthly cash flow', err)
     });
   }
+
   renderReceivablePayableChart() {
     const mainColor = getComputedStyle(document.documentElement)
       .getPropertyValue('--main-color')
@@ -798,4 +735,144 @@ export class DashboardComponent {
       credits: { enabled: false },
     });
   }
+
+  loadTotalRevenues() {
+    this.dashboardService.getTotalRevenues().subscribe({
+      next: (res: any) => {
+        if (res.isSuccess) {
+          this.totalRevenues = res.totalRevenues;
+          this.updateRevenueToExpenseRatio();
+          console.log('Total Revenues:', this.totalRevenues);
+          console.log(res);
+        } else {
+          console.log(res.message);
+        }
+      },
+      error: (err: any) => {
+        console.error('Error loading total revenues', err);
+      },
+    });
+  }
+  loadTotalExpenses() {
+    this.dashboardService.getTotalExpenses().subscribe({
+      next: (res: any) => {
+        if (res.isSuccess) {
+          this.totalExpenses = res.totalExpenses;
+          this.updateRevenueToExpenseRatio();
+          console.log('Total Expenses:', this.totalExpenses);
+          console.log(res);
+        } else {
+          console.log(res.message);
+        }
+      },
+      error: (err: any) => {
+        console.error('Error loading total expenses', err);
+      },
+    });
+  }
+
+  loadNetProfit() {
+    this.dashboardService.getNetProfit().subscribe({
+      next: (res: any) => {
+        if (res.isSuccess) {
+          this.netProfit = res.netProfit;
+          console.log('Net Profit:', this.netProfit);
+          console.log(res);
+        } else {
+          console.log(res.message);
+        }
+      },
+      error: (err: any) => {
+        console.error('Error loading net profit', err);
+      },
+    });
+  }
+
+  updateRevenueToExpenseRatio() {
+    if (this.totalExpenses > 0) {
+      const ratio = this.totalRevenues / this.totalExpenses;
+      this.revenueToExpenseRatio = ratio.toFixed(1) + ' : 1';
+    } else {
+      this.revenueToExpenseRatio = '∞ : 1';
+    }
+  }
+
+  loadCashFlowData() {
+    this.dashboardService.getMonthlyCashFlow().subscribe({
+      next: (res) => {
+        this.renderCashFlowChart(res.months, res.incomes, res.expenses);
+      },
+      error: (err) => {
+        console.error('Failed to load cash flow', err);
+      },
+    });
+  }
+
+  //هامش الربح
+  loadTotalProfitMargin() {
+    this.dashboardService.getTotalProfitMargin().subscribe({
+      next: (res: any) => {
+        if (res.isSuccess) {
+          this.totalProfitMargin = res.profitMargin;
+          console.log('Total Profit Margin:', this.totalProfitMargin);
+        } else {
+          console.log(res.message);
+        }
+      },
+      error: (err: any) => {
+        console.error('Error loading total profit margin', err);
+      },
+    });
+  }
+
+
+  // ===================================================== Manufacturing Orders Count ===============================================================
+  loadManufacturingOrdersCount() {
+    this.dashboardService.getManufacturingOrdersCount().subscribe({
+      next: (res: any) => {
+        if (res.isSuccess) {
+          this.manufacturingOrdersCount = res.count;
+          console.log('Manufacturing Orders Count:', this.manufacturingOrdersCount);
+          console.log(res);
+        } else {
+          console.log(res.message);
+        }
+      },
+      error: (err: any) => {
+        console.error('Error loading manufacturing orders count', err);
+      },
+    });
+  }
+
+
+  // ===================================================== Manufacturing Orders Count ===============================================================
+
+  loadCustomersCount() {
+    this.dashboardService.getCustomersCount().subscribe({
+      next: (res: any) => {
+        if (res.isSuccess) {
+          this.customersCount = res.count;
+          console.log('Customers Count:', this.customersCount);
+          console.log(res);
+        } else {
+          console.log(res.message);
+        }
+      },
+      error: (err: any) => {
+        console.error('Error loading customers count', err);
+      },
+    });
+  }
+  loadClientsGrowth() {
+    this.dashboardService.getMonthlyCustomersGrowth().subscribe({
+      next: (res: any) => {
+        if (res.isSuccess) {
+          this.clientGrowthData = res.growth;
+          this.renderClientGrowthChart();
+        }
+      }
+    });
+  }
+
+
 }
