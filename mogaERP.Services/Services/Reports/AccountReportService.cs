@@ -339,7 +339,8 @@ public class AccountReportService(IUnitOfWork unitOfWork, ILogger<AccountReportS
             var details = await _unitOfWork.Repository<DailyRestrictionDetail>()
                 .Query(x => x.DailyRestriction.RestrictionDate >= fromDate &&
                             x.DailyRestriction.RestrictionDate <= toDate &&
-                            (x.Account.AccountNumber.StartsWith("3") || x.Account.AccountNumber.StartsWith("4")))
+                            (x.Account.AccountNumber.StartsWith("3") || x.Account.AccountNumber.StartsWith("4"))
+                            && !x.Account.IsParent)
                 .Include(x => x.Account)
                 .Include(x => x.DailyRestriction)
                 .ToListAsync(cancellationToken);

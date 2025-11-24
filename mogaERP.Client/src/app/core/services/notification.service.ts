@@ -9,6 +9,7 @@ export class NotificationsService {
   private hubUrl = 'https://moga-erp.runasp.net/hubs/notifications';
 
   private hubConnection!: signalR.HubConnection;
+  private connectionStarted = false;
 
   notifications$ = new BehaviorSubject<any[]>([]);
   unreadCount$ = new BehaviorSubject<number>(0);
@@ -20,42 +21,113 @@ export class NotificationsService {
 
   constructor(private http: HttpClient, private ngZone: NgZone) {}
 
-  startConnection(): void {
+  async startConnection(): Promise<void> {
+    if (
+      this.connectionStarted &&
+      this.hubConnection?.state === signalR.HubConnectionState.Connected
+    ) {
+      return;
+    }
+
+    const userId = sessionStorage.getItem('userId');
+    if (!userId) {
+      console.error('User ID not found');
+      return;
+    }
+
+    console.log('🟡 Starting connection for user:', userId);
+
     this.hubConnection = new signalR.HubConnectionBuilder()
-      .withUrl(this.hubUrl + '?userId=' + sessionStorage.getItem('userId'))
-      .withAutomaticReconnect()
+      .withUrl(`${this.hubUrl}?userId=${userId}`, {
+        skipNegotiation: false,
+        transport: signalR.HttpTransportType.WebSockets,
+      })
+      .withAutomaticReconnect([0, 2000, 5000, 10000, 30000])
+      .configureLogging(signalR.LogLevel.Information)
       .build();
 
-    this.hubConnection
-      .start()
-      .then(() => {
-        console.log('SignalR Connected');
-        this.registerHubListeners();
+    this.setupHubListeners();
+
+    try {
+      await this.hubConnection.start();
+      this.connectionStarted = true;
+
+      this.ngZone.run(() => {
+        console.log(
+          'SignalR Connected - ConnectionId:',
+          this.hubConnection.connectionId
+        );
+        this.joinUserGroup(userId);
         this.loadInitialData();
-      })
-      .catch((err) => console.error('SignalR Connection Error:', err));
+      });
+    } catch (err) {
+      this.ngZone.run(() => {
+        console.error('Connection failed:', err);
+        this.connectionStarted = false;
+      });
+    }
   }
 
-  private registerHubListeners(): void {
+  private async joinUserGroup(userId: string): Promise<void> {
+    try {
+      await this.hubConnection.invoke('JoinUserGroup', userId);
+      console.log(`User ${userId} joined group successfully`);
+    } catch (err) {
+      console.error('Failed to join group:', err);
+    }
+  }
+
+  private setupHubListeners(): void {
     this.hubConnection.on('ReceiveNotification', (notification) => {
       this.ngZone.run(() => {
-        const current = this.notifications$.value;
-        this.notifications$.next([notification, ...current]);
-        this.unreadCount$.next(this.unreadCount$.value + 1);
-
-        this.sound.currentTime = 0;
-        this.sound.play().catch(() => {});
-
-        if (document.hidden) this.startTitleBlink();
+        console.log('🔔 REAL-TIME: New notification received:', notification);
+        this.handleNewNotification(notification);
       });
     });
 
     this.hubConnection.on('UnreadCountUpdated', (count: number) => {
       this.ngZone.run(() => {
-        console.log('Unread Count Updated', count);
+        console.log(' REAL-TIME: Unread count updated:', count);
         this.unreadCount$.next(count);
       });
     });
+
+    this.hubConnection.onclose((error) => {
+      this.ngZone.run(() => {
+        console.log('Connection closed');
+        this.connectionStarted = false;
+      });
+    });
+
+    this.hubConnection.onreconnected((connectionId) => {
+      this.ngZone.run(() => {
+        console.log(' Reconnected:', connectionId);
+        this.connectionStarted = true;
+        const userId = sessionStorage.getItem('userId');
+        if (userId) this.joinUserGroup(userId);
+      });
+    });
+  }
+
+  private handleNewNotification(notification: any): void {
+    const current = this.notifications$.value;
+    this.notifications$.next([notification, ...current]);
+
+    this.unreadCount$.next(this.unreadCount$.value + 1);
+
+    this.playNotificationSound();
+    if (document.hidden) {
+      this.startTitleBlink();
+    }
+  }
+
+  private playNotificationSound(): void {
+    try {
+      this.sound.currentTime = 0;
+      this.sound.play().catch((e) => console.log('🔇 Sound play failed:', e));
+    } catch (e) {
+      console.log('🔇 Sound error:', e);
+    }
   }
 
   private loadInitialData(): void {
@@ -63,7 +135,7 @@ export class NotificationsService {
     this.loadUnreadCount();
   }
 
-  loadNotifications(page = 1, pageSize = 4): void {
+  loadNotifications(page = 1, pageSize = 16): void {
     this.http
       .get<any>(`${this.apiUrl}?page=${page}&pageSize=${pageSize}`)
       .subscribe({
@@ -142,6 +214,14 @@ export class NotificationsService {
     if (this.soundInterval) {
       clearInterval(this.soundInterval);
       this.soundInterval = null;
+    }
+  }
+  stopConnection(): void {
+    if (this.hubConnection) {
+      this.hubConnection.stop().then(() => {
+        console.log('SignalR connection stopped');
+        this.connectionStarted = false;
+      });
     }
   }
 }

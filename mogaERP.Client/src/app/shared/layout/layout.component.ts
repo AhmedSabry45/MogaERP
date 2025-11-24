@@ -3,16 +3,19 @@ import {
   ElementRef,
   EventEmitter,
   HostListener,
+  OnDestroy,
+  OnInit,
   Output,
   ViewChild,
 } from '@angular/core';
 import { Router, NavigationEnd } from '@angular/router';
-import { filter } from 'rxjs';
+import { filter, Subject, takeUntil } from 'rxjs';
 import { MenuService } from '../../core/services/menu.service';
 import { HrService } from '../../core/services/hr.service';
 import { environment } from '../../../env/environment';
 import { animate, style, transition, trigger } from '@angular/animations';
 import { NotificationsService } from '../../core/services/notification.service';
+declare var bootstrap: any;
 
 @Component({
   selector: 'app-layout',
@@ -36,7 +39,7 @@ import { NotificationsService } from '../../core/services/notification.service';
     ]),
   ],
 })
-export class LayoutComponent {
+export class LayoutComponent implements OnInit, OnDestroy {
   userId!: string;
   userName!: string;
   userData!: any;
@@ -53,6 +56,7 @@ export class LayoutComponent {
   RoleName: string | null = null;
   @Output() sidebarToggled = new EventEmitter<boolean>();
   @ViewChild('notificationWrapper') notificationWrapper!: ElementRef;
+  private destroy$ = new Subject<void>();
   // allNotifications = [
   //   { text: 'طلب جديد من عميل: أحمد محمد', time: 'منذ 5 دقائق' },
   //   { text: 'تمت الموافقة على الفاتورة رقم #1023', time: 'منذ ساعة' },
@@ -86,31 +90,51 @@ export class LayoutComponent {
   ngOnInit() {
     this.RoleName = sessionStorage.getItem('role');
     this.setCurrentDate();
+
     this.router.events.subscribe((event) => {});
     this.router.events
       .pipe(filter((event) => event instanceof NavigationEnd))
       .subscribe(() => {
         this.setActiveMenuBasedOnRoute();
       });
-    this.setActiveMenuBasedOnRoute();
-    // Notifications Calls
-    this.notificationsService.startConnection();
-    this.notificationsService.unreadCount$.subscribe((count) => {
-      this.unreadCount = count;
-    });
 
-    this.notificationsService.notifications$.subscribe((list) => {
-      this.notifications = list;
-      this.allNotifications = list;
-    });
-    // document.addEventListener(
-    //   'click',
-    //   () => {
-    //     this.notificationsService.enableSound();
-    //   },
-    //   { once: true }
-    // );
+    this.setActiveMenuBasedOnRoute();
+    this.initializeNotifications();
   }
+
+  private initializeNotifications(): void {
+    setTimeout(() => {
+      const userId = sessionStorage.getItem('userId');
+      if (!userId) {
+        console.error('❌ User ID not found in sessionStorage');
+        return;
+      }
+
+      console.log('🔵 Initializing notifications for user:', userId);
+
+      this.notificationsService.startConnection();
+
+      this.notificationsService.unreadCount$
+        .pipe(takeUntil(this.destroy$))
+        .subscribe((count) => {
+          console.log('🔵 Unread count updated in UI:', count);
+          this.unreadCount = count;
+        });
+
+      this.notificationsService.notifications$
+        .pipe(takeUntil(this.destroy$))
+        .subscribe((list) => {
+          console.log(
+            '🔵 Notifications list updated in UI:',
+            list.length,
+            'items'
+          );
+          this.notifications = list;
+          this.allNotifications = list;
+        });
+    }, 100);
+  }
+
   openNotification(n: any) {
     if (!n.isRead) {
       this.notificationsService.markAsRead(n.id);
@@ -323,8 +347,10 @@ export class LayoutComponent {
   }
 
   openAllNotifications() {
-    this.showAllModal = true;
-    this.showNotifications = false;
+    const modal = new bootstrap.Modal(
+      document.getElementById('notificationModal')!
+    );
+    modal.show();
   }
 
   closeAllModal() {
@@ -340,5 +366,10 @@ export class LayoutComponent {
     ) {
       this.showNotifications = false;
     }
+  }
+  ngOnDestroy() {
+    this.destroy$.next();
+    this.destroy$.complete();
+    this.notificationsService.stopConnection();
   }
 }
