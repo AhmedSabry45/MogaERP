@@ -312,5 +312,38 @@ public class ReportsController(
 
         return Ok(result);
     }
+
+    [HttpGet("manufacturing-order-cost")]
+    public async Task<IActionResult> GetManufacturingOrdersCostReport(
+    [FromQuery] GetManufacturingOrderCostReportRequest request,
+    CancellationToken cancellationToken)
+    {
+        var result = await _manufacturingReportService
+            .GetManufacturingOrdersCostReportAsync(request, cancellationToken);
+
+        return Ok(result);
+    }
+
+    [HttpGet("material-usage-cost")]
+    public async Task<IActionResult> GetMaterialUsageReport(
+    [FromQuery] GetManufacturingOrderMaterialReportRequest request,
+    CancellationToken cancellationToken)
+    {
+        var result = await _manufacturingReportService
+            .GetMaterialUsageReportAsync(request, cancellationToken);
+
+        return Ok(result);
+    }
+
+    [HttpGet("material-loss")]
+    public async Task<IActionResult> GetMaterialLossReportAsync(
+    [FromQuery] GetMaterialLossReportRequest request,
+    CancellationToken cancellationToken)
+    {
+        var result = await _manufacturingReportService
+            .GetMaterialLossReportAsync(request, cancellationToken);
+
+        return Ok(result);
+    }
 }
 

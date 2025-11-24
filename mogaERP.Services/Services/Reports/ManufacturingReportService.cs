@@ -225,69 +225,363 @@ public class ManufacturingReportService(IUnitOfWork unitOfWork, ILogger<Manufact
             var toDate = request.ToDate?.Date.AddDays(1).AddTicks(-1) ?? DateTime.MaxValue;
 
             var orders = await _unitOfWork.Repository<ManufacturingOrder>()
-                .Query(x => (x.PlannedStartDate >= fromDate && x.PlannedEndDate <= toDate))
+                .Query(x => x.PlannedStartDate >= fromDate && x.PlannedEndDate <= toDate)
                 .Include(x => x.Product)
                 .Include(x => x.Operations)
                 .Include(x => x.ManufacturingOrderItems)
                 .ToListAsync(cancellationToken);
 
-            var report = orders.Select(mo =>
+            var report = new List<OperationsReportResult>();
+
+            foreach (var mo in orders)
             {
-                decimal quantityProduced = mo.ManufacturingOrderItems.Sum(i => i.QuantityEffective);
+                decimal quantityPlanned = mo.RequiredQuantity;
+                decimal quantityProduced = mo.ProducedQuantity ?? mo.ManufacturingOrderItems.Sum(i => (decimal?)i.QuantityEffective ?? 0m);
 
-                var ops = mo.Operations.OrderBy(o => o.Sequence).Select(o =>
+                var ops = mo.Operations
+                    .OrderBy(o => o.Sequence)
+                    .Select(o =>
+                    {
+                        double? actualHours = null;
+                        if (o.StartedAt.HasValue && o.EndedAt.HasValue)
+                        {
+                            var diff = (o.EndedAt.Value - o.StartedAt.Value).TotalHours;
+                            if (diff > 0) actualHours = diff;
+                        }
+
+                        double? expectedHours = o.ExpectedHours;
+
+                        decimal completion = o.Status switch
+                        {
+                            ManufacturingOperationStatus.Completed => 100m,
+                            ManufacturingOperationStatus.InProgress => 50m,
+                            _ => 0m
+                        };
+
+                        decimal? efficiency = null;
+                        if (expectedHours.HasValue && actualHours.HasValue && actualHours.Value > 0)
+                        {
+                            efficiency = Math.Round((decimal)expectedHours.Value / (decimal)actualHours.Value * 100m, 3);
+                        }
+
+                        decimal? actualHoursPerUnit = null;
+                        decimal? expectedHoursPerUnit = null;
+                        if (quantityProduced > 0)
+                        {
+                            if (actualHours.HasValue) actualHoursPerUnit = Math.Round((decimal)actualHours.Value / quantityProduced, 6);
+                            if (expectedHours.HasValue) expectedHoursPerUnit = Math.Round((decimal)expectedHours.Value / quantityProduced, 6);
+                        }
+
+                        bool isZeroActual = actualHours.HasValue && actualHours.Value <= 0.000001;
+                        bool isSuspiciouslyHighEfficiency = efficiency.HasValue && efficiency.Value > 1000m;
+                        bool isMissingTimes = !(o.StartedAt.HasValue && o.EndedAt.HasValue);
+
+                        return new OperationDetail
+                        {
+                            OperationName = o.OperationName,
+                            Sequence = o.Sequence,
+                            ExpectedHours = expectedHours,
+                            ActualHours = actualHours,
+                            ExpectedHoursPerUnit = expectedHoursPerUnit,
+                            ActualHoursPerUnit = actualHoursPerUnit,
+                            StartedAt = o.StartedAt,
+                            EndedAt = o.EndedAt,
+                            Status = o.Status.ToString(),
+                            CompletionPercentage = completion,
+                            EfficiencyPercentage = efficiency ?? 0m,
+                            Flags = new OperationFlags
+                            {
+                                IsMissingTimes = isMissingTimes,
+                                IsZeroActualHours = isZeroActual,
+                                IsHighEfficiency = isSuspiciouslyHighEfficiency
+                            }
+                        };
+                    })
+                    .ToList();
+
+                double totalExpectedHoursDouble = mo.Operations.Where(o => o.ExpectedHours.HasValue).Sum(o => o.ExpectedHours!.Value);
+                double totalActualHoursDouble = mo.Operations
+                    .Select(o =>
+                        (o.StartedAt.HasValue && o.EndedAt.HasValue)
+                            ? (o.EndedAt.Value - o.StartedAt.Value).TotalHours
+                            : 0d)
+                    .Sum();
+
+                decimal totalExpectedHours = Math.Round((decimal)totalExpectedHoursDouble, 6);
+                decimal totalActualHours = Math.Round((decimal)totalActualHoursDouble, 6);
+
+                decimal overallEfficiencyPercentage = 0m;
+                if (totalActualHours > 0)
+                    overallEfficiencyPercentage = Math.Round(totalExpectedHours / totalActualHours * 100m, 3);
+
+                int opsCount = mo.Operations.Count;
+                int opsCompleted = mo.Operations.Count(o => o.Status == ManufacturingOperationStatus.Completed);
+                decimal progressPercentage = opsCount == 0 ? 0m : Math.Round((decimal)opsCompleted / opsCount * 100m, 2);
+
+                bool isDelayed = false;
+                if (mo.PlannedEndDate != default && mo.ActualEndDate.HasValue)
                 {
-                    double? actualHours = null;
-                    if (o.StartedAt.HasValue && o.EndedAt.HasValue)
-                        actualHours = (o.EndedAt.Value - o.StartedAt.Value).TotalHours;
+                    isDelayed = mo.ActualEndDate.Value > mo.PlannedEndDate;
+                }
 
-                    decimal completion = o.Status switch
-                    {
-                        ManufacturingOperationStatus.Completed => 100m,
-                        ManufacturingOperationStatus.InProgress => 50m,
-                        _ => 0m
-                    };
+                var actualDurations = mo.Operations
+                    .Where(o => o.StartedAt.HasValue && o.EndedAt.HasValue)
+                    .Select(o => (o.EndedAt.Value - o.StartedAt.Value).TotalHours)
+                    .Where(d => d > 0)
+                    .ToList();
 
-                    decimal efficiency = 0m;
-                    if (actualHours.HasValue && o.ExpectedHours.HasValue && o.ExpectedHours > 0)
-                        efficiency = (decimal)o.ExpectedHours.Value / (decimal)actualHours.Value * 100;
+                double avgActualHours = actualDurations.Any() ? actualDurations.Average() : 0d;
+                double stdDevActualHours = 0d;
+                if (actualDurations.Count > 1)
+                {
+                    var avg = avgActualHours;
+                    stdDevActualHours = Math.Sqrt(actualDurations.Select(d => Math.Pow(d - avg, 2)).Sum() / (actualDurations.Count - 1));
+                }
 
-                    return new OperationDetail
-                    {
-                        OperationName = o.OperationName,
-                        Sequence = o.Sequence,
-                        ExpectedHours = o.ExpectedHours,
-                        ActualHours = actualHours,
-                        StartedAt = o.StartedAt,
-                        EndedAt = o.EndedAt,
-                        Status = o.Status.ToString(),
-                        CompletionPercentage = completion,
-                        EfficiencyPercentage = efficiency,
-                        Notes = ""
-                    };
-                }).ToList();
-
-                return new OperationsReportResult
+                var orderResult = new OperationsReportResult
                 {
                     OrderNumber = mo.OrderNumber,
-                    ProductName = mo.Product.ProductName,
-                    QuantityPlanned = mo.RequiredQuantity,
-                    QuantityProduced = mo.ProducedQuantity ?? 0,
+                    ProductName = mo.Product?.ProductName ?? string.Empty,
+                    QuantityPlanned = quantityPlanned,
+                    QuantityProduced = quantityProduced,
                     PlannedStartDate = mo.PlannedStartDate,
                     PlannedEndDate = mo.PlannedEndDate,
                     ActualStartDate = mo.ActualStartDate,
                     ActualEndDate = mo.ActualEndDate,
                     CurrentOperationName = mo.CurrentOperationName,
-                    Operations = ops
+                    Operations = ops,
+                    Summary = new OperationsSummary
+                    {
+                        TotalExpectedHours = totalExpectedHours,
+                        TotalActualHours = totalActualHours,
+                        OverallEfficiencyPercentage = overallEfficiencyPercentage,
+                        ProgressPercentage = progressPercentage,
+                        IsDelayed = isDelayed,
+                        AverageOperationHours = Math.Round((decimal)avgActualHours, 6),
+                        StdDevOperationHours = Math.Round((decimal)stdDevActualHours, 6),
+                        OpsCount = opsCount,
+                        OpsCompleted = opsCompleted
+                    }
                 };
-            }).ToList();
+
+                report.Add(orderResult);
+            }
 
             return ApiResponse<List<OperationsReportResult>>.Success(AppErrors.Success, report);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Failed to generate operations report");
+            _logger.LogError(ex, "Failed to generate operations report: {Message}", ex.Message);
             return ApiResponse<List<OperationsReportResult>>.Failure(AppErrors.TransactionFailed);
+        }
+    }
+
+    public async Task<ApiResponse<List<ManufacturingOrderCostReportResult>>> GetManufacturingOrdersCostReportAsync(
+    GetManufacturingOrderCostReportRequest request,
+    CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var fromDate = request.FromDate?.Date ?? DateTime.MinValue;
+            var toDate = request.ToDate?.Date.AddDays(1).AddTicks(-1) ?? DateTime.MaxValue;
+
+            var orders = await _unitOfWork.Repository<ManufacturingOrder>()
+                .Query(x => x.PlannedStartDate >= fromDate && x.PlannedEndDate <= toDate)
+                .Include(x => x.Product)
+                .Include(x => x.ManufacturingOrderItems)
+                    .ThenInclude(moi => moi.Item)
+                .Include(x => x.Operations)
+                .ToListAsync(cancellationToken);
+
+            var result = new List<ManufacturingOrderCostReportResult>();
+
+            foreach (var mo in orders)
+            {
+                var itemsReport = mo.ManufacturingOrderItems.Select(i =>
+                {
+                    var effectiveQty = i.QuantityEffective;
+                    var totalCost = effectiveQty * i.Item.Cost;
+
+                    return new ManufacturingOrderItemCostReport
+                    {
+                        ItemName = i.Item.Name,
+                        QuantityRequired = i.QuantityRequired,
+                        EffectiveQuantity = effectiveQty,
+                        UnitCost = i.Item.Cost,
+                        TotalCost = Math.Round(totalCost, 2)
+                    };
+                }).ToList();
+
+                var totalMaterialCost = itemsReport.Sum(i => i.TotalCost);
+
+                var operationsReport = mo.Operations.Select(op =>
+                {
+                    double actualHours = 0;
+                    if (op.StartedAt.HasValue && op.EndedAt.HasValue)
+                        actualHours = (op.EndedAt.Value - op.StartedAt.Value).TotalHours;
+
+                    return new ManufacturingOrderOperationCostReport
+                    {
+                        OperationName = op.OperationName,
+                        ExpectedHours = op.ExpectedHours ?? 0,
+                        ActualHours = Math.Round(actualHours, 2),
+                        LaborCost = Math.Round((decimal)actualHours * mo.LaborCost, 2),
+                        Status = op.Status.ToString()
+                    };
+                }).ToList();
+
+                var totalLaborCost = operationsReport.Sum(o => o.LaborCost);
+
+                var report = new ManufacturingOrderCostReportResult
+                {
+                    OrderNumber = mo.OrderNumber,
+                    ProductName = mo.Product?.ProductName ?? string.Empty,
+                    QuantityPlanned = mo.RequiredQuantity,
+                    QuantityProduced = mo.ProducedQuantity ?? 0,
+                    TotalMaterialCost = totalMaterialCost,
+                    TotalLaborCost = totalLaborCost,
+                    TotalOperatingExpenses = mo.OperatingExpenses,
+                    Items = itemsReport,
+                    Operations = operationsReport
+                };
+
+                result.Add(report);
+            }
+
+            return ApiResponse<List<ManufacturingOrderCostReportResult>>.Success(AppErrors.Success, result);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to generate manufacturing orders cost report from {FromDate} to {ToDate}", request.FromDate, request.ToDate);
+            return ApiResponse<List<ManufacturingOrderCostReportResult>>.Failure(AppErrors.TransactionFailed);
+        }
+    }
+
+    public async Task<ApiResponse<List<ManufacturingOrderMaterialReportResult>>> GetMaterialUsageReportAsync(GetManufacturingOrderMaterialReportRequest request ,
+    CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var start = request.FromDate?.Date ?? DateTime.MinValue;
+            var end = request.ToDate?.Date.AddDays(1).AddTicks(-1) ?? DateTime.MaxValue;
+
+            var orders = await _unitOfWork.Repository<ManufacturingOrder>()
+                .Query(x => x.PlannedStartDate >= start && x.PlannedEndDate <= end)
+                .Include(x => x.Product)
+                .Include(x => x.ManufacturingOrderItems)
+                    .ThenInclude(x => x.Item)
+                .Include(x => x.ManufacturingOrderItems)
+                    .ThenInclude(x => x.Unit)
+                .ToListAsync(cancellationToken);
+
+            var result = new List<ManufacturingOrderMaterialReportResult>();
+
+            foreach (var mo in orders)
+            {
+                var materialItems = mo.ManufacturingOrderItems.Select(item =>
+                {
+                    decimal effectiveQty = item.QuantityEffective;
+                    decimal unitCost = item.Item?.Cost ?? 0;
+                    decimal totalCost = effectiveQty * unitCost;
+
+                    return new MaterialReportItem
+                    {
+                        ItemName = item.Item?.Name ?? string.Empty,
+                        QuantityRequired = item.QuantityRequired,
+                        EffectiveQuantity = effectiveQty,
+                        UnitCost = unitCost,
+                        TotalCost = totalCost,
+                        LossPercentage = item.LossPercentage ?? 0,
+                        Notes = item.Notes ?? string.Empty
+                    };
+                }).ToList();
+
+                var totalMaterialCost = materialItems.Sum(x => x.TotalCost);
+
+                var report = new ManufacturingOrderMaterialReportResult
+                {
+                    OrderNumber = mo.OrderNumber,
+                    ProductName = mo.Product?.ProductName ?? string.Empty,
+                    QuantityPlanned = mo.RequiredQuantity,
+                    QuantityProduced = mo.ProducedQuantity ?? 0,
+                    TotalMaterialCost = totalMaterialCost,
+                    Items = materialItems
+                };
+
+                result.Add(report);
+            }
+
+            return ApiResponse<List<ManufacturingOrderMaterialReportResult>>.Success(AppErrors.Success , result);
+        }
+        catch (Exception ex)
+        {
+            return ApiResponse<List<ManufacturingOrderMaterialReportResult>>.Failure(AppErrors.TransactionFailed);
+        }
+    }
+
+    public async Task<ApiResponse<List<MaterialLossReportResult>>> GetMaterialLossReportAsync(
+    GetMaterialLossReportRequest request ,
+    CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var from = request.FromDate?.Date ?? DateTime.MinValue;
+            var to = request.ToDate?.Date.AddDays(1).AddTicks(-1) ?? DateTime.MaxValue;
+
+            var orders = await _unitOfWork.Repository<ManufacturingOrder>()
+                .Query(x => x.PlannedStartDate >= from && x.PlannedEndDate <= to)
+                .Include(mo => mo.Product)
+                .Include(x => x.ManufacturingOrderItems)
+                    .ThenInclude(i => i.Item)
+                .Include(x => x.ManufacturingOrderItems)
+                    .ThenInclude(i => i.Unit)
+
+                .ToListAsync(cancellationToken);
+
+            var result = new List<MaterialLossReportResult>();
+
+            foreach (var mo in orders)
+            {
+                var itemsReport = new List<MaterialLossItem>();
+                decimal totalLossCost = 0;
+
+                foreach (var item in mo.ManufacturingOrderItems)
+                {
+                    var effectiveQty = item.QuantityEffective;
+                    var producedQty = mo.ProducedQuantity ?? mo.RequiredQuantity;
+                    var lostQty = effectiveQty - producedQty;
+                    var lossCost = lostQty * item.Item.AverageCost;
+                    totalLossCost += lossCost;
+
+                    itemsReport.Add(new MaterialLossItem
+                    {
+                        ItemName = item.Item.Name,
+                        QuantityRequired = item.QuantityRequired,
+                        EffectiveQuantity = effectiveQty,
+                        UnitCost = item.Item.AverageCost,
+                        LostQuantity = lostQty,
+                        LossPercentage = effectiveQty == 0 ? 0 : (lostQty / effectiveQty) * 100,
+                        LossCost = lossCost
+                    });
+                }
+
+                result.Add(new MaterialLossReportResult
+                {
+                    OrderNumber = mo.OrderNumber,
+                    ProductName = mo.Product.ProductName,
+                    QuantityPlanned = mo.RequiredQuantity,
+                    QuantityProduced = mo.ProducedQuantity ?? mo.RequiredQuantity,
+                    TotalLossCost = totalLossCost,
+                    Items = itemsReport
+                });
+            }
+
+            return ApiResponse<List<MaterialLossReportResult>>.Success(AppErrors.Success, result);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to generate material loss report");
+            return ApiResponse<List<MaterialLossReportResult>>.Failure(AppErrors.TransactionFailed);
         }
     }
 }

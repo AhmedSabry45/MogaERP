@@ -627,21 +627,32 @@ public class ManufacturingOrderService : IManufacturingOrderService
             }
 
             decimal materialCost = order.ManufacturingOrderItems?.Sum(i => i.QuantityEffective * (i.Item?.AverageCost ?? 0)) ?? 0;
-            decimal overhead = 0m;
+            decimal overhead = (order.OperatingExpenses) + (order.LaborCost);
 
-            if (order.DailyRestrictionId.HasValue)
-            {
-                var dr = await _unitOfWork.Repository<DailyRestriction>()
-                    .GetByIdAsync(order.DailyRestrictionId.Value, cancellationToken);
+            //if (order.DailyRestrictionId.HasValue)
+            //{
+            //    var dr = await _unitOfWork.Repository<DailyRestriction>()
+            //        .Query(d => d.Id == order.DailyRestrictionId.Value)
+            //        .Include(d => d.Details)
+            //        .FirstOrDefaultAsync(cancellationToken);
+            //    _logger.LogInformation("DailyRestrictionId: {DailyRestrictionId}", order.DailyRestrictionId);
+            //    _logger.LogInformation("DailyRestriction Details Count: {Count}", dr?.Details?.Count);
+            //    if (dr?.Details != null)
+            //    {
+            //        foreach (var detail in dr.Details)
+            //        {
+            //            _logger.LogInformation("Detail - AccountId: {AccountId}, Credit: {Credit}, Debit: {Debit}",
+            //                detail.AccountId, detail.Credit, detail.Debit);
+            //        }
 
-                if (dr?.Details != null)
-                {
-                    var overheadAccounts = new List<int> { 52, 102 }; // TODO مصروفات تشغيلية متنوعة , مصروف اجور
-                    overhead = dr.Details
-                        .Where(d => overheadAccounts.Contains(d.AccountId ?? 0))
-                        .Sum(d => d.Credit ?? 0);
-                }
-            }
+            //        var overheadAccounts = new List<int> { 52, 102 }; // TODO 
+            //        overhead = dr.Details
+            //            .Where(d => overheadAccounts.Contains(d.AccountId ?? 0))
+            //            .Sum(d => d.Credit ?? 0);
+
+            //        _logger.LogInformation("Calculated Overhead: {Overhead}", overhead);
+            //    }
+            //}
 
             decimal totalCost = materialCost + overhead;
             decimal unitCost = totalCost / actualQty;

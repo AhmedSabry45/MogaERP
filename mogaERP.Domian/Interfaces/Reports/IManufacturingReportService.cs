@@ -12,5 +12,8 @@ public interface IManufacturingReportService
     Task<ApiResponse<List<ManufacturingOrderReportResult>>> GetManufacturingOrdersReportAsync(GetManufacturingOrdersReportRequest request,CancellationToken cancellationToken = default);
     Task<ApiResponse<List<MaterialConsumptionReportResult>>> GetMaterialConsumptionReportAsync(GetMaterialConsumptionReportRequest request, CancellationToken cancellationToken = default);
     Task<ApiResponse<List<OperationsReportResult>>> GetOperationsReportAsync(GetOperationsReportRequest request,CancellationToken cancellationToken = default);
+    Task<ApiResponse<List<ManufacturingOrderCostReportResult>>> GetManufacturingOrdersCostReportAsync(GetManufacturingOrderCostReportRequest request, CancellationToken cancellationToken = default);
+    Task<ApiResponse<List<ManufacturingOrderMaterialReportResult>>> GetMaterialUsageReportAsync(GetManufacturingOrderMaterialReportRequest request, CancellationToken cancellationToken = default);
+    Task<ApiResponse<List<MaterialLossReportResult>>> GetMaterialLossReportAsync(GetMaterialLossReportRequest request, CancellationToken cancellationToken = default);
 }
 
