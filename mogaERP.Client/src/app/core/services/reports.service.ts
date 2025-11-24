@@ -272,4 +272,22 @@ export class ReportsService {
       );
   }
 
+  getManufacturingOperations(fromDate: string, toDate: string): Observable<any[]> {
+    const url = `${this.baseUrl}Reports/manufacturing-operations?FromDate=${fromDate}&ToDate=${toDate}`;
+
+    return this.http
+      .get<{ isSuccess: boolean; result: any[] }>(url)
+      .pipe(
+        map(res => res.result),
+        catchError(err => {
+          console.error(
+            `Error fetching manufacturing operations between ${fromDate} and ${toDate}`,
+            err
+          );
+          return of([]);
+        })
+      );
+  }
+
+
 }

@@ -17,11 +17,13 @@ export class ManufacturingReportsComponent {
   // Forms
   manufacturingOrdersForm!: FormGroup;
   materialConsumptionForm!: FormGroup;
+  manufacturingOperationsForm!: FormGroup;
 
   // Data
   stores: any[] = [];
   manufacturingOrdersData: any[] = [];
   materialConsumptionData: any[] = [];
+  manufacturingOperationsData: any[] = [];
 
   constructor(
     private reportService: ReportsService,
@@ -40,6 +42,10 @@ export class ManufacturingReportsComponent {
       fromDate: [null, Validators.required],
       toDate: [null, Validators.required],
       storeId: [null, Validators.required],
+    });
+    this.manufacturingOperationsForm = this.fb.group({
+      fromDate: [null, Validators.required],
+      toDate: [null, Validators.required],
     });
   }
   loadInventoryData() {
@@ -133,6 +139,29 @@ export class ManufacturingReportsComponent {
       });
   }
 
+  getManufacturingOperations() {
+    const { fromDate, toDate } = this.manufacturingOperationsForm.value;
+
+    this.reportService.getManufacturingOperations(fromDate, toDate)
+      .subscribe({
+        next: (res: any[]) => {
+          this.manufacturingOperationsData = res || [];
+          console.log("Manufacturing Operations:", this.manufacturingOperationsData);
+
+          new bootstrap.Modal(
+            document.getElementById('manufacturingOperationsResultsModal')!
+          ).show();
+        },
+        error: () => {
+          this.messageService.add({
+            severity: 'error',
+            summary: 'خطأ',
+            detail: 'فشل تحميل تقرير العمليات التصنيعية',
+          });
+        }
+      });
+  }
+
   openReport(report: any) {
     this.loadReportData(report.key);
   }
@@ -160,5 +189,9 @@ export class ManufacturingReportsComponent {
 
   resetmaterialConsumptionForm() {
     this.materialConsumptionForm.reset();
+  }
+
+  resetManufacturingOperationsForm() {
+    this.manufacturingOperationsForm.reset();
   }
 }
