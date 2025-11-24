@@ -10,6 +10,7 @@ import { HrReportsComponent } from './hr-reports/hr-reports.component';
 import { PurchasesReportsComponent } from './purchases-reports/purchases-reports.component';
 import { SalesReportsComponent } from './sales-reports/sales-reports.component';
 import { InventoryReportsComponent } from './inventory-reports/inventory-reports.component';
+import { ManufacturingReportsComponent } from './manufacturing-reports/manufacturing-reports.component';
 
 
 @NgModule({
@@ -20,7 +21,8 @@ import { InventoryReportsComponent } from './inventory-reports/inventory-reports
     HrReportsComponent,
     PurchasesReportsComponent,
     SalesReportsComponent,
-    InventoryReportsComponent
+    InventoryReportsComponent,
+    ManufacturingReportsComponent
   ],
   imports: [
     CommonModule,

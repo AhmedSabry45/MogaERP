@@ -238,4 +238,38 @@ export class ReportsService {
       })
     );
   }
+
+  getManufacturingOrders(fromDate: string, toDate: string): Observable<any[]> {
+    const url = `${this.baseUrl}Reports/manufacturing-orders?FromDate=${fromDate}&ToDate=${toDate}`;
+
+    return this.http
+      .get<{ isSuccess: boolean; result: any[] }>(url)
+      .pipe(
+        map((res) => res.result),
+        catchError((err) => {
+          console.error(
+            `Error fetching manufacturing orders between ${fromDate} and ${toDate}`,
+            err
+          );
+          return of([]);
+        })
+      );
+  }
+  getMaterialConsumption(storeId: number, fromDate: string, toDate: string): Observable<any[]> {
+    const url = `${this.baseUrl}Reports/material-consumption?StoreId=${storeId}&FromDate=${fromDate}&ToDate=${toDate}`;
+
+    return this.http
+      .get<{ isSuccess: boolean; result: any[] }>(url)
+      .pipe(
+        map((res) => res.result),
+        catchError((err) => {
+          console.error(
+            `Error fetching material consumption for store ${storeId} between ${fromDate} and ${toDate}`,
+            err
+          );
+          return of([]);
+        })
+      );
+  }
+
 }
