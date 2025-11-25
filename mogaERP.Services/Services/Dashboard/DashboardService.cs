@@ -56,6 +56,18 @@ namespace mogaERP.Services.Services.Dashboard
             return expenseDetails.Sum();
         }
 
+
+
+        //نسبة المصروفات من الايرادات
+        public async Task<decimal> GetExpensesPercentageAsync(CancellationToken cancellationToken = default)
+        {
+            var totalRevenues = await GetTotalRevenuesAsync(cancellationToken);
+            if (totalRevenues == 0) return 0;
+
+            var totalExpenses = await GetTotalExpensesAsync(cancellationToken);
+            return (totalExpenses / totalRevenues) * 100; 
+        }
+
         // ========================= صافي الأرباح =========================
         public async Task<decimal> GetNetProfitAsync(CancellationToken cancellationToken = default)
         {
@@ -187,6 +199,237 @@ namespace mogaERP.Services.Services.Dashboard
             }
         }
 
+        // تفاصيل الربح 
+        private async Task<decimal> GetExpenseValueByNameAsync(string accountName, CancellationToken cancellationToken)
+        {
+            var breakdown = await GetExpenseBreakdownAsync(cancellationToken);
+            return breakdown.Result?.Categories
+                .Zip(breakdown.Result.Values, (name, value) => new { name, value })
+                .Where(x => x.name == accountName)
+                .Select(x => x.value)
+                .FirstOrDefault() ?? 0;
+        }
+
+        public async Task<NetProfitDetailsResponse> GetNetProfitDetailsAsync(CancellationToken cancellationToken = default)
+        {
+            var response = new NetProfitDetailsResponse();
+
+            var revenueDetails = await GetRevenueDetailsAsync(cancellationToken);
+            decimal totalRevenues = revenueDetails.TotalRevenue;
+            response.Steps.Add(new NetProfitStep { Name = "الإيرادات", Value = totalRevenues });
+
+
+            decimal costOfSales = await GetExpenseValueByNameAsync("تكلفة البضاعة المباعة", cancellationToken);
+            response.Steps.Add(new NetProfitStep { Name = "تكلفة المبيعات", Value = -costOfSales });
+
+            decimal operationalExpenses =
+                await GetExpenseValueByNameAsync("مصروف اجور", cancellationToken) +
+                await GetExpenseValueByNameAsync("مصروفات تشغيلية متنوعة", cancellationToken) +
+                await GetExpenseValueByNameAsync("مصروفات تشغيل لدى الغير", cancellationToken) +
+                await GetExpenseValueByNameAsync("مصروفات نقل تشغيلية", cancellationToken) +
+                await GetExpenseValueByNameAsync("مصروف كهرباء و ماء", cancellationToken) +
+                await GetExpenseValueByNameAsync("مصروفات تأمينات إجتماعية", cancellationToken);
+            response.Steps.Add(new NetProfitStep { Name = "المصروفات التشغيلية", Value = -operationalExpenses });
+
+            decimal adminExpenses =
+                await GetExpenseValueByNameAsync("مصروف أجور الإدارة", cancellationToken) +
+                await GetExpenseValueByNameAsync("مصروف الأدوات المكتبية", cancellationToken) +
+                await GetExpenseValueByNameAsync("مصروفات نثرية", cancellationToken) +
+                await GetExpenseValueByNameAsync("مصروفات إدارية ومكتبية أخرى", cancellationToken);
+            response.Steps.Add(new NetProfitStep { Name = "المصروفات الإدارية", Value = -adminExpenses });
+
+
+            decimal marketingExpenses =
+                await GetExpenseValueByNameAsync("عمولات المبيعات", cancellationToken) +
+                await GetExpenseValueByNameAsync("مشتريات التعبئة والتغليف", cancellationToken) +
+                await GetExpenseValueByNameAsync("مصروفات دعاية وتسويق أخرى", cancellationToken);
+            response.Steps.Add(new NetProfitStep { Name = "المصروفات التسويقية", Value = -marketingExpenses });
+
+
+            decimal bankExpenses =
+                await GetExpenseValueByNameAsync("مصروفات بنكية", cancellationToken) +
+                await GetExpenseValueByNameAsync("عمولات بنكية", cancellationToken);
+            response.Steps.Add(new NetProfitStep { Name = "المصروفات البنكية", Value = -bankExpenses });
+
+
+            decimal taxes = await GetExpenseValueByNameAsync("الضرائب", cancellationToken);
+            if (taxes != 0)
+                response.Steps.Add(new NetProfitStep { Name = "الضرائب", Value = -taxes });
+
+            decimal netProfit = response.Steps.Sum(s => s.Value);
+            response.NetProfit = netProfit;
+
+
+            return response;
+        }
+
+
+
+
+
+
+        // تفاصيل المصروفات 
+        public async Task<ApiResponse<ExpenseBreakdownResponse>> GetExpenseBreakdownAsync(
+    CancellationToken cancellationToken = default)
+        {
+            try
+            {               
+                var details = await _unitOfWork.Repository<DailyRestrictionDetail>()
+                    .Query(x => x.Account.AccountNumber.StartsWith("4"))
+                    .Include(x => x.Account)
+                    .ToListAsync(cancellationToken);
+
+                if (details.Count == 0)
+                {
+                    return ApiResponse<ExpenseBreakdownResponse>.Success(AppErrors.Success,
+                        new ExpenseBreakdownResponse());
+                }
+
+                var grouped = details
+                    .GroupBy(d => new { d.Account.Id, d.Account.AccountNumber, d.Account.NameAR })
+                    .Select(g =>
+                    {
+                        decimal debit = g.Sum(x => x.Debit ?? 0);
+                        decimal credit = g.Sum(x => x.Credit ?? 0);
+
+                        decimal expense = debit - credit;
+                        decimal positiveExpense = Math.Abs(expense);
+
+                        return new ExpenseBreakdownItem
+                        {
+                            AccountName = g.Key.NameAR,
+                            Value = positiveExpense
+                        };
+                    })
+                    .Where(x => x.Value > 0)
+                    .OrderByDescending(x => x.Value)
+                    .ToList();
+
+                var response = new ExpenseBreakdownResponse
+                {
+                    Categories = grouped.Select(x => x.AccountName).ToList(),
+                    Values = grouped.Select(x => x.Value).ToList()
+                };
+
+                return ApiResponse<ExpenseBreakdownResponse>.Success(AppErrors.Success, response);
+            }
+            catch (Exception ex)
+            {
+                return ApiResponse<ExpenseBreakdownResponse>.Failure(AppErrors.TransactionFailed);
+            }
+        }
+
+        // تفاصيل الايرادات 
+        public async Task<RevenueDetailsResponse> GetRevenueDetailsAsync(CancellationToken cancellationToken = default)
+        {
+            
+            var revenueAccounts = await _unitOfWork.Repository<AccountTree>()
+                .Query(a => a.AccountNumber.StartsWith("3") && a.IsActive)
+                .ToListAsync(cancellationToken);
+
+
+            var details = await _unitOfWork.Repository<DailyRestrictionDetail>()
+                .Query(x => x.Account.AccountNumber.StartsWith("3"))
+                .Include(x => x.Account)
+                .ToListAsync(cancellationToken);
+
+            var accountsList = revenueAccounts.Select(acc =>
+            {
+                var accDetails = details.Where(d => d.AccountId == acc.Id);
+                decimal debit = accDetails.Sum(d => d.Debit ?? 0);
+                decimal credit = accDetails.Sum(d => d.Credit ?? 0);
+
+                return new RevenueAccountDetail
+                {
+                    AccountNumber = acc.AccountNumber,
+                    AccountName = acc.NameAR,
+                    Total = credit - debit
+                };
+            })
+            .OrderBy(a => a.AccountNumber)
+            .ToList();
+
+            return new RevenueDetailsResponse
+            {
+                Accounts = accountsList,
+                TotalRevenue = accountsList.Sum(x => x.Total)
+            };
+        }
+
+
+        // الذمم الدائنة و المدينة 
+
+        public async Task<ApiResponse<ReceivablePayableResponse>> GetReceivablePayableAsync(CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                
+                var accounts = await _unitOfWork.Repository<AccountTree>()
+                    .Query(a => a.AccountNumber.StartsWith("1") || a.AccountNumber.StartsWith("2")) 
+                    .ToListAsync(cancellationToken);
+
+                
+                var details = await _unitOfWork.Repository<DailyRestrictionDetail>()
+                    .Query()                   
+                    .Include(x => x.Account)  
+                    .ToListAsync(cancellationToken);
+
+
+                var list = accounts.Select(acc =>
+                {
+                    var accDetails = details.Where(d => d.AccountId == acc.Id);
+                    decimal debit = accDetails.Sum(d => d.Debit ?? 0);
+                    decimal credit = accDetails.Sum(d => d.Credit ?? 0);
+
+                    decimal balance = debit - credit;
+                    return new ReceivablePayableItem
+                    {
+                        AccountNumber = acc.AccountNumber,
+                        AccountName = acc.NameAR,
+                        Balance = balance
+                    };
+                })
+                .Where(x => x.Balance != 0)
+                .OrderBy(x => x.AccountNumber)
+                .ToList();
+
+                var response = new ReceivablePayableResponse
+                {
+                    Items = list,
+                    TotalReceivable = list.Where(a => a.Balance > 0).Sum(a => a.Balance),
+                    TotalPayable = list.Where(a => a.Balance < 0).Sum(a => Math.Abs(a.Balance))
+                };
+
+                return ApiResponse<ReceivablePayableResponse>.Success(AppErrors.Success, response);
+            }
+            catch (Exception ex)
+            {
+                return ApiResponse<ReceivablePayableResponse>.Failure(AppErrors.TransactionFailed);
+            }
+        }
+
+
+
+        // رصيد البنوك و المخازن 
+        public async Task<decimal> GetCurrentCashBalanceAsync(CancellationToken cancellationToken = default)
+        {
+            var details = await _unitOfWork.Repository<DailyRestrictionDetail>()
+                .Query(d => !d.DailyRestriction.IsDeleted)
+                .Include(d => d.Account)
+                .Include(d => d.DailyRestriction)
+                .ToListAsync(cancellationToken);
+
+            var cashBalance = details
+                .Where(d => d.Account != null &&
+                            (d.Account.AccountNumber == "1020101" ||    
+                             d.Account.AccountNumber.StartsWith("10202"))) 
+                .Select(d => (d.Debit ?? 0m) - (d.Credit ?? 0m))
+                .Sum();
+
+            return cashBalance;
+        }
+
+
 
         //ManufacturingOrdersCount
         public async Task<int> GetManufacturingOrdersCountAsync(CancellationToken cancellationToken = default)
@@ -257,9 +500,105 @@ namespace mogaERP.Services.Services.Dashboard
         }
 
 
+        // best customers
+        public async Task<List<TopCustomerDto>> GetTopCustomersAsync(int top = 5, CancellationToken cancellationToken = default)
+        {
+            var topCustomers = await _unitOfWork.Repository<Project>()
+                .Query()
+                .Where(p => p.Customer != null)
+                .GroupBy(p => p.Customer!)
+                .Select(g => new TopCustomerDto
+                {
+                    CustomerId = g.Key.Id,
+                    CustomerName = g.Key.Name,
+                    ProjectsCount = g.Count(),
+                    TotalBudget = g.Sum(p => p.Budget)
+                })
+                .OrderByDescending(x => x.ProjectsCount)
+                .Take(top)
+                .ToListAsync(cancellationToken);
+
+            return topCustomers;
+        }
 
 
+        public async Task<List<FinancialAlertDto>> GetFinancialAlertsAsync(CancellationToken cancellationToken = default)
+        {
+            var alerts = new List<FinancialAlertDto>();
 
+
+            var expensePercentage = await GetExpensesPercentageAsync(cancellationToken);
+            if (expensePercentage > 50) 
+            {
+                alerts.Add(new FinancialAlertDto
+                {
+                    Type = "danger",
+                    Icon = "bi-graph-down-arrow",
+                    Message = $"ارتفاع المصروفات التشغيلية بنسبة {Math.Round(expensePercentage, 1)}% مقارنة بالإيرادات."
+                });
+            }
+            else if (expensePercentage > 30)
+            {
+                alerts.Add(new FinancialAlertDto
+                {
+                    Type = "warning",
+                    Icon = "bi-exclamation-triangle-fill",
+                    Message = $"المصروفات تشكل نسبة {Math.Round(expensePercentage, 1)}% من الإيرادات."
+                });
+            }
+
+            var netProfit = await GetNetProfitAsync(cancellationToken);
+            if (netProfit < 0)
+            {
+                alerts.Add(new FinancialAlertDto
+                {
+                    Type = "danger",
+                    Icon = "bi-graph-down-arrow",
+                    Message = $"تحقق الشركة خسارة بقيمة {netProfit:C0} هذا الشهر."
+                });
+            }
+            else if (netProfit < 10000) 
+            {
+                alerts.Add(new FinancialAlertDto
+                {
+                    Type = "warning",
+                    Icon = "bi-exclamation-triangle-fill",
+                    Message = $"صافي الأرباح منخفض هذا الشهر: {netProfit:C0}."
+                });
+            }
+            else
+            {
+                alerts.Add(new FinancialAlertDto
+                {
+                    Type = "success",
+                    Icon = "bi-graph-up-arrow",
+                    Message = $"صافي الأرباح لهذا الشهر: {netProfit:C0}."
+                });
+            }
+
+            // مثال: التدفق النقدي
+            var cashBalance = await GetCurrentCashBalanceAsync(cancellationToken);
+            if (cashBalance < 0)
+            {
+                alerts.Add(new FinancialAlertDto
+                {
+                    Type = "danger",
+                    Icon = "bi-cash-coin",
+                    Message = $"الرصيد النقدي الحالي سلبي: {cashBalance:C0}."
+                });
+            }
+            else
+            {
+                alerts.Add(new FinancialAlertDto
+                {
+                    Type = "info",
+                    Icon = "bi-cash-coin",
+                    Message = $"الرصيد النقدي الحالي: {cashBalance:C0}."
+                });
+            }
+
+            return alerts;
+        }
 
 
     }

@@ -37,6 +37,24 @@ export class DashboardService {
     );
   }
 
+  // نسبة المصروفات إلى الإيرادات
+  getExpensesPercentage(): Observable<any> {
+    return this.http.get<any>(`${this.baseUrl}expenses-percentage`).pipe(
+      catchError((err) => {
+        console.error('Error fetching expenses percentage', err);
+        this.error.set('فشل في جلب نسبة المصروفات');
+        return of({
+          isSuccess: false,
+          message: 'فشل في جلب البيانات',
+          result: 0
+        });
+      })
+    );
+  }
+
+
+
+
   // ===================================================== Net Profit ===============================================================
   getNetProfit(): Observable<any> {
     return this.http.get<any>(`${this.baseUrl}net-profit`).pipe(
@@ -88,7 +106,89 @@ export class DashboardService {
     );
   }
 
+  // تفاصيل الارباح
+  getNetProfitDetails() {
+    return this.http.get<any>(`${this.baseUrl}net-profit-details`).pipe(
+      catchError((err) => {
+        console.error('Error fetching net profit details', err);
+        this.error.set('فشل في جلب تفاصيل صافي الربح');
+        return of({
+          isSuccess: false,
+          message: 'فشل في جلب البيانات',
+          result: {
+            steps: [],
+            netProfit: 0
+          }
+        });
+      })
+    );
+  }
 
+
+  // تفاصيل المصروفات
+  getExpenseBreakdown() {
+    return this.http.get<any>(`${this.baseUrl}expense-breakdown`).pipe(
+      catchError((err) => {
+        console.error('Error fetching expense breakdown', err);
+        this.error.set('فشل في جلب تفاصيل المصروفات');
+        return of({
+          isSuccess: false,
+          message: 'فشل في جلب البيانات',
+          result: {
+            categories: [],
+            values: []
+          }
+        });
+      })
+    );
+  }
+
+  // تفاصيل الإيرادات حسب النوع
+  getRevenueDetails() {
+    return this.http.get<any>(`${this.baseUrl}revenue-details`).pipe(
+      catchError((err) => {
+        console.error('Error fetching revenue details', err);
+        this.error.set('فشل في جلب تفاصيل الإيرادات');
+        return of({
+          isSuccess: false,
+          message: 'فشل في جلب البيانات',
+          result: {
+            accounts: [],
+            totalRevenue: 0
+          }
+        });
+      })
+    );
+  }
+  // ===================================================== Receivable Payable ===============================================================
+
+  getReceivablePayable() {
+    return this.http.get<any>(`${this.baseUrl}receivable-payable`).pipe(
+      catchError(err => {
+        console.error('Error fetching receivable/payable', err);
+        this.error.set('فشل في جلب الذمم المدينة والدائنة');
+        return of({
+          isSuccess: false,
+          message: 'فشل في جلب البيانات',
+          result: {
+            items: [],
+            totalReceivable: 0,
+            totalPayable: 0
+          }
+        });
+      })
+    );
+  }
+  // ===================================================== Current Cash Balance ===============================================================
+  getCurrentCashBalance(): Observable<any> {
+    return this.http.get<any>(`${this.baseUrl}current-cash-balance`).pipe(
+      catchError(err => {
+        console.error('Error fetching current cash balance', err);
+        this.error.set('فشل في جلب الرصيد النقدي');
+        return of({ isSuccess: false, message: 'فشل في جلب البيانات', result: 0 });
+      })
+    );
+  }
 
   // ===================================================== Manufacturing Orders Count ===============================================================
   getManufacturingOrdersCount(): Observable<any> {
@@ -121,6 +221,27 @@ export class DashboardService {
       })
     );
   }
+  //TopCustomers
+  getTopCustomers(): Observable<any> {
+    return this.http.get<any>(`${this.baseUrl}top-customers`).pipe(
+      catchError(err => {
+        console.error('Error fetching top customers', err);
+        this.error.set('فشل في جلب أفضل العملاء');
+        return of({ isSuccess: false, result: [] });
+      })
+    );
+  }
+
+  getFinancialAlerts(): Observable<any> {
+    return this.http.get<any>(`${this.baseUrl}financial-alerts`).pipe(
+      catchError(err => {
+        console.error('Error fetching financial alerts', err);
+        this.error.set('فشل في جلب التنبيهات المالية');
+        return of({ isSuccess: false, alerts: [] });
+      })
+    );
+  }
+
 
 
 

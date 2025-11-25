@@ -55,6 +55,19 @@ namespace mogaERP.API.Controllers
             });
         }
 
+        [HttpGet("expenses-percentage")]
+        public async Task<IActionResult> GetExpensesPercentage(CancellationToken cancellationToken)
+        {
+            var percentage = await _dashboardService.GetExpensesPercentageAsync(cancellationToken);
+            return Ok(new
+            {
+                isSuccess = true,
+                message = "تم جلب نسبة المصروفات بنجاح",
+                result = percentage
+            });
+        }
+
+
         [HttpGet("monthly-cashflow")]
         public async Task<IActionResult> GetMonthlyCashFlow(CancellationToken cancellationToken)
         {
@@ -86,6 +99,65 @@ namespace mogaERP.API.Controllers
                 profitMargin
             });
         }
+
+        // تفاصيل الربح 
+        [HttpGet("net-profit-details")]
+        public async Task<IActionResult> GetNetProfitDetails(CancellationToken cancellationToken)
+        {
+            var result = await _dashboardService.GetNetProfitDetailsAsync(cancellationToken);
+            return Ok(new
+            {
+                isSuccess = true,
+                message = "تم جلب تفاصيل صافي الربح بنجاح",
+                result
+            });
+        }
+
+        // تفاصيل الصروفات 
+
+        [HttpGet("expense-breakdown")]
+        public async Task<IActionResult> GetExpenseBreakdown(CancellationToken cancellationToken)
+        {
+            var result = await _dashboardService.GetExpenseBreakdownAsync(cancellationToken);
+            return Ok(result);
+        }
+
+        [HttpGet("revenue-details")]
+        public async Task<IActionResult> GetRevenueDetails(CancellationToken cancellationToken)
+        {
+            var result = await _dashboardService.GetRevenueDetailsAsync(cancellationToken);
+
+            return Ok(new
+            {
+                isSuccess = true,
+                message = "تم جلب تفاصيل الإيرادات بنجاح",
+                result
+            });
+        }
+
+
+        [HttpGet("receivable-payable")]
+        public async Task<IActionResult> GetReceivablePayable(CancellationToken cancellationToken)
+        {
+            var result = await _dashboardService.GetReceivablePayableAsync(cancellationToken);
+            if (result.IsSuccess)
+                return Ok(result);
+            return BadRequest(result);
+        }
+
+        [HttpGet("current-cash-balance")]
+        public async Task<IActionResult> GetCurrentCashBalance(CancellationToken cancellationToken)
+        {
+            var balance = await _dashboardService.GetCurrentCashBalanceAsync(cancellationToken);
+            return Ok(new
+            {
+                isSuccess = true,
+                message = "تم جلب الرصيد النقدي الحالي بنجاح",
+                result = balance
+            });
+        }
+
+
 
 
         //ManufacturingOrdersCount
@@ -130,8 +202,31 @@ namespace mogaERP.API.Controllers
             });
         }
 
+        [HttpGet("top-customers")]
+        public async Task<IActionResult> GetTopCustomers(CancellationToken cancellationToken)
+        {
+            var topCustomers = await _dashboardService.GetTopCustomersAsync(cancellationToken: cancellationToken);
+            return Ok(new
+            {
+                isSuccess = true,
+                message = "تم جلب أفضل العملاء بنجاح",
+                result = topCustomers
+            });
+        }
 
 
+
+        [HttpGet("financial-alerts")]
+        public async Task<IActionResult> GetFinancialAlerts(CancellationToken cancellationToken)
+        {
+            var alerts = await _dashboardService.GetFinancialAlertsAsync(cancellationToken);
+            return Ok(new
+            {
+                isSuccess = true,
+                message = "تم جلب التنبيهات المالية بنجاح",
+                alerts
+            });
+        }
 
 
 

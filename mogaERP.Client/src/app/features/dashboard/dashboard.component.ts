@@ -21,6 +21,7 @@ export class DashboardComponent {
   ///
   totalRevenues: number = 0;
   totalExpenses: number = 0;
+  expensesPercentage: number = 0;
   netProfit: number = 0;
   revenueToExpenseRatio: string = '0 : 1';
   totalProfitMargin: number = 0;
@@ -29,6 +30,16 @@ export class DashboardComponent {
   //Customers Count
   customersCount: number = 0;
   clientGrowthData: number[] = [];
+
+  revenueBreakdownChart: any;
+
+  totalReceivable: number = 0;
+  totalPayable: number = 0;
+  currentCashBalance: number = 0;
+
+  topCustomers: any[] = [];
+
+  alerts: any[] = [];
   //
   topClients = [
     {
@@ -80,24 +91,25 @@ export class DashboardComponent {
 
   constructor(private dashboardService: DashboardService) { }
   ngOnInit(): void {
-    // this.renderFinancialChart();
-    // this.renderProjectsChart();
-    // this.renderCashFlowChart();
-    this.renderExpenseBreakdownChart();
-    this.renderRevenuesByDeptChart();
+    this.loadExpenseBreakdown();
+    this.loadRevenueDetails();
     this.renderClientGrowthChart();
     this.loadAndRenderProfitGrowthChart();
-    this.renderReceivablePayableChart();
-    this.renderProfitBreakdownChart();
-    //
+    this.loadReceivablePayable();
+    this.loadProfitBreakdown();
     this.loadTotalRevenues();
     this.loadTotalExpenses();
-    this.loadNetProfit();
+    this.loadExpensesPercentage();
+    this.updateRevenueToExpenseRatio();
+    this.loadRevenueDetails();
     this.loadCashFlowData();
     this.loadTotalProfitMargin()
     this.loadManufacturingOrdersCount();
     this.loadCustomersCount();
     this.loadClientsGrowth();
+    this.loadCurrentCashBalance();
+    this.loadTopCustomers();
+    this.loadFinancialAlerts();
   }
 
   // renderFinancialChart() {
@@ -242,18 +254,7 @@ export class DashboardComponent {
     });
   }
 
-  renderExpenseBreakdownChart() {
-    const categories = [
-      'الرواتب والأجور',
-      'التسويق',
-      'الإيجارات',
-      'الصيانة والتشغيل',
-      'المرافق والخدمات',
-      'أخرى',
-    ];
-
-    const data = [35, 20, 15, 10, 12, 8]; // نسبة كل بند (%)
-
+  renderExpenseBreakdownChart(categories: string[], data: number[]) {
     const mainColor = getComputedStyle(document.documentElement)
       .getPropertyValue('--main-color')
       .trim();
@@ -275,7 +276,6 @@ export class DashboardComponent {
           fontWeight: 'bold',
         },
       },
-      accessibility: { enabled: false },
       tooltip: {
         pointFormat: '<b>{point.percentage:.1f}%</b> ({point.y} ألف جنيه)',
         backgroundColor: '#1E1E2D',
@@ -308,12 +308,7 @@ export class DashboardComponent {
           name: 'النسبة من المصروفات',
           type: 'pie',
           colors: [
-            mainColor,
-            secondColor,
-            '#4B7BEC',
-            '#A3A1FB',
-            '#FDD835',
-            '#F76C6C',
+            mainColor, secondColor, '#4B7BEC', '#A3A1FB', '#FDD835', '#F76C6C',
           ],
           data: categories.map((name, i) => ({
             name,
@@ -324,6 +319,7 @@ export class DashboardComponent {
       credits: { enabled: false },
     });
   }
+
 
   // renderExpensesByTypeChart() {
   //   this.expensesByTypeChart = new Chart({
@@ -365,9 +361,20 @@ export class DashboardComponent {
   //     ],
   //     credits: { enabled: false }
   //   });
-  // }
+  // } revenuesByDeptChart
 
-  renderRevenuesByDeptChart() {
+  loadRevenueDetails() {
+    this.dashboardService.getRevenueDetails().subscribe(res => {
+      if (res && res.result?.accounts?.length) {
+        this.renderRevenueBreakdownChart(
+          res.result.accounts.map((a: { accountName: any; }) => a.accountName),
+          res.result.accounts.map((a: { total: any; }) => a.total)
+        );
+      }
+    });
+  }
+
+  renderRevenueBreakdownChart(categories: string[], data: number[]) {
     const mainColor = getComputedStyle(document.documentElement)
       .getPropertyValue('--main-color')
       .trim();
@@ -375,93 +382,33 @@ export class DashboardComponent {
       .getPropertyValue('--second-color')
       .trim();
 
-    const categories = [
-      'الصيانات',
-      'برامج الموبايل',
-      'الويب',
-      'التسويق الرقمي',
-    ];
-    const revenues = [50000, 30000, 40000, 25000];
-
-    this.revenuesByDeptChart = new Chart({
-      chart: {
-        type: 'column',
-        backgroundColor: 'transparent',
-        style: { fontFamily: 'Tajawal' },
-      },
-      title: {
-        text: 'الأرباح حسب الأقسام',
-        style: {
-          color: 'var(--text-color-2)',
-          fontSize: '22px',
-          fontWeight: 'bold',
-        },
-      },
-      accessibility: { enabled: false },
-      xAxis: {
-        categories: categories,
-        crosshair: true,
-        labels: { style: { color: '#ccc', fontSize: '13px' } },
-        lineColor: '#2E2E3A',
-      },
-      yAxis: {
-        min: 0,
-        title: { text: 'القيمة (بالجنيه)', style: { color: '#999' } },
-        labels: { style: { color: '#ccc', fontSize: '12px' } },
-        gridLineColor: '#2E2E3A',
-      },
+    this.revenueBreakdownChart = new Chart({
+      chart: { type: 'pie', backgroundColor: 'transparent', style: { fontFamily: 'Tajawal' } },
+      title: { text: 'تفاصيل الإيرادات', style: { color: 'var(--text-color-2)', fontSize: '22px', fontWeight: 'bold' } },
       tooltip: {
+        pointFormat: '<b>{point.percentage:.1f}%</b> ({point.y} جنيه)',
         backgroundColor: '#1E1E2D',
         borderColor: secondColor,
         borderRadius: 10,
         style: { color: '#fff', fontSize: '13px' },
-        headerFormat: '<span style="font-size:13px">{point.key}</span><br/>',
-        pointFormat:
-          '<span style="color:{series.color}">●</span> {series.name}: <b>{point.y:.0f} جنيه</b><br/>',
-        shared: true,
-        useHTML: true,
       },
       plotOptions: {
-        column: {
-          borderRadius: 8,
-          pointPadding: 0.15,
+        pie: {
+          allowPointSelect: true,
+          cursor: 'pointer',
+          innerSize: '60%',
+          dataLabels: { enabled: true, format: '<b>{point.name}</b><br>{point.percentage:.1f} %', distance: 20, style: { color: '#ddd', fontSize: '13px' } },
           borderWidth: 0,
-          dataLabels: {
-            enabled: true,
-            format: '{point.y:.0f}',
-            style: {
-              color: '#ddd',
-              fontSize: '12px',
-              textOutline: 'none',
-            },
-          },
+          showInLegend: true,
         },
       },
-      series: [
-        {
-          name: 'الأرباح',
-          type: 'column',
-          data: revenues,
-          color: mainColor,
-        },
-        {
-          name: 'معدل النمو (%)',
-          type: 'spline',
-          color: secondColor,
-          data: [12, 8, 10, 5],
-          yAxis: 0,
-          marker: { symbol: 'circle' },
-          tooltip: { valueSuffix: ' %' },
-        },
-      ],
-      legend: {
-        align: 'center',
-        verticalAlign: 'bottom',
-        itemStyle: { color: '#ccc', fontSize: '13px' },
-      },
+      legend: { align: 'center', verticalAlign: 'bottom', itemStyle: { color: '#ccc', fontSize: '13px' } },
+      series: [{ name: 'النسبة من الإيرادات', type: 'pie', colors: [mainColor, secondColor, '#4B7BEC', '#A3A1FB', '#FDD835', '#F76C6C'], data: categories.map((name, i) => ({ name, y: data[i] })) }],
       credits: { enabled: false },
     });
   }
+
+
 
   renderClientGrowthChart() {
     this.clientGrowthChart = new Chart({
@@ -568,7 +515,17 @@ export class DashboardComponent {
     });
   }
 
-  renderReceivablePayableChart() {
+  loadReceivablePayable() {
+    this.dashboardService.getReceivablePayable().subscribe(res => {
+      if (res && res.result?.items?.length) {
+        this.renderReceivablePayableChart(res.result.items);
+        this.totalReceivable = res.result.totalReceivable;
+        this.totalPayable = res.result.totalPayable;
+      }
+    });
+  }
+
+  renderReceivablePayableChart(items: any[]) {
     const mainColor = getComputedStyle(document.documentElement)
       .getPropertyValue('--main-color')
       .trim();
@@ -576,165 +533,95 @@ export class DashboardComponent {
       .getPropertyValue('--second-color')
       .trim();
 
-    const categories = ['يناير', 'فبراير', 'مارس', 'أبريل'];
-    const receivable = [15000, 18000, 14000, 16000];
-    const payable = [12000, 16000, 13000, 14000];
+    const categories = items.map(i => i.accountName);
+    const receivable = items.map(i => (i.balance > 0 ? i.balance : 0));
+    const payable = items.map(i => (i.balance < 0 ? Math.abs(i.balance) : 0));
 
     this.receivablePayableChart = new Chart({
-      chart: {
-        type: 'column',
-        backgroundColor: 'transparent',
-        style: { fontFamily: 'Tajawal' },
-      },
-      title: {
-        text: 'الذمم المدينة والدائنة',
-        style: {
-          color: 'var(--text-color-2)',
-          fontSize: '22px',
-          fontWeight: 'bold',
-        },
-      },
-      accessibility: { enabled: false },
-      xAxis: {
-        categories,
-        crosshair: true,
-        labels: { style: { color: '#ccc', fontSize: '13px' } },
-        lineColor: '#2E2E3A',
-      },
-      yAxis: {
-        min: 0,
-        title: { text: 'القيمة (بالجنيه)', style: { color: '#999' } },
-        labels: { style: { color: '#ccc', fontSize: '12px' } },
-        gridLineColor: '#2E2E3A',
-      },
+      chart: { type: 'column', backgroundColor: 'transparent', style: { fontFamily: 'Tajawal' } },
+      title: { text: 'الذمم المدينة والدائنة', style: { color: 'var(--text-color-2)', fontSize: '22px', fontWeight: 'bold' } },
+      xAxis: { categories, crosshair: true, labels: { style: { color: '#ccc', fontSize: '13px' } }, lineColor: '#2E2E3A' },
+      yAxis: { min: 0, title: { text: 'القيمة (بالجنيه)', style: { color: '#999' } }, labels: { style: { color: '#ccc', fontSize: '12px' } }, gridLineColor: '#2E2E3A' },
       tooltip: {
-        backgroundColor: '#1E1E2D',
-        borderColor: secondColor,
-        borderRadius: 10,
+        backgroundColor: '#1E1E2D', borderColor: secondColor, borderRadius: 10,
         style: { color: '#fff', fontSize: '13px' },
         headerFormat: '<span style="font-size:13px">{point.key}</span><br/>',
-        pointFormat:
-          '<span style="color:{series.color}">●</span> {series.name}: <b>{point.y:.0f} جنيه</b><br/>',
-        shared: true,
-        useHTML: true,
+        pointFormat: '<span style="color:{series.color}">●</span> {series.name}: <b>{point.y:.0f} جنيه</b><br/>',
+        shared: true, useHTML: true
       },
-      plotOptions: {
-        column: {
-          borderRadius: 8,
-          pointPadding: 0.15,
-          borderWidth: 0,
-          dataLabels: {
-            enabled: true,
-            format: '{point.y:.0f}',
-            style: { color: '#ddd', fontSize: '12px', textOutline: 'none' },
-          },
-        },
-      },
+      plotOptions: { column: { borderRadius: 8, pointPadding: 0.15, borderWidth: 0, dataLabels: { enabled: true, format: '{point.y:.0f}', style: { color: '#ddd', fontSize: '12px', textOutline: 'none' } } } },
       series: [
-        {
-          name: 'الذمم المدينة',
-          type: 'column',
-          data: receivable,
-          color: mainColor,
-        },
-        {
-          name: 'الذمم الدائنة',
-          type: 'column',
-          data: payable,
-          color: secondColor,
-        },
+        { name: 'الذمم المدينة', type: 'column', data: receivable, color: mainColor },
+        { name: 'الذمم الدائنة', type: 'column', data: payable, color: secondColor }
       ],
-      legend: {
-        align: 'center',
-        verticalAlign: 'bottom',
-        itemStyle: { color: '#ccc', fontSize: '13px' },
-      },
-      credits: { enabled: false },
+      legend: { align: 'center', verticalAlign: 'bottom', itemStyle: { color: '#ccc', fontSize: '13px' } },
+      credits: { enabled: false }
     });
   }
 
-  renderProfitBreakdownChart() {
+
+
+
+
+  loadProfitBreakdown() {
+    this.dashboardService.getNetProfitDetails().subscribe(res => {
+      if (res && res.result?.steps?.length) {
+        this.renderProfitBreakdownChart(
+          res.result.steps.map((s: { name: string }) => s.name),
+          res.result.steps.map((s: { value: number }) => s.value)
+        );
+      }
+    });
+  }
+
+  renderProfitBreakdownChart(categories: string[], data: number[]) {
     const mainColor = getComputedStyle(document.documentElement)
       .getPropertyValue('--main-color')
       .trim();
     const lossColor = '#E63946';
     const profitColor = '#4CAF50';
 
-    const steps = [
-      { name: 'الإيرادات', value: 250000 },
-      { name: 'تكلفة المبيعات', value: -150000 },
-      { name: 'المصروفات الإدارية', value: -30000 },
-      { name: 'المصروفات التشغيلية', value: -20000 },
-      { name: 'الضرائب', value: -10000 },
-    ];
-
     const cumulative = [];
     let total = 0;
 
-    for (const step of steps) {
-      total += step.value;
+    for (let i = 0; i < categories.length; i++) {
+      const stepValue = data[i];
+      total += stepValue;
       cumulative.push({
-        name: step.name,
-        y: step.value,
-        color: step.value >= 0 ? profitColor : lossColor,
+        name: categories[i],
+        y: stepValue,
+        color: stepValue >= 0 ? profitColor : lossColor,
       });
     }
 
-    // إضافة صافي الربح
-    cumulative.push({ name: 'صافي الربح', y: total, color: mainColor });
+    // إضافة صافي الربح كآخر عنصر لو مش موجود
+    if (!categories.includes('صافي الربح')) {
+      cumulative.push({ name: 'صافي الربح', y: total, color: mainColor });
+    }
 
     this.profitBreakdownChart = new Chart({
-      chart: {
-        type: 'column',
-        backgroundColor: 'transparent',
-        style: { fontFamily: 'Tajawal' },
-      },
-      title: {
-        text: 'تحليل صافي الربح',
-        style: {
-          color: 'var(--text-color-2)',
-          fontSize: '20px',
-          fontWeight: 'bold',
-        },
-      },
-      xAxis: {
-        type: 'category',
-        labels: { style: { color: '#aaa', fontSize: '13px' } },
-        lineColor: '#333',
-      },
-      yAxis: {
-        title: { text: 'القيمة (بالجنيه)', style: { color: '#999' } },
-        labels: { style: { color: '#ccc', fontSize: '12px' } },
-        gridLineColor: '#2E2E3A',
-      },
+      chart: { type: 'column', backgroundColor: 'transparent', style: { fontFamily: 'Tajawal' } },
+      title: { text: 'تحليل صافي الربح', style: { color: 'var(--text-color-2)', fontSize: '20px', fontWeight: 'bold' } },
+      xAxis: { type: 'category', labels: { style: { color: '#aaa', fontSize: '13px' } }, lineColor: '#333' },
+      yAxis: { title: { text: 'القيمة (بالجنيه)', style: { color: '#999' } }, labels: { style: { color: '#ccc', fontSize: '12px' } }, gridLineColor: '#2E2E3A' },
       tooltip: {
         backgroundColor: '#1E1E2D',
         borderColor: mainColor,
         borderRadius: 8,
         style: { color: '#fff', fontSize: '13px' },
-        pointFormat:
-          '<span style="color:{point.color}">●</span> <b>{point.name}</b>: {point.y:.0f} جنيه<br/>',
+        pointFormat: '<span style="color:{point.color}">●</span> <b>{point.name}</b>: {point.y:.0f} جنيه<br/>',
       },
       plotOptions: {
         column: {
           borderRadius: 6,
-          dataLabels: {
-            enabled: true,
-            format: '{point.y:.0f}',
-            style: { color: '#ddd', fontSize: '12px', textOutline: 'none' },
-          },
+          dataLabels: { enabled: true, format: '{point.y:.0f}', style: { color: '#ddd', fontSize: '12px', textOutline: 'none' } },
         },
       },
-      series: [
-        {
-          name: 'الربح/الخسارة',
-          type: 'column',
-          data: cumulative,
-        },
-      ],
+      series: [{ name: 'الربح/الخسارة', type: 'column', data: cumulative }],
       credits: { enabled: false },
     });
   }
+
 
   loadTotalRevenues() {
     this.dashboardService.getTotalRevenues().subscribe({
@@ -771,22 +658,26 @@ export class DashboardComponent {
     });
   }
 
-  loadNetProfit() {
-    this.dashboardService.getNetProfit().subscribe({
+  // نسبة المصروفات إلى الإيرادات
+  loadExpensesPercentage() {
+    this.dashboardService.getExpensesPercentage().subscribe({
       next: (res: any) => {
         if (res.isSuccess) {
-          this.netProfit = res.netProfit;
-          console.log('Net Profit:', this.netProfit);
-          console.log(res);
+          this.expensesPercentage = res.result;
+          console.log('Expenses Percentage:', this.expensesPercentage);
         } else {
           console.log(res.message);
         }
       },
       error: (err: any) => {
-        console.error('Error loading net profit', err);
+        console.error('Error loading expenses percentage', err);
       },
     });
   }
+
+
+
+
 
   updateRevenueToExpenseRatio() {
     if (this.totalExpenses > 0) {
@@ -808,6 +699,8 @@ export class DashboardComponent {
     });
   }
 
+
+
   //هامش الربح
   loadTotalProfitMargin() {
     this.dashboardService.getTotalProfitMargin().subscribe({
@@ -824,6 +717,20 @@ export class DashboardComponent {
       },
     });
   }
+  // تفاصيل المصروفات
+
+  loadExpenseBreakdown() {
+    this.dashboardService.getExpenseBreakdown().subscribe(res => {
+      if (res?.result?.categories?.length) {
+        this.renderExpenseBreakdownChart(
+          res.result.categories,
+          res.result.values
+        );
+      }
+    });
+  }
+
+
 
 
   // ===================================================== Manufacturing Orders Count ===============================================================
@@ -873,6 +780,51 @@ export class DashboardComponent {
       }
     });
   }
+
+  // ===================================================== Current Cash Balance ===============================================================
+  loadCurrentCashBalance() {
+    this.dashboardService.getCurrentCashBalance().subscribe({
+      next: (res: any) => {
+        if (res.isSuccess) {
+          this.currentCashBalance = res.result;
+          console.log('Current Cash Balance:', this.currentCashBalance);
+        } else {
+          console.log(res.message);
+        }
+      },
+      error: (err: any) => {
+        console.error('Error loading current cash balance', err);
+      }
+    });
+  }
+
+  loadTopCustomers() {
+    this.dashboardService.getTopCustomers().subscribe({
+      next: (res: any) => {
+        if (res.isSuccess) {
+          console.log('Top Customers Response:', res);
+          this.topCustomers = res.result;
+          console.log('Top Customers:', this.topCustomers);
+        }
+      },
+      error: (err) => console.error(err)
+    });
+  }
+
+  loadFinancialAlerts() {
+    this.dashboardService.getFinancialAlerts().subscribe({
+      next: (res: any) => {
+        if (res.isSuccess) {
+          this.alerts = res.alerts;
+          console.log('Financial Alerts:', this.alerts);
+        } else {
+          console.log(res.message);
+        }
+      },
+      error: (err: any) => console.error('Error loading financial alerts', err)
+    });
+  }
+
 
 
 }

@@ -11,12 +11,15 @@
     </div>
     <div class="col-lg-3 p-4">
       <h4>المصروفات</h4>
-      <h2 class="text-success fw-bold">15%</h2>
+      <h2 class="text-success fw-bold">
+        {{ expensesPercentage | number : "1.1-1" }}%
+      </h2>
     </div>
     <div class="col-lg-3 p-4">
       <h4>الرصيد النقدي الحالي</h4>
-      <h2 class="fw-bold">10,000 جنيه</h2>
+      <h2 class="fw-bold">{{ currentCashBalance | number : "1.0-0" }} جنيه</h2>
     </div>
+
     <div class="col-lg-3 p-4">
       <h4>التوقع للشهر القادم</h4>
       <h2 class="fw-bold">8,000 جنيه</h2>
@@ -34,8 +37,8 @@
             height="80"
           />
         </div>
-        <h4 class="">إجمالي الأرباح</h4>
-        <h3 class="text-blue">{{ netProfit | number }} $</h3>
+        <h4 class="">إجمالي الايرادات</h4>
+        <h3 class="text-blue">{{ totalRevenues | number }} $</h3>
       </div>
     </div>
 
@@ -143,7 +146,7 @@
   <div class="row g-3 mt-4">
     <div class="col-lg-6">
       <div class="card shadow-sm h-100">
-        <div [chart]="revenuesByDeptChart"></div>
+        <div [chart]="revenueBreakdownChart"></div>
       </div>
     </div>
     <div class="col-lg-6">
@@ -220,55 +223,25 @@
           👑 أفضل العملاء
         </div>
         <ul class="list-group list-group-flush p-0">
-          <li class="list-group-item d-flex align-items-center">
+          <li
+            class="list-group-item d-flex align-items-center"
+            *ngFor="let customer of topCustomers"
+          >
             <div class="avatar-circle bg-primary text-white fw-bold me-2">
-              JSM
+              {{ customer.customerName?.slice(0, 1) | uppercase }}
             </div>
+
             <div class="flex-grow-1 mx-2">
-              <div class="fw-semibold">الجمعية الشرعية</div>
-              <small class="text-muted">30 مشروع</small>
+              <div class="fw-semibold">{{ customer.customerName }}</div>
+              <small class="text-muted">
+                {{ customer.projectsCount }}
+                {{ customer.projectsCount > 1 ? "مشاريع" : "مشروع" }}
+              </small>
             </div>
-            <span class="badge bg-primary rounded-pill px-3">+120K</span>
-          </li>
-          <li class="list-group-item d-flex align-items-center">
-            <div class="avatar-circle bg-primary text-white fw-bold me-2">
-              CIU
-            </div>
-            <div class="flex-grow-1 mx-2">
-              <div class="fw-semibold">الجامعة الكندية</div>
-              <small class="text-muted">20 مشروع</small>
-            </div>
-            <span class="badge bg-primary rounded-pill px-3">+85K</span>
-          </li>
-          <li class="list-group-item d-flex align-items-center">
-            <div class="avatar-circle bg-primary text-white fw-bold me-2">
-              NVC
-            </div>
-            <div class="flex-grow-1 mx-2">
-              <div class="fw-semibold">نوفي كلينيك</div>
-              <small class="text-muted">8 مشروع</small>
-            </div>
-            <span class="badge bg-primary rounded-pill px-3">+70K</span>
-          </li>
-          <li class="list-group-item d-flex align-items-center">
-            <div class="avatar-circle bg-primary text-white fw-bold me-2">
-              MFH
-            </div>
-            <div class="flex-grow-1 mx-2">
-              <div class="fw-semibold">مصنع الفهد</div>
-              <small class="text-muted">5 مشروع</small>
-            </div>
-            <span class="badge bg-primary rounded-pill px-3">+55K</span>
-          </li>
-          <li class="list-group-item d-flex align-items-center">
-            <div class="avatar-circle bg-primary text-white fw-bold me-2">
-              ART
-            </div>
-            <div class="flex-grow-1 mx-2">
-              <div class="fw-semibold">شركة عرب تيك</div>
-              <small class="text-muted">3 مشروع</small>
-            </div>
-            <span class="badge bg-primary rounded-pill px-3">+48K</span>
+
+            <span class="badge bg-primary rounded-pill px-3">
+              +{{ customer.totalBudget / 1000 | number : "1.0-0" }}K
+            </span>
           </li>
         </ul>
       </div>
@@ -281,36 +254,18 @@
         </div>
         <div class="card-body">
           <div
-            class="alert alert-warning d-flex align-items-center mb-3"
+            *ngFor="let alert of alerts"
+            class="alert d-flex align-items-center mb-3"
+            [ngClass]="{
+              'alert-warning': alert.type === 'warning',
+              'alert-danger': alert.type === 'danger',
+              'alert-info': alert.type === 'info',
+              'alert-success': alert.type === 'success'
+            }"
             role="alert"
           >
-            <i class="bi bi-exclamation-triangle-fill fs-4 mx-2"></i>
-            <div>انخفاض الأرباح في قسم التسويق بنسبة <b>15%</b> هذا الشهر.</div>
-          </div>
-          <div
-            class="alert alert-danger d-flex align-items-center mb-3"
-            role="alert"
-          >
-            <i class="bi bi-graph-down-arrow fs-4 mx-2"></i>
-            <div>
-              ارتفاع المصروفات التشغيلية بنسبة <b>20%</b> مقارنة بالشهر الماضي.
-            </div>
-          </div>
-          <div
-            class="alert alert-info d-flex align-items-center mb-3"
-            role="alert"
-          >
-            <i class="bi bi-cash-coin fs-4 mx-2"></i>
-            <div>
-              تحسن التدفق النقدي بنسبة <b>10%</b> بفضل مشاريع الويب الجديدة.
-            </div>
-          </div>
-          <div
-            class="alert alert-success d-flex align-items-center mb-3"
-            role="alert"
-          >
-            <i class="bi bi-graph-up-arrow fs-4 mx-2"></i>
-            <div>زيادة الأرباح الكلية بنسبة <b>8%</b> هذا الربع.</div>
+            <i [class]="'bi ' + alert.icon + ' fs-4 mx-2'"></i>
+            <div [innerHTML]="alert.message"></div>
           </div>
         </div>
       </div>
