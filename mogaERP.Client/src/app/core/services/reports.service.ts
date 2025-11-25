@@ -7,7 +7,7 @@ import { catchError, map, Observable, of } from 'rxjs';
 })
 export class ReportsService {
   private baseUrl = `${environment.baseUrl}`;
-  constructor(private http: HttpClient) { }
+  constructor(private http: HttpClient) {}
 
   getGeneralLedger(fromDate: string, toDate: string, accountId: number) {
     return this.http.get<any>(
@@ -196,10 +196,11 @@ export class ReportsService {
 
   // Employee Vacations Report
   getEmployeeVacationsReport(employeeName: string): Observable<any[]> {
-    const url = `${this.baseUrl
-      }Reports/reports/employee-vacations?employeeName=${encodeURIComponent(
-        employeeName
-      )}`;
+    const url = `${
+      this.baseUrl
+    }Reports/reports/employee-vacations?employeeName=${encodeURIComponent(
+      employeeName
+    )}`;
     return this.http.get<{ isSuccess: boolean; result: any[] }>(url).pipe(
       map((res) => res.result),
       catchError((err) => {
@@ -211,10 +212,11 @@ export class ReportsService {
 
   // Employee Punishments Report
   getEmployeePunishmentsReport(employeeName: string): Observable<any[]> {
-    const url = `${this.baseUrl
-      }Reports/reports/employee-punishments?employeeName=${encodeURIComponent(
-        employeeName
-      )}`;
+    const url = `${
+      this.baseUrl
+    }Reports/reports/employee-punishments?employeeName=${encodeURIComponent(
+      employeeName
+    )}`;
     return this.http.get<{ isSuccess: boolean; result: any[] }>(url).pipe(
       map((res) => res.result),
       catchError((err) => {
@@ -242,52 +244,97 @@ export class ReportsService {
   getManufacturingOrders(fromDate: string, toDate: string): Observable<any[]> {
     const url = `${this.baseUrl}Reports/manufacturing-orders?FromDate=${fromDate}&ToDate=${toDate}`;
 
-    return this.http
-      .get<{ isSuccess: boolean; result: any[] }>(url)
-      .pipe(
-        map((res) => res.result),
-        catchError((err) => {
-          console.error(
-            `Error fetching manufacturing orders between ${fromDate} and ${toDate}`,
-            err
-          );
-          return of([]);
-        })
-      );
+    return this.http.get<{ isSuccess: boolean; result: any[] }>(url).pipe(
+      map((res) => res.result),
+      catchError((err) => {
+        console.error(
+          `Error fetching manufacturing orders between ${fromDate} and ${toDate}`,
+          err
+        );
+        return of([]);
+      })
+    );
   }
-  getMaterialConsumption(storeId: number, fromDate: string, toDate: string): Observable<any[]> {
+  getMaterialConsumption(
+    storeId: number,
+    fromDate: string,
+    toDate: string
+  ): Observable<any[]> {
     const url = `${this.baseUrl}Reports/material-consumption?StoreId=${storeId}&FromDate=${fromDate}&ToDate=${toDate}`;
 
-    return this.http
-      .get<{ isSuccess: boolean; result: any[] }>(url)
-      .pipe(
-        map((res) => res.result),
-        catchError((err) => {
-          console.error(
-            `Error fetching material consumption for store ${storeId} between ${fromDate} and ${toDate}`,
-            err
-          );
-          return of([]);
-        })
-      );
+    return this.http.get<{ isSuccess: boolean; result: any[] }>(url).pipe(
+      map((res) => res.result),
+      catchError((err) => {
+        console.error(
+          `Error fetching material consumption for store ${storeId} between ${fromDate} and ${toDate}`,
+          err
+        );
+        return of([]);
+      })
+    );
   }
 
-  getManufacturingOperations(fromDate: string, toDate: string): Observable<any[]> {
+  getManufacturingOperations(
+    fromDate: string,
+    toDate: string
+  ): Observable<any[]> {
     const url = `${this.baseUrl}Reports/manufacturing-operations?FromDate=${fromDate}&ToDate=${toDate}`;
 
-    return this.http
-      .get<{ isSuccess: boolean; result: any[] }>(url)
-      .pipe(
-        map(res => res.result),
-        catchError(err => {
-          console.error(
-            `Error fetching manufacturing operations between ${fromDate} and ${toDate}`,
-            err
-          );
-          return of([]);
-        })
-      );
+    return this.http.get<{ isSuccess: boolean; result: any[] }>(url).pipe(
+      map((res) => res.result),
+      catchError((err) => {
+        console.error(
+          `Error fetching manufacturing operations between ${fromDate} and ${toDate}`,
+          err
+        );
+        return of([]);
+      })
+    );
   }
+  getManufacturingOrderCost(
+    fromDate: string,
+    toDate: string
+  ): Observable<any[]> {
+    const url = `${this.baseUrl}Reports/manufacturing-order-cost?FromDate=${fromDate}&ToDate=${toDate}`;
+    return this.http.get<{ isSuccess: boolean; result: any[] }>(url).pipe(
+      map((res) => res.result),
+      catchError((err) => {
+        console.error(
+          `Error fetching manufacturing order cost for order between ${fromDate} and ${toDate}`,
+          err
+        );
+        return of([]);
+      })
+    );
+  }
+  getMaterialUsageCost(fromDate: string, toDate: string): Observable<any[]> {
+    const url = `${this.baseUrl}Reports/material-usage-cost?FromDate=${fromDate}&ToDate=${toDate}`;
+    return this.http.get<{ isSuccess: boolean; result: any[] }>(url).pipe(
+      map((res) => res.result),
+      catchError((err) => {
+        console.error(
+          `Error fetching material usage cost for order between ${fromDate} and ${toDate}`,
+          err
+        );
+        return of([]);
+      })
+    );
+  }
+  getManufacturingWasteItems(
+    fromDate: string,
+    toDate: string
+  ): Observable<any[]> {
+    const url = `${this.baseUrl}Reports/material-loss?FromDate=${fromDate}&ToDate=${toDate}`;
 
-
+    return this.http.get<{ isSuccess: boolean; result: any[] }>(url).pipe(
+      map((res) => res.result),
+      catchError((err) => {
+        console.error(
+          `Error fetching manufacturing waste items for order between ${fromDate} and ${toDate}`,
+          err
+        );
+        return of([]);
+      })
+    );
+  }
 }

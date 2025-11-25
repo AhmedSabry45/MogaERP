@@ -56,26 +56,20 @@ builder.Services.AddCors(options =>
         )
         .AllowAnyHeader()
         .AllowAnyMethod()
-        .AllowCredentials();
+        .AllowCredentials()
+        .WithExposedHeaders("*");
     });
 });
 
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
-//if (app.Environment.IsDevelopment())
-//{
-//    app.MapOpenApi();
-//}
+app.UseCors("AllowFrontend");
 
 app.UseSwagger();
-
 app.UseSwaggerUI();
 
 app.UseStaticFiles();
-
-app.UseCors("AllowFrontend");
 
 app.UseStaticFiles(new StaticFileOptions
 {
@@ -84,25 +78,11 @@ app.UseStaticFiles(new StaticFileOptions
     RequestPath = "/uploads"
 });
 
-app.UseCors();
-
 app.UseHttpsRedirection();
-
 app.UseAuthorization();
 
 app.MapControllers();
-
 app.MapHub<NotificationsHub>("/hubs/notifications");
-
 app.UseHangfireDashboard("/hangfire");
-
-//#region Register Background Jobs
-
-//RecurringJob.AddOrUpdate<IInventoryMonitoringService>(
-//    "check-item-expiry",
-//    service => service.CheckAllItemsExpiryAsync(CancellationToken.None),
-//    Cron.Daily(8, 0));
-
-//#endregion
 
 app.Run();

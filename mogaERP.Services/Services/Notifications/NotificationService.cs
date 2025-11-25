@@ -72,21 +72,15 @@ public class NotificationService
                 UserId = notification.UserId
             };
 
-            // Broadcast new notification + updated unread count to the target user
-            try
-            {
-                await _hubContext.Clients.User(userId).ReceiveNotification(response);
+            // Broadcast to user group
+            await _hubContext.Clients.Group(userId).ReceiveNotification(response);
 
-                var unreadCount = await _unitOfWork.Repository<Notification>()
-                    .Query(x => x.UserId == userId && !x.IsRead)
-                    .CountAsync(cancellationToken);
+            // Update unread count
+            var unreadCount = await _unitOfWork.Repository<Notification>()
+                .Query(x => x.UserId == userId && !x.IsRead)
+                .CountAsync(cancellationToken);
 
-                await _hubContext.Clients.User(userId).UnreadCountUpdated(unreadCount);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogWarning(ex, "SignalR push failed for user {UserId}", userId);
-            }
+            await _hubContext.Clients.Group(userId).UnreadCountUpdated(unreadCount);
 
             return ApiResponse<NotificationResponse>.Success(AppErrors.Success, response);
         }
@@ -117,7 +111,7 @@ public class NotificationService
                 .Query(x => x.UserId == notification.UserId && !x.IsRead)
                 .CountAsync(cancellationToken);
 
-            await _hubContext.Clients.User(notification.UserId).UnreadCountUpdated(unreadCount);
+            await _hubContext.Clients.Group(notification.UserId).UnreadCountUpdated(unreadCount);
         }
         catch (Exception ex)
         {

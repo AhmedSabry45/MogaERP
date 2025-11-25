@@ -430,7 +430,7 @@ public class ManufacturingReportService(IUnitOfWork unitOfWork, ILogger<Manufact
                     };
                 }).ToList();
 
-                var totalLaborCost = operationsReport.Sum(o => o.LaborCost);
+                var totalLaborCost = mo.LaborCost;
 
                 var report = new ManufacturingOrderCostReportResult
                 {
