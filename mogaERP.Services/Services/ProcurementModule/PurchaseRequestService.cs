@@ -5,6 +5,10 @@ using mogaERP.Domain.Contracts.ProcurementModule.PriceQuotation;
 using mogaERP.Domain.Contracts.ProcurementModule.PurchaseRequest;
 using mogaERP.Domain.Interfaces.Notifications;
 using mogaERP.Domain.Interfaces.ProcurementModule;
+using System.Net.Mail;
+using MimeKit;
+using MailKit.Net.Smtp;
+
 
 namespace mogaERP.Services.Services.ProcurementModule;
 public class PurchaseRequestService(
@@ -22,13 +26,25 @@ public class PurchaseRequestService(
     {
         try
         {
+            Console.WriteLine("Starting CreatePurchaseRequestAsync...");
+
             await _unitOfWork.BeginTransactionAsync(cancellationToken);
+            Console.WriteLine("Transaction started.");
 
             var storeExists = await _unitOfWork.Repository<Store>()
                                  .AnyAsync(s => s.Id == request.StoreId, cancellationToken);
 
             if (!storeExists)
+            {
+                Console.WriteLine("Store not found.");
                 return ApiResponse<string>.Failure(new ErrorModel("Store not Found", AppStatusCode.NotFound));
+            }
+
+            Console.WriteLine("Store exists. Creating purchase request...");
+
+            
+            var token = Guid.NewGuid().ToString();
+            Console.WriteLine($"Generated SecurityToken: {token}");
 
             var purchaseRequest = new PurchaseRequest
             {
@@ -43,28 +59,114 @@ public class PurchaseRequestService(
                     ItemId = i.ItemId,
                     Quantity = i.Quantity,
                     Notes = i.Notes,
-
                 }).ToList()
             };
 
             await _unitOfWork.Repository<PurchaseRequest>().AddAsync(purchaseRequest, cancellationToken);
-            await _unitOfWork.CompleteAsync(cancellationToken);
+            Console.WriteLine("Purchase request added to repository.");
 
-            // Send notification after successful creation
-            await SendPurchaseRequestNotification(purchaseRequest, "created", cancellationToken);
+            await _unitOfWork.CompleteAsync(cancellationToken);
+            Console.WriteLine("UnitOfWork completed after add.");
+
+            
+            Console.WriteLine("Calling SendPurchaseRequestEmail...");
+            await SendPurchaseRequestEmail(purchaseRequest, "created", cancellationToken);
 
             await _unitOfWork.CommitTransactionAsync(cancellationToken);
+            Console.WriteLine("Transaction committed.");
 
             return ApiResponse<string>.Success(AppErrors.AddSuccess, purchaseRequest.RequestNumber);
-
         }
         catch (Exception ex)
         {
             await _unitOfWork.RollbackTransactionAsync(cancellationToken);
+            Console.WriteLine("Exception caught in CreatePurchaseRequestAsync: " + ex.Message);
             var message = ex.InnerException?.Message ?? ex.Message;
             return ApiResponse<string>.Failure(new ErrorModel(message, AppStatusCode.Failed));
         }
     }
+
+    private async Task SendPurchaseRequestEmail(PurchaseRequest request, string action, CancellationToken cancellationToken)
+    {
+        Console.WriteLine("Starting SendPurchaseRequestEmail...");
+
+        var email = new MimeMessage();
+        email.From.Add(MailboxAddress.Parse("mshamoda2002@gmail.com"));
+        email.To.Add(MailboxAddress.Parse("mohamedsaeed.fullstack@gmail.com"));
+        email.Subject = $"Purchase Request {request.RequestNumber} {action}";
+
+        var approveUrl = $"https://localhost:7041/api/PurchaseRequests/{request.Id}/approve";
+        var rejectUrl = $"https://localhost:7041/api/PurchaseRequests/{request.Id}/reject";
+
+        email.Body = new TextPart(MimeKit.Text.TextFormat.Html)
+        {
+            Text = $@"
+        <h3>New Purchase Request: {request.RequestNumber}</h3>
+        <p>Store ID: {request.StoreId}</p>
+        <p>Purpose: {request.Purpose}</p>
+        <p>Request Date: {request.RequestDate}</p>
+        <p>Due Date: {request.DueDate}</p>
+        <p>Notes: {request.Notes}</p>
+        <h4>Items:</h4>
+        <ul>
+            {string.Join("", request.Items.Select(i => $"<li>ItemId: {i.ItemId}, Quantity: {i.Quantity}, Notes: {i.Notes}</li>"))}
+        </ul>
+        <a href='{approveUrl}' style='padding:10px 20px; background-color:green; color:white; text-decoration:none;'>Approve</a>
+        <a href='{rejectUrl}' style='padding:10px 20px; background-color:red; color:white; text-decoration:none;'>Reject</a>"
+        };
+
+        try
+        {
+            Console.WriteLine("Connecting to SMTP...");
+            using var smtp = new MailKit.Net.Smtp.SmtpClient();
+            await smtp.ConnectAsync("smtp.gmail.com", 587, MailKit.Security.SecureSocketOptions.StartTls, cancellationToken);
+            Console.WriteLine("Connected. Authenticating...");
+
+            await smtp.AuthenticateAsync("mohamedsaeed.fullstack@gmail.com", "qrajhmluhpuykqyz", cancellationToken);
+            Console.WriteLine("Authenticated. Sending email...");
+
+            await smtp.SendAsync(email, cancellationToken);
+            Console.WriteLine("Email sent successfully.");
+
+            await smtp.DisconnectAsync(true, cancellationToken);
+            Console.WriteLine("SMTP disconnected.");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("SMTP Error: " + ex.Message);
+            throw;
+        }
+    }
+
+
+    public async Task<ApiResponse<string>> UpdatePurchaseRequestStatusAsync(int requestId, PurchaseStatus status)
+    {
+        try
+        {
+            var purchaseRequest = await _unitOfWork.Repository<PurchaseRequest>().GetByIdAsync(requestId);
+            if (purchaseRequest == null)
+            {
+                Console.WriteLine($"Purchase request with ID {requestId} not found.");
+                return ApiResponse<string>.Failure(new ErrorModel("Purchase request not found", AppStatusCode.NotFound));
+            }
+
+            purchaseRequest.Status = status;
+            await _unitOfWork.CompleteAsync();
+
+            Console.WriteLine($"Purchase request {purchaseRequest.RequestNumber} status updated to {status}.");
+
+            return ApiResponse<string>.Success(AppErrors.UpdateSuccess, purchaseRequest.RequestNumber);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("Error updating purchase request status: " + ex.Message);
+            return ApiResponse<string>.Failure(new ErrorModel(ex.Message, AppStatusCode.Failed));
+        }
+    }
+
+
+
+
 
     public async Task<ApiResponse<string>> DeletePurchaseRequestAsync(int id, CancellationToken cancellationToken = default)
     {

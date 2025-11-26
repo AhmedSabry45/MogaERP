@@ -20,4 +20,6 @@ public class PurchaseRequest : BaseEntity
     // only set when a quotation is awarded
     public int? AwardedQuotationId { get; set; }
     public PriceQuotation? AwardedQuotation { get; set; }
+
+
 }
