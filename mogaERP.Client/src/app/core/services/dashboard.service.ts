@@ -242,6 +242,11 @@ export class DashboardService {
     );
   }
 
+  getNextMonthBalance() {
+    return this.http.get<{ balance: number }>(`${this.baseUrl}dashboard/balance/next-month`);
+  }
+
+
 
 
 

@@ -39,6 +39,8 @@ namespace mogaERP.Domain.Interfaces.Dashboard
 
         Task<decimal> GetCurrentCashBalanceAsync(CancellationToken cancellationToken = default);
 
+        Task<decimal> GetExpectedNextMonthBalanceAsync(CancellationToken cancellationToken = default);
+
         //ManufacturingOrdersCount
         Task<int> GetManufacturingOrdersCountAsync(CancellationToken cancellationToken = default);
 

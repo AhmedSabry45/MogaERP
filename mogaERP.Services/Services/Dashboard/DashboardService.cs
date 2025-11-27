@@ -218,10 +218,7 @@ namespace mogaERP.Services.Services.Dashboard
             decimal totalRevenues = revenueDetails.TotalRevenue;
             response.Steps.Add(new NetProfitStep { Name = "الإيرادات", Value = totalRevenues });
 
-
             decimal costOfSales = await GetExpenseValueByNameAsync("تكلفة البضاعة المباعة", cancellationToken);
-            response.Steps.Add(new NetProfitStep { Name = "تكلفة المبيعات", Value = -costOfSales });
-
             decimal operationalExpenses =
                 await GetExpenseValueByNameAsync("مصروف اجور", cancellationToken) +
                 await GetExpenseValueByNameAsync("مصروفات تشغيلية متنوعة", cancellationToken) +
@@ -229,39 +226,42 @@ namespace mogaERP.Services.Services.Dashboard
                 await GetExpenseValueByNameAsync("مصروفات نقل تشغيلية", cancellationToken) +
                 await GetExpenseValueByNameAsync("مصروف كهرباء و ماء", cancellationToken) +
                 await GetExpenseValueByNameAsync("مصروفات تأمينات إجتماعية", cancellationToken);
-            response.Steps.Add(new NetProfitStep { Name = "المصروفات التشغيلية", Value = -operationalExpenses });
 
             decimal adminExpenses =
                 await GetExpenseValueByNameAsync("مصروف أجور الإدارة", cancellationToken) +
                 await GetExpenseValueByNameAsync("مصروف الأدوات المكتبية", cancellationToken) +
                 await GetExpenseValueByNameAsync("مصروفات نثرية", cancellationToken) +
                 await GetExpenseValueByNameAsync("مصروفات إدارية ومكتبية أخرى", cancellationToken);
-            response.Steps.Add(new NetProfitStep { Name = "المصروفات الإدارية", Value = -adminExpenses });
-
 
             decimal marketingExpenses =
                 await GetExpenseValueByNameAsync("عمولات المبيعات", cancellationToken) +
                 await GetExpenseValueByNameAsync("مشتريات التعبئة والتغليف", cancellationToken) +
                 await GetExpenseValueByNameAsync("مصروفات دعاية وتسويق أخرى", cancellationToken);
-            response.Steps.Add(new NetProfitStep { Name = "المصروفات التسويقية", Value = -marketingExpenses });
-
 
             decimal bankExpenses =
                 await GetExpenseValueByNameAsync("مصروفات بنكية", cancellationToken) +
                 await GetExpenseValueByNameAsync("عمولات بنكية", cancellationToken);
-            response.Steps.Add(new NetProfitStep { Name = "المصروفات البنكية", Value = -bankExpenses });
-
 
             decimal taxes = await GetExpenseValueByNameAsync("الضرائب", cancellationToken);
-            if (taxes != 0)
-                response.Steps.Add(new NetProfitStep { Name = "الضرائب", Value = -taxes });
 
-            decimal netProfit = response.Steps.Sum(s => s.Value);
-            response.NetProfit = netProfit;
+            decimal detailedExpenses = costOfSales + operationalExpenses + adminExpenses + marketingExpenses + bankExpenses + taxes;
 
+            var totalExpenses = await GetTotalExpensesAsync(cancellationToken);
+            decimal otherExpenses = totalExpenses - detailedExpenses; 
+
+            if (costOfSales != 0) response.Steps.Add(new NetProfitStep { Name = "تكلفة المبيعات", Value = -costOfSales });
+            if (operationalExpenses != 0) response.Steps.Add(new NetProfitStep { Name = "المصروفات التشغيلية", Value = -operationalExpenses });
+            if (adminExpenses != 0) response.Steps.Add(new NetProfitStep { Name = "المصروفات الإدارية", Value = -adminExpenses });
+            if (marketingExpenses != 0) response.Steps.Add(new NetProfitStep { Name = "المصروفات التسويقية", Value = -marketingExpenses });
+            if (bankExpenses != 0) response.Steps.Add(new NetProfitStep { Name = "المصروفات البنكية", Value = -bankExpenses });
+            if (taxes != 0) response.Steps.Add(new NetProfitStep { Name = "الضرائب", Value = -taxes });
+            if (otherExpenses != 0) response.Steps.Add(new NetProfitStep { Name = "مصروفات أخرى", Value = -otherExpenses });
+
+            response.NetProfit = totalRevenues - totalExpenses;
 
             return response;
         }
+
 
 
 
@@ -322,39 +322,32 @@ namespace mogaERP.Services.Services.Dashboard
         // تفاصيل الايرادات 
         public async Task<RevenueDetailsResponse> GetRevenueDetailsAsync(CancellationToken cancellationToken = default)
         {
-            
-            var revenueAccounts = await _unitOfWork.Repository<AccountTree>()
-                .Query(a => a.AccountNumber.StartsWith("3") && a.IsActive)
-                .ToListAsync(cancellationToken);
-
-
             var details = await _unitOfWork.Repository<DailyRestrictionDetail>()
-                .Query(x => x.Account.AccountNumber.StartsWith("3"))
-                .Include(x => x.Account)
+                .Query(d => !d.DailyRestriction.IsDeleted)
+                .Include(d => d.Account)
+                .Include(d => d.DailyRestriction)
                 .ToListAsync(cancellationToken);
 
-            var accountsList = revenueAccounts.Select(acc =>
-            {
-                var accDetails = details.Where(d => d.AccountId == acc.Id);
-                decimal debit = accDetails.Sum(d => d.Debit ?? 0);
-                decimal credit = accDetails.Sum(d => d.Credit ?? 0);
-
-                return new RevenueAccountDetail
+            // كل القيود اللي رقم الحساب يبدأ بـ 3
+            var revenueSums = details
+                .Where(d => d.Account != null && d.Account.AccountNumber.StartsWith("3"))
+                .GroupBy(d => d.Account.AccountNumber)
+                .Select(g => new RevenueAccountDetail
                 {
-                    AccountNumber = acc.AccountNumber,
-                    AccountName = acc.NameAR,
-                    Total = credit - debit
-                };
-            })
-            .OrderBy(a => a.AccountNumber)
-            .ToList();
+                    AccountNumber = g.Key,
+                    AccountName = g.First().Account.NameAR,
+                    Total = g.Sum(d => (d.Credit ?? 0m) - (d.Debit ?? 0m))
+                })
+                .OrderBy(x => x.AccountNumber)
+                .ToList();
 
             return new RevenueDetailsResponse
             {
-                Accounts = accountsList,
-                TotalRevenue = accountsList.Sum(x => x.Total)
+                Accounts = revenueSums,
+                TotalRevenue = revenueSums.Sum(x => x.Total) // هيتطابق مع GetTotalRevenuesAsync
             };
         }
+
 
 
         // الذمم الدائنة و المدينة 
@@ -427,6 +420,48 @@ namespace mogaERP.Services.Services.Dashboard
                 .Sum();
 
             return cashBalance;
+        }
+
+        // ========================= الرصيد المتوقع للشهر القادم =========================
+        public async Task<decimal> GetExpectedNextMonthBalanceAsync(CancellationToken cancellationToken = default)
+        {
+
+            decimal cashBalance = await GetAccountBalanceByNumberAsync("1020101", cancellationToken);
+
+
+            decimal expectedClientPayments = await GetAccountBalanceByNumberAsync("1020301", cancellationToken);
+
+
+            decimal expectedSupplierPayments = await GetAccountBalanceByNumberAsync("2010101", cancellationToken);
+
+
+            decimal totalExpectedExpenses = await GetTotalExpensesAsync(cancellationToken);
+
+
+            decimal expectedSalaries = await GetAccountBalanceByNumberAsync("4010101", cancellationToken);
+
+
+            decimal expectedBalance =
+                cashBalance
+                + expectedClientPayments
+                - expectedSupplierPayments
+                - totalExpectedExpenses
+                - expectedSalaries;
+
+            return expectedBalance;
+        }
+
+        // help get expected Balance
+        private async Task<decimal> GetAccountBalanceByNumberAsync(string accountNumber, CancellationToken cancellationToken)
+        {
+            var details = await _unitOfWork.Repository<DailyRestrictionDetail>()
+                .Query(d => !d.DailyRestriction.IsDeleted)
+                .Include(d => d.Account)
+                .ToListAsync(cancellationToken);
+
+            return details
+                .Where(d => d.Account != null && d.Account.AccountNumber == accountNumber)
+                .Sum(d => (d.Debit ?? 0m) - (d.Credit ?? 0m));
         }
 
 
@@ -576,7 +611,6 @@ namespace mogaERP.Services.Services.Dashboard
                 });
             }
 
-            // مثال: التدفق النقدي
             var cashBalance = await GetCurrentCashBalanceAsync(cancellationToken);
             if (cashBalance < 0)
             {

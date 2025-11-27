@@ -157,6 +157,14 @@ namespace mogaERP.API.Controllers
             });
         }
 
+        [HttpGet("dashboard/balance/next-month")]
+        public async Task<IActionResult> GetNextMonthBalance(CancellationToken cancellationToken)
+        {
+            var balance = await _dashboardService.GetExpectedNextMonthBalanceAsync(cancellationToken);
+            return Ok(new { balance });
+        }
+
+
 
 
 

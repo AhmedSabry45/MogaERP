@@ -91,22 +91,6 @@ namespace mogaERP.Services.Services.Reports
             return debits.Concat(dispenses).ToList();
         }
 
-        public async Task<decimal> GetCostOfGoodsSoldAsync(int year, int month, CancellationToken cancellationToken = default)
-        {
-            var issueRepo = _unitOfWork.Repository<MaterialIssuePermission>();
-
-
-           var total = await issueRepo
-           .Query(x => !x.IsDeleted
-                && x.PermissionDate.HasValue
-                && x.PermissionDate.Value.Year == year
-                && x.PermissionDate.Value.Month == month
-                && x.Type == MaterialIssueType.Sales)
-    .SelectMany(x => x.Items)
-    .SumAsync(i => i.Quantity * i.Item.AverageCost, cancellationToken);
-
-            return total;
-        }
         public async Task<ProfitLossReportDto> GetProfitLossReportAsync(int year, int month, CancellationToken cancellationToken = default)
         {
             var fromDate = new DateTime(year, month, 1);
@@ -144,7 +128,6 @@ namespace mogaERP.Services.Services.Reports
                 .Where(x => x.Amount != 0)
                 .ToList();
 
-            var costOfGoods = await GetCostOfGoodsSoldAsync(year, month, cancellationToken);
 
             var groupedRevenues = revenueDetails
                 .GroupBy(x => x.AccountName)
@@ -168,12 +151,11 @@ namespace mogaERP.Services.Services.Reports
             {
                 Revenues = groupedRevenues,
                 Expenses = groupedExpenses,
-                CostOfGoodsSold = costOfGoods,
                 RevenuesDetails = revenueDetails,
                 ExpensesDetails = expenseDetails
             };
 
-            Console.WriteLine($"[DEBUG] TotalRevenues: {report.TotalRevenues}, TotalExpenses: {report.TotalExpenses}, COGS: {report.CostOfGoodsSold}, Gross: {report.GrossProfit}, Net: {report.NetProfit}");
+            Console.WriteLine($"[DEBUG] TotalRevenues: {report.TotalRevenues}, TotalExpenses: {report.TotalExpenses}, Gross: {report.GrossProfit}, Net: {report.NetProfit}");
 
             return report;
         }

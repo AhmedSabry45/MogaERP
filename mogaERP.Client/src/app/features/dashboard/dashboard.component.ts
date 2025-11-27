@@ -36,6 +36,7 @@ export class DashboardComponent {
   totalReceivable: number = 0;
   totalPayable: number = 0;
   currentCashBalance: number = 0;
+  nextMonthBalance: number = 0;
 
   topCustomers: any[] = [];
 
@@ -110,6 +111,7 @@ export class DashboardComponent {
     this.loadCurrentCashBalance();
     this.loadTopCustomers();
     this.loadFinancialAlerts();
+    this.loadNextMonthBalance();
   }
 
   // renderFinancialChart() {
@@ -285,17 +287,9 @@ export class DashboardComponent {
       },
       plotOptions: {
         pie: {
-          allowPointSelect: true,
-          cursor: 'pointer',
-          innerSize: '60%',
-          dataLabels: {
-            enabled: true,
-            format: '<b>{point.name}</b><br>{point.percentage:.1f} %',
-            distance: 20,
-            style: { color: '#ddd', fontSize: '13px' },
-          },
-          borderWidth: 0,
-          showInLegend: true,
+          // نخلي المخطط يكبر جوه الـ container ويتوسط
+          size: '60%', // يملأ تقريبًا كل مساحة الـ container
+          center: ['50%', '50%'],
         },
       },
       legend: {
@@ -319,6 +313,7 @@ export class DashboardComponent {
       credits: { enabled: false },
     });
   }
+
 
 
   // renderExpensesByTypeChart() {
@@ -366,6 +361,7 @@ export class DashboardComponent {
   loadRevenueDetails() {
     this.dashboardService.getRevenueDetails().subscribe(res => {
       if (res && res.result?.accounts?.length) {
+        console.log('Revenue Details:', res);
         this.renderRevenueBreakdownChart(
           res.result.accounts.map((a: { accountName: any; }) => a.accountName),
           res.result.accounts.map((a: { total: any; }) => a.total)
@@ -403,7 +399,18 @@ export class DashboardComponent {
         },
       },
       legend: { align: 'center', verticalAlign: 'bottom', itemStyle: { color: '#ccc', fontSize: '13px' } },
-      series: [{ name: 'النسبة من الإيرادات', type: 'pie', colors: [mainColor, secondColor, '#4B7BEC', '#A3A1FB', '#FDD835', '#F76C6C'], data: categories.map((name, i) => ({ name, y: data[i] })) }],
+      series: [{
+        name: 'النسبة من الإيرادات',
+        type: 'pie',
+        colors: [mainColor, secondColor, '#4B7BEC', '#A3A1FB', '#FDD835', '#F76C6C'],
+        data: categories.map((name, i) => ({
+          name,
+          y: Math.abs(data[i]),
+          color: data[i] < 0 ? '#F76C6C' : mainColor
+        }))
+
+      }],
+
       credits: { enabled: false },
     });
   }
@@ -475,45 +482,76 @@ export class DashboardComponent {
           color: '#FAA21A',
         },
       ],
+      legend: {
+        itemStyle: {
+          color: '#ccc',
+          fontSize: '13px'
+        }
+      },
       credits: { enabled: false },
     });
   }
   loadAndRenderProfitGrowthChart() {
-
     this.dashboardService.getMonthlyCashFlow().subscribe({
       next: (cashFlow: any) => {
         const months = cashFlow.months;
+        const monthlyProfits = cashFlow.incomes.map((inc: number, i: number) => inc - cashFlow.expenses[i]);
 
-        this.dashboardService.getMonthlyProfitGrowth().subscribe({
-          next: (growthData: any) => {
-            const growthRates = growthData.growthRates;
+        const mainColor = getComputedStyle(document.documentElement)
+          .getPropertyValue('--main-color')
+          .trim();
+        const whiteColor = '#ccc';
+        const gridColor = 'rgba(255,255,255,0.1)';
 
-            const mainColor = getComputedStyle(document.documentElement)
-              .getPropertyValue('--main-color')
-              .trim();
-            const secondColor = getComputedStyle(document.documentElement)
-              .getPropertyValue('--second-color')
-              .trim();
-
-            this.profitGrowthChart = new Chart({
-              chart: { type: 'line', backgroundColor: 'transparent', style: { fontFamily: 'Tajawal' } },
-              title: { text: 'معدل النمو الشهري للأرباح', style: { color: 'var(--text-color-2)', fontSize: '22px', fontWeight: 'bold' } },
-              accessibility: { enabled: false },
-              xAxis: { categories: months, labels: { style: { color: '#ccc', fontSize: '13px' } }, lineColor: '#2E2E3A' },
-              yAxis: { title: { text: 'النسبة %', style: { color: '#999' } }, labels: { style: { color: '#ccc', fontSize: '12px' } }, gridLineColor: '#2E2E3A' },
-              tooltip: { backgroundColor: '#1E1E2D', borderColor: secondColor, borderRadius: 10, style: { color: '#fff', fontSize: '13px' }, headerFormat: '<span style="font-size:13px">{point.key}</span><br/>', pointFormat: '<span style="color:{series.color}">●</span> {series.name}: <b>{point.y:.1f}%</b><br/>', shared: true, useHTML: true },
-              plotOptions: { line: { marker: { symbol: 'circle', radius: 4 }, dataLabels: { enabled: true, format: '{point.y:.1f}%', style: { color: '#ddd', fontSize: '12px', textOutline: 'none' } } } },
-              series: [{ name: 'معدل النمو', type: 'line', data: growthRates, color: mainColor }],
-              legend: { align: 'center', verticalAlign: 'bottom', itemStyle: { color: '#ccc', fontSize: '13px' } },
-              credits: { enabled: false },
-            });
+        this.profitGrowthChart = new Chart({
+          chart: {
+            type: 'line',
+            backgroundColor: 'transparent',
+            style: { fontFamily: 'Tajawal' }
           },
-          error: (err) => console.error('Error fetching monthly profit growth', err)
+          title: {
+            text: 'الربح الشهري',
+            style: { color: 'var(--text-color-2)', fontSize: '22px', fontWeight: 'bold' }
+          },
+          accessibility: { enabled: false },
+          xAxis: {
+            categories: months,
+            labels: { style: { color: whiteColor, fontSize: '13px' } },
+            gridLineColor: gridColor
+          },
+          yAxis: {
+            title: { text: 'القيمة (جنيه)', style: { color: whiteColor } },
+            labels: { style: { color: whiteColor } },
+            gridLineColor: gridColor
+          },
+          series: [
+            {
+              name: 'الربح',
+              type: 'line',
+              data: monthlyProfits,
+              color: 'rgb(61, 93, 167)'
+            }
+          ],
+          tooltip: {
+            pointFormat: `<b>{point.y:,.0f} جنيه</b>`,
+            useHTML: true,
+            backgroundColor: '#1E1E2D',
+            borderRadius: 10,
+            style: { color: whiteColor }
+          },
+          legend: {
+            itemStyle: {
+              color: '#ccc',
+              fontSize: '13px'
+            }
+          },
+          credits: { enabled: false },
         });
       },
       error: (err) => console.error('Error fetching monthly cash flow', err)
     });
   }
+
 
   loadReceivablePayable() {
     this.dashboardService.getReceivablePayable().subscribe(res => {
@@ -594,7 +632,6 @@ export class DashboardComponent {
       });
     }
 
-    // إضافة صافي الربح كآخر عنصر لو مش موجود
     if (!categories.includes('صافي الربح')) {
       cumulative.push({ name: 'صافي الربح', y: total, color: mainColor });
     }
@@ -822,6 +859,13 @@ export class DashboardComponent {
         }
       },
       error: (err: any) => console.error('Error loading financial alerts', err)
+    });
+  }
+
+  loadNextMonthBalance() {
+    this.dashboardService.getNextMonthBalance().subscribe((res: { balance: number; }) => {
+      console.log('Next Month Balance Response:', res);
+      this.nextMonthBalance = res.balance;
     });
   }
 

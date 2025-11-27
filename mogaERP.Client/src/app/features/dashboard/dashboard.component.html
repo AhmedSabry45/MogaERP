@@ -22,7 +22,7 @@
 
     <div class="col-lg-3 p-4">
       <h4>التوقع للشهر القادم</h4>
-      <h2 class="fw-bold">8,000 جنيه</h2>
+      <h2 class="fw-bold">{{ nextMonthBalance | number }} جنيه</h2>
     </div>
   </div>
 
@@ -37,7 +37,7 @@
             height="80"
           />
         </div>
-        <h4 class="">إجمالي الايرادات</h4>
+        <h4 class="">إجمالي الإيرادات</h4>
         <h3 class="text-blue">{{ totalRevenues | number }} $</h3>
       </div>
     </div>
@@ -158,7 +158,7 @@
 
   <div class="row g-3 mt-4">
     <div class="col-lg-3">
-      <div class="card shadow-sm h-100 border-0">
+      <div class="card shadow-sm h-100 border-0 start-content">
         <div class="card-header bg-transparent border-0 fw-bold fs-5 text-blue">
           🌟 أفضل الموظفين
         </div>
@@ -218,7 +218,7 @@
     </div>
 
     <div class="col-lg-3">
-      <div class="card shadow-sm h-100 border-0">
+      <div class="card shadow-sm h-100 border-0 start-content">
         <div class="card-header bg-transparent border-0 fw-bold fs-5 text-blue">
           👑 أفضل العملاء
         </div>

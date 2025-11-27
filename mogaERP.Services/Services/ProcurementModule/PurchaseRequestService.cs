@@ -92,7 +92,7 @@ public class PurchaseRequestService(
 
         var email = new MimeMessage();
         email.From.Add(MailboxAddress.Parse("mshamoda2002@gmail.com"));
-        email.To.Add(MailboxAddress.Parse("mohamedsaeed.fullstack@gmail.com"));
+        email.To.Add(MailboxAddress.Parse("magd@mogasoft.net"));
         email.Subject = $"Purchase Request {request.RequestNumber} {action}";
 
         var approveUrl = $"https://localhost:7041/api/PurchaseRequests/{request.Id}/approve";

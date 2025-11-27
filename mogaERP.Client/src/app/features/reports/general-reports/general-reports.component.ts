@@ -80,7 +80,7 @@ export class GeneralReportsComponent {
         break;
     }
   }
-  loadFinancialOverviewData() {}
+  loadFinancialOverviewData() { }
   resetFilters() {
     this.campanyPerformanceForm.reset();
     this.profitsLossesFilterForm.reset();
@@ -313,18 +313,18 @@ export class GeneralReportsComponent {
         backgroundColor: 'transparent',
         style: { fontFamily: 'Tajawal' },
       },
-      title: { text: 'الإيرادات مقابل المصروفات', style: { color: textColor } },
+      title: { text: 'الإيرادات مقابل المصروفات', style: { color: 'rgb(167 167 167)' } },
       xAxis: {
         categories: ['الإيرادات', 'المصروفات', 'صافي الربح'],
-        style: { color: textColor },
+        style: { color: 'rgb(167 167 167)' },
         labels: {
-          style: { color: textColor },
+          style: { color: 'rgb(167 167 167)' },
         },
       },
       yAxis: {
-        title: { text: 'القيمة (جنيه)', style: { color: textColor } },
+        title: { text: 'القيمة (جنيه)', style: { color: 'rgb(167 167 167)' } },
         labels: {
-          style: { color: textColor },
+          style: { color: 'rgb(167 167 167)' },
         },
       },
       tooltip: { valueSuffix: ' جنيه', style: { color: textColor } },
@@ -337,6 +337,12 @@ export class GeneralReportsComponent {
           colors: ['#28a745', '#dc3545', '#007bff'],
         },
       ],
+      legend: {
+        itemStyle: {
+          color: 'rgb(167 167 167)',
+          fontSize: '13px'
+        }
+      },
       credits: { enabled: false },
     } as Highcharts.Options);
   }
@@ -351,7 +357,7 @@ export class GeneralReportsComponent {
       },
       title: {
         text: 'نسب توزيع الإيرادات والمصروفات وصافي الربح',
-        style: { color: textColor },
+        style: { color: 'rgb(167 167 167)' },
       },
       tooltip: {
         pointFormat: '<b>{point.y:.1f} جنيه</b>',

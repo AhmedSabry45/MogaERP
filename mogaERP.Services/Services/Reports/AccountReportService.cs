@@ -689,81 +689,87 @@ public class AccountReportService(IUnitOfWork unitOfWork, ILogger<AccountReportS
 
 
     public async Task<ApiResponse<CompanyPerformanceResponse>> GetCompanyPerformanceAsync(
-    DateTime fromDate,
-    DateTime toDate,
-    CancellationToken cancellationToken = default)
+        DateTime fromDate,
+        DateTime toDate,
+        CancellationToken cancellationToken = default)
     {
+        
         var details = await _unitOfWork.Repository<DailyRestrictionDetail>()
-            .Query(x => x.DailyRestriction.RestrictionDate >= fromDate &&
-                        x.DailyRestriction.RestrictionDate <= toDate)
-            .Include(x => x.Account)
+            .Query(d => !d.DailyRestriction.IsDeleted &&
+                        d.Account != null &&
+                        d.DailyRestriction.RestrictionDate.HasValue &&
+                        d.DailyRestriction.RestrictionDate.Value >= fromDate &&
+                        d.DailyRestriction.RestrictionDate.Value <= toDate)
+            .Include(d => d.Account)
+            .Include(d => d.DailyRestriction)
             .ToListAsync(cancellationToken);
 
-        decimal totalRevenue = 0m;
-        decimal totalExpensesWithoutCOGS = 0m;
 
-        foreach (var d in details.Where(d => d.Account != null))
+        var monthlyData = details
+            .GroupBy(d => new { d.DailyRestriction!.RestrictionDate!.Value.Year, d.DailyRestriction!.RestrictionDate!.Value.Month })
+            .ToDictionary(
+                g => $"{g.Key.Year}-{g.Key.Month:D2}",
+                g => new
+                {
+                    Revenue = g.Where(d => d.Account.AccountNumber.StartsWith("3"))
+                               .Select(d => (d.Credit ?? 0m) - (d.Debit ?? 0m))
+                               .Where(x => x != 0)
+                               .Sum(),
+                    Expenses = g.Where(d => d.Account.AccountNumber.StartsWith("4"))
+                                .Select(d => Math.Abs((d.Debit ?? 0m) - (d.Credit ?? 0m)))
+                                .Where(x => x != 0)
+                                .Sum()
+                });
+
+        var analysisList = monthlyData.Select(kvp => new RevenueExpenseDto
         {
-            string category = ClassifyAccount(d.Account.AccountNumber);
+            Month = kvp.Key,
+            Revenue = Math.Round(kvp.Value.Revenue, 2),
+            Expenses = Math.Round(kvp.Value.Expenses, 2),
+            Profit = Math.Round(kvp.Value.Revenue - kvp.Value.Expenses, 2)
+        }).ToList();
 
-            switch (category)
-            {
-                case "Revenues":
-                    totalRevenue += (d.Debit - d.Credit) ?? 0;
-                    break;
-                case "Expenses":
-                    totalExpensesWithoutCOGS += Math.Abs((d.Debit ?? 0) - (d.Credit ?? 0));
-                    break;
-                default:
-                    break;
-            }
-        }
+        decimal totalRevenue = monthlyData.Sum(x => x.Value.Revenue);
+        decimal totalExpenses = monthlyData.Sum(x => x.Value.Expenses);
+        decimal netProfit = totalRevenue - totalExpenses;
+
         var invoices = await _unitOfWork.Repository<Invoice>()
             .Query(x => x.Date >= fromDate && x.Date <= toDate && !x.IsDeleted)
             .Include(x => x.Items).ThenInclude(i => i.Item)
             .Include(x => x.Payments)
             .ToListAsync(cancellationToken);
 
-        var totalCOGS = invoices
+        decimal totalCOGS = invoices
             .SelectMany(i => i.Items ?? Enumerable.Empty<InvoiceItem>())
             .Where(it => it.Item != null)
-            .Sum(it => (it.Item!.AverageCost) * (it.Quantity));
+            .Sum(it => it.Item!.AverageCost * it.Quantity);
 
+        decimal grossProfit = totalRevenue - totalCOGS;
 
-        var grossProfit = totalRevenue - totalCOGS;
-        var totalExpenses = totalExpensesWithoutCOGS + totalCOGS;
+        decimal grossMargin = totalRevenue == 0 ? 0 : (grossProfit / totalRevenue) * 100;
+        decimal netProfitMargin = totalRevenue == 0 ? 0 : (netProfit / totalRevenue) * 100;
+        decimal roi = totalExpenses == 0 ? 0 : (netProfit / totalExpenses) * 100;
+        decimal expenseToRevenueRatio = totalRevenue == 0 ? 0 : (totalExpenses / totalRevenue) * 100;
 
-        var totalDiscount = invoices.Sum(x => x.Discount);
-        var totalWithholding = invoices.Sum(x => x.TotalWithholdingTax);
+        decimal collectedAmount = invoices.Sum(p => p.PaidAmount);
+        decimal totalInvoiceAmount = invoices.Sum(i => i.TotalWithTax);
+        decimal collectionRate = totalInvoiceAmount == 0 ? 0 : (collectedAmount / totalInvoiceAmount) * 100;
 
-        var netProfitBeforeTax = grossProfit - totalExpensesWithoutCOGS;
-        var totalProfit = netProfitBeforeTax - (totalDiscount + totalWithholding);
+        decimal operatingCashFlow = totalRevenue - totalExpenses;
+        decimal cashFlowEfficiency = totalRevenue == 0 ? 0 : (operatingCashFlow / totalRevenue) * 100;
+        decimal inventoryTurnover = totalCOGS == 0 ? 0 : totalCOGS / (await CalculateAverageInventoryAsync(fromDate, toDate, cancellationToken));
 
-        var grossMargin = totalRevenue == 0 ? 0 : (grossProfit / totalRevenue) * 100;
-        var netProfitMargin = totalRevenue == 0 ? 0 : (totalProfit / totalRevenue) * 100;
-        var roi = totalExpenses == 0 ? 0 : (totalProfit / totalExpenses) * 100;
-        var inventoryTurnover = totalCOGS == 0 ? 0 : totalRevenue / totalCOGS;
-        var expenseToRevenueRatio = totalRevenue == 0 ? 0 : (totalExpenses / totalRevenue) * 100;
-
-        var collectedAmount = invoices.SelectMany(i => i.Payments).Sum(p => p.Amount);
-        var collectionRate = totalRevenue == 0 ? 0 : (collectedAmount / totalRevenue) * 100;
-
-        var operatingCashFlow = totalRevenue - totalExpenses;
-        var cashFlowEfficiency = totalRevenue == 0 ? 0 : (operatingCashFlow / totalRevenue) * 100;
-
-        var investingCashFlow = 0;   // TODO:
-        var financingCashFlow =0; // TODO:
+        var (currentRatio, investingCF, financingCF) = await CalculateApproximateFinancialRatios(fromDate, toDate, cancellationToken);
 
         var cashFlowSummary = new CashFlowSummaryDto
         {
             Operating = Math.Round(operatingCashFlow, 2),
-            Investing = investingCashFlow,
-            Financing = financingCashFlow,
-            NetCashFlow = Math.Round(operatingCashFlow + investingCashFlow + financingCashFlow, 2)
+            Investing = investingCF,
+            Financing = financingCF,
+            NetCashFlow = Math.Round(operatingCashFlow + investingCF + financingCF, 2)
         };
 
         var performanceInsights = new List<string>();
-
         if (netProfitMargin < 0)
             performanceInsights.Add($"الربحية سلبية ({Math.Round(netProfitMargin, 2)}%)، سبب الخسارة الرئيسي هو ارتفاع المصروفات التشغيلية مقارنة بالإيرادات.");
         else if (netProfitMargin < 20)
@@ -775,31 +781,20 @@ public class AccountReportService(IUnitOfWork unitOfWork, ILogger<AccountReportS
         performanceInsights.Add($"معدل دوران المخزون {Math.Round(inventoryTurnover, 2)} مرة، ومعدل التحصيل {Math.Round(collectionRate, 2)}%.");
         performanceInsights.Add($"نسبة المصروفات إلى الإيرادات {Math.Round(expenseToRevenueRatio, 2)}%، يجب التحكم في المصروفات لتحسين الربحية.");
 
-        var monthKey = $"{toDate.Year}-{toDate.Month:D2}";
-
-        var analysisList = new List<RevenueExpenseDto>
-    {
-        new RevenueExpenseDto
-        {
-            Month = monthKey,
-            Revenue = Math.Round(totalRevenue, 2),
-            Expenses = Math.Round(totalExpenses, 2),
-            Profit = Math.Round(totalProfit, 2)
-        }
-    };
-
         var response = new CompanyPerformanceResponse
         {
-            MonthlyRevenue = new Dictionary<string, decimal> { [monthKey] = Math.Round(totalRevenue, 2) },
-            MonthlyExpenses = new Dictionary<string, decimal> { [monthKey] = Math.Round(totalExpenses, 2) },
-            MonthlyProfit = new Dictionary<string, decimal> { [monthKey] = Math.Round(totalProfit, 2) },
+            MonthlyRevenue = monthlyData.ToDictionary(x => x.Key, x => Math.Round(x.Value.Revenue, 2)),
+            MonthlyExpenses = monthlyData.ToDictionary(x => x.Key, x => Math.Round(x.Value.Expenses, 2)),
+            MonthlyProfit = monthlyData.ToDictionary(x => x.Key, x => Math.Round(x.Value.Revenue - x.Value.Expenses, 2)),
+
+            RevenueExpensesAnalysis = analysisList,
 
             FinancialSummary = new FinancialSummaryDto
             {
                 Period = $"{fromDate:MM/dd/yyyy} إلى {toDate:MM/dd/yyyy}",
                 TotalRevenue = Math.Round(totalRevenue, 2),
                 TotalExpenses = Math.Round(totalExpenses, 2),
-                NetProfit = Math.Round(totalProfit, 2),
+                NetProfit = Math.Round(netProfit, 2),
                 NetProfitMargin = Math.Round(netProfitMargin, 2)
             },
 
@@ -808,12 +803,9 @@ public class AccountReportService(IUnitOfWork unitOfWork, ILogger<AccountReportS
                 GrossMargin = Math.Round(grossMargin, 2),
                 NetProfitMargin = Math.Round(netProfitMargin, 2),
                 ROI = Math.Round(roi, 2),
-                CurrentRatio = 0, // TODO
+                CurrentRatio = currentRatio,
                 CashFlowEfficiency = Math.Round(cashFlowEfficiency, 2)
             },
-
-            RevenueExpensesAnalysis = analysisList,
-            CashFlowSummary = cashFlowSummary,
 
             OperationalIndicators = new OperationalIndicatorsDto
             {
@@ -822,11 +814,95 @@ public class AccountReportService(IUnitOfWork unitOfWork, ILogger<AccountReportS
                 ExpenseToRevenueRatio = Math.Round(expenseToRevenueRatio, 2)
             },
 
+            CashFlowSummary = cashFlowSummary,
             PerformanceInsights = performanceInsights
         };
 
         return ApiResponse<CompanyPerformanceResponse>.Success(AppErrors.Success, response);
     }
+
+
+
+    private async Task<decimal> CalculateAverageInventoryAsync(DateTime fromDate, DateTime toDate, CancellationToken cancellationToken)
+    {
+        var items = await _unitOfWork.Repository<Item>()
+            .Query(x => !x.IsDeleted)
+            .Select(x => x.CurrentBalance)
+            .ToListAsync(cancellationToken);
+
+        if (!items.Any()) return 0m;
+
+        return (decimal)items.Average(x => (double)x);
+    }
+
+    private async Task<(decimal CurrentRatio, decimal InvestingCF, decimal FinancingCF)> CalculateApproximateFinancialRatios(
+        DateTime fromDate, DateTime toDate, CancellationToken cancellationToken)
+    {
+        var details = await _unitOfWork.Repository<DailyRestrictionDetail>()
+            .Query(x => x.DailyRestriction.RestrictionDate >= fromDate &&
+                        x.DailyRestriction.RestrictionDate <= toDate)
+            .Include(x => x.Account)
+            .ToListAsync(cancellationToken);
+
+        decimal currentAssets = 0m;
+        decimal currentLiabilities = 0m;
+        decimal investingCF = 0m;
+        decimal financingCF = 0m;
+
+        foreach (var d in details.Where(d => d.Account != null))
+        {
+            string acc = d.Account.AccountNumber;
+            decimal balance = (d.Debit ?? 0m) - (d.Credit ?? 0m);
+
+            if (acc.StartsWith("10201") || acc.StartsWith("10202") || acc.StartsWith("10203") || acc.StartsWith("10204") || acc.StartsWith("10205"))
+                currentAssets += balance;
+
+            else if (acc.StartsWith("20101") || acc.StartsWith("20103") || acc.StartsWith("20104"))
+                currentLiabilities += Math.Abs(balance);
+
+            else if (acc.StartsWith("10101") || acc.StartsWith("10102") || acc.StartsWith("10103") || acc.StartsWith("10104") || acc.StartsWith("10105") || acc.StartsWith("10106"))
+                investingCF += balance;
+
+            else if (acc.StartsWith("20201") || acc.StartsWith("20301"))
+                financingCF += balance;
+        }
+
+        decimal currentRatio = currentLiabilities == 0 ? 0 : currentAssets / currentLiabilities;
+        return (Math.Round(currentRatio, 2), Math.Round(investingCF, 2), Math.Round(financingCF, 2));
+    }
+    public async Task<decimal> GetTotalRevenuesAsync(CancellationToken cancellationToken = default)
+    {
+        var details = await _unitOfWork.Repository<DailyRestrictionDetail>()
+            .Query(d => !d.DailyRestriction.IsDeleted)
+            .Include(d => d.Account)
+            .Include(d => d.DailyRestriction)
+            .ToListAsync(cancellationToken);
+
+        var revenueDetails = details
+            .Where(d => d.Account != null && d.Account.AccountNumber.StartsWith("3"))
+            .Select(d => (d.Credit ?? 0m) - (d.Debit ?? 0m))
+            .Where(amount => amount != 0);
+
+        return revenueDetails.Sum();
+    }
+    public async Task<decimal> GetTotalExpensesAsync(CancellationToken cancellationToken = default)
+    {
+        var details = await _unitOfWork.Repository<DailyRestrictionDetail>()
+            .Query(d => !d.DailyRestriction.IsDeleted)
+            .Include(d => d.Account)
+            .Include(d => d.DailyRestriction)
+            .ToListAsync(cancellationToken);
+
+        var expenseDetails = details
+            .Where(d => d.Account != null && d.Account.AccountNumber.StartsWith("4"))
+            .Select(d => Math.Abs((d.Debit ?? 0m) - (d.Credit ?? 0m)))
+            .Where(amount => amount != 0);
+
+        return expenseDetails.Sum();
+    }
+
+
+
 
     // ----------------------------------
     // HELPER METHODS

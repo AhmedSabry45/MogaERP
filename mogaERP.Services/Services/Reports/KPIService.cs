@@ -40,6 +40,44 @@ public class KPIService : IKpiService
         _itemReportService = itemReportService;
         _logger = logger;
     }
+    private async Task<decimal> CalculateTotalRevenueAsync(DateTime fromDate, DateTime toDate, CancellationToken cancellationToken)
+    {
+        var details = await _unitOfWork.Repository<DailyRestrictionDetail>()
+
+            .Query(x => !x.DailyRestriction.IsDeleted
+            && x.Account != null
+            && x.DailyRestriction.RestrictionDate.HasValue
+            && x.DailyRestriction.RestrictionDate.Value >= fromDate
+            && x.DailyRestriction.RestrictionDate.Value <= toDate)
+
+            .Include(x => x.Account)
+            .Include(x => x.DailyRestriction)
+            .ToListAsync(cancellationToken);
+
+        return details
+            .Where(x => x.Account.AccountNumber.StartsWith("3"))
+            .Sum(d => (d.Credit ?? 0m) - (d.Debit ?? 0m));
+    }
+
+    private async Task<decimal> CalculateTotalExpensesAsync(DateTime fromDate, DateTime toDate, CancellationToken cancellationToken)
+    {
+        var details = await _unitOfWork.Repository<DailyRestrictionDetail>()
+              .Query(x => !x.DailyRestriction.IsDeleted
+            && x.Account != null
+            && x.DailyRestriction.RestrictionDate.HasValue
+            && x.DailyRestriction.RestrictionDate.Value >= fromDate
+            && x.DailyRestriction.RestrictionDate.Value <= toDate)
+
+            .Include(x => x.Account)
+            .Include(x => x.DailyRestriction)
+            .ToListAsync(cancellationToken);
+
+        return details
+            .Where(x => x.Account.AccountNumber.StartsWith("4"))
+            .Sum(d => Math.Abs((d.Debit ?? 0m) - (d.Credit ?? 0m)));
+    }
+
+
     public async Task<ApiResponse<GetKpiResponse>> GetKpiReportAsync(GetKpiRequest request, CancellationToken cancellationToken = default)
     {
         var fromDateTime = request.FromDate ?? DateTime.Now.AddMonths(-1);
@@ -78,10 +116,13 @@ public class KPIService : IKpiService
             averageRatingPercentage = Math.Round((averageRating / 5m) * 100m, 2);
         }
 
-        decimal totalRevenue = companyData.FinancialSummary?.TotalRevenue ?? 0m;
-        decimal totalExpenses = companyData.FinancialSummary?.TotalExpenses ?? 0m;
-        decimal netProfit = companyData.FinancialSummary?.NetProfit ?? 0m;
-        decimal netProfitMargin = companyData.FinancialSummary?.NetProfitMargin ?? 0m;
+
+
+        decimal totalRevenue = await CalculateTotalRevenueAsync(fromDate, toDate, cancellationToken);
+        decimal totalExpenses = await CalculateTotalExpensesAsync(fromDate, toDate, cancellationToken);
+        decimal actualNetProfit = totalRevenue - totalExpenses;
+        decimal netProfitMargin = totalRevenue == 0 ? 0m : Math.Round((actualNetProfit / totalRevenue) * 100m, 2);
+
         decimal roi = companyData.FinancialRatios?.ROI ?? 0m;
         decimal collectionRate = companyData.OperationalIndicators?.CollectionRate ?? 0m;
 
@@ -174,10 +215,13 @@ public class KPIService : IKpiService
 
             Financial = new FinancialKpiResponse
             {
-                TotalRevenue = totalRevenue,
+
+
+                TotalRevenue = totalRevenue,          
                 OperatingExpenses = totalExpenses,
-                ActualNetProfit = netProfit,
+                ActualNetProfit = actualNetProfit,   
                 NetProfitMargin = netProfitMargin,
+
                 ROI = roi,
                 CollectionRate = collectionRate
             },
