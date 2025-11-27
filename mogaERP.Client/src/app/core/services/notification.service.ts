@@ -19,7 +19,7 @@ export class NotificationsService {
   private soundInterval: any;
   private sound = new Audio('assets/vendors/sounds/bell-notification.wav');
 
-  constructor(private http: HttpClient, private ngZone: NgZone) {}
+  constructor(private http: HttpClient, private ngZone: NgZone) { }
 
   async startConnection(): Promise<void> {
     if (
@@ -135,7 +135,7 @@ export class NotificationsService {
     this.loadUnreadCount();
   }
 
-  loadNotifications(page = 1, pageSize = 16): void {
+  loadNotifications(page = 1, pageSize = 10000): void {
     this.http
       .get<any>(`${this.apiUrl}?page=${page}&pageSize=${pageSize}`)
       .subscribe({
@@ -146,6 +146,7 @@ export class NotificationsService {
         error: (err) => console.error('Error loading notifications:', err),
       });
   }
+
 
   loadUnreadCount(): void {
     this.http.get<any>(`${this.apiUrl}/unread-count`).subscribe({
@@ -170,7 +171,7 @@ export class NotificationsService {
   }
 
   markAllAsRead(): void {
-    this.http.put(`${this.apiUrl}/mark-all-read`, {}).subscribe({
+    this.http.post(`${this.apiUrl}/mark-all-read`, {}).subscribe({
       next: () => {
         const updated = this.notifications$.value.map((n) => ({
           ...n,
@@ -198,10 +199,10 @@ export class NotificationsService {
 
   private startSoundAlert(): void {
     if (this.soundInterval) return;
-    this.sound.play().catch(() => {});
+    this.sound.play().catch(() => { });
   }
   enableSound() {
-    this.sound.play().catch(() => {});
+    this.sound.play().catch(() => { });
   }
 
   private stopAlerts(): void {

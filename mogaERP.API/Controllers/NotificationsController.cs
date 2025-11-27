@@ -8,7 +8,7 @@ public class NotificationsController(INotificationService notificationService) :
     private readonly INotificationService _notificationService = notificationService;
 
     [HttpGet]
-    public async Task<IActionResult> GetUserNotifications([FromQuery] int page = 1, [FromQuery] int pageSize = 16, CancellationToken cancellationToken = default)
+    public async Task<IActionResult> GetUserNotifications([FromQuery] int page = 1, [FromQuery] int pageSize = int.MaxValue, CancellationToken cancellationToken = default)
     {
         var userId = User.GetUserId();
         var result = await _notificationService.GetUserNotificationsAsync(userId, page, pageSize, cancellationToken);

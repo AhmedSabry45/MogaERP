@@ -285,7 +285,7 @@ namespace mogaERP.Services.Services.CRMModule
                     _ => $"تم تنفيذ إجراء '{action}' على المتابعة '{followUp.Subject}'"
                 };
 
-                var url = $"/Activities/followups/{followUp.Id}";
+                var url = $"/crm/activities/follow-up";
 
                 // best-effort send
                 try

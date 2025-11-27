@@ -143,12 +143,14 @@
           >
             <div class="dropdown-header">
               <h6>الإشعارات</h6>
-              <button class="clear-btn">مسح الكل</button>
+              <button class="clear-btn" (click)="markAllNotificationsAsRead()">
+                مسح الكل
+              </button>
             </div>
             <ul class="notification-list">
               <li
                 class="notification-item"
-                *ngFor="let n of notifications"
+                *ngFor="let n of notifications | slice : 0 : 10"
                 [ngClass]="{ unread: !n.isRead }"
                 (click)="openNotification(n)"
               >

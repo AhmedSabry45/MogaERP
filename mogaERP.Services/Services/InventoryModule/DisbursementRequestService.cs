@@ -559,7 +559,7 @@ public class DisbursementRequestService(IUnitOfWork unitOfWork,
                 return;
             }
 
-            var url = $"/DisbursementRequest/{request.Id}";
+            var url = $"/inventory/exchange-request";
 
             _logger.LogInformation("Sending disbursement request notification to {UserCount} users", allUsers.Count);
 

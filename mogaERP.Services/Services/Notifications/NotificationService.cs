@@ -123,13 +123,15 @@ public class NotificationService
 
     public async Task<ApiResponse<string>> MarkAllAsReadAsync(string userId, CancellationToken cancellationToken = default)
     {
-        var notifications = await _unitOfWork.Repository<Domain.Entities.Notification>()
-            .Query(x => x.UserId == userId && !x.IsRead)
-            .ToListAsync(cancellationToken);
+        var notifications = await _unitOfWork.Repository<Notification>()
+            .Query(x => x.UserId == userId)
+            .ToListAsync(cancellationToken); 
 
         foreach (var notification in notifications)
         {
             notification.IsRead = true;
+            _unitOfWork.Repository<Notification>().Update(notification);
+            _unitOfWork.Repository<Domain.Entities.Notification>().Update(notification);
         }
 
         await _unitOfWork.CompleteAsync(cancellationToken);

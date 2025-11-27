@@ -643,7 +643,7 @@ public class DebitNoticeService(
             return;
         }
 
-        var url = $"/DebitNotifications/{notice.Id}";
+        var url = $"/fin-tree/bank-actions/debit-notifications";
 
         _logger.LogInformation("Sending debit notification to {RecipientCount} users", recipients.Count);
 

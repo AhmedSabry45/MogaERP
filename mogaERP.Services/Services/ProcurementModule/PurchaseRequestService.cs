@@ -1,13 +1,14 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using MailKit.Net.Smtp;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Logging;
+using MimeKit;
 using mogaERP.Domain.Common;
 using mogaERP.Domain.Contracts.ProcurementModule.PriceQuotation;
 using mogaERP.Domain.Contracts.ProcurementModule.PurchaseRequest;
+using mogaERP.Domain.Entities;
 using mogaERP.Domain.Interfaces.Notifications;
 using mogaERP.Domain.Interfaces.ProcurementModule;
 using System.Net.Mail;
-using MimeKit;
-using MailKit.Net.Smtp;
 
 
 namespace mogaERP.Services.Services.ProcurementModule;
@@ -72,6 +73,8 @@ public class PurchaseRequestService(
             Console.WriteLine("Calling SendPurchaseRequestEmail...");
             await SendPurchaseRequestEmail(purchaseRequest, "created", cancellationToken);
 
+            await SendPurchaseRequestNotification(purchaseRequest, "created", cancellationToken);
+
             await _unitOfWork.CommitTransactionAsync(cancellationToken);
             Console.WriteLine("Transaction committed.");
 
@@ -91,9 +94,10 @@ public class PurchaseRequestService(
         Console.WriteLine("Starting SendPurchaseRequestEmail...");
 
         var email = new MimeMessage();
-        email.From.Add(MailboxAddress.Parse("mshamoda2002@gmail.com"));
-        email.To.Add(MailboxAddress.Parse("magd@mogasoft.net"));
+        email.From.Add(MailboxAddress.Parse("info@mogasoft.net")); // من
+        email.To.Add(MailboxAddress.Parse("magd@mogasoft.net"));    // إلى
         email.Subject = $"Purchase Request {request.RequestNumber} {action}";
+
 
         var approveUrl = $"https://localhost:7041/api/PurchaseRequests/{request.Id}/approve";
         var rejectUrl = $"https://localhost:7041/api/PurchaseRequests/{request.Id}/reject";
@@ -119,10 +123,12 @@ public class PurchaseRequestService(
         {
             Console.WriteLine("Connecting to SMTP...");
             using var smtp = new MailKit.Net.Smtp.SmtpClient();
-            await smtp.ConnectAsync("smtp.gmail.com", 587, MailKit.Security.SecureSocketOptions.StartTls, cancellationToken);
+            await smtp.ConnectAsync("smtp.mogasoft.net", 587, MailKit.Security.SecureSocketOptions.StartTls, cancellationToken);
             Console.WriteLine("Connected. Authenticating...");
 
-            await smtp.AuthenticateAsync("mohamedsaeed.fullstack@gmail.com", "qrajhmluhpuykqyz", cancellationToken);
+            
+            await smtp.AuthenticateAsync("info@mogasoft.net", "كلمة_المرور_أو_AppPassword", cancellationToken);
+
             Console.WriteLine("Authenticated. Sending email...");
 
             await smtp.SendAsync(email, cancellationToken);
@@ -485,7 +491,7 @@ public class PurchaseRequestService(
                 return;
             }
 
-            var url = $"/PurchaseRequests/{request.Id}";
+            var url = $"/purchases/purchase-request";
 
             _logger.LogInformation("Sending purchase request notification to {UserCount} users", allUsers.Count);
 

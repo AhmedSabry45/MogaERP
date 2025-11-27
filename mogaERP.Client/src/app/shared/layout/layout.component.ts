@@ -91,7 +91,7 @@ export class LayoutComponent implements OnInit, OnDestroy {
     this.RoleName = sessionStorage.getItem('role');
     this.setCurrentDate();
 
-    this.router.events.subscribe((event) => {});
+    this.router.events.subscribe((event) => { });
     this.router.events
       .pipe(filter((event) => event instanceof NavigationEnd))
       .subscribe(() => {
@@ -100,6 +100,7 @@ export class LayoutComponent implements OnInit, OnDestroy {
 
     this.setActiveMenuBasedOnRoute();
     this.initializeNotifications();
+
   }
 
   private initializeNotifications(): void {
@@ -131,6 +132,7 @@ export class LayoutComponent implements OnInit, OnDestroy {
           );
           this.notifications = list;
           this.allNotifications = list;
+          console.log('🔵 All notifications:', this.allNotifications);
         });
     }, 100);
   }
@@ -144,6 +146,9 @@ export class LayoutComponent implements OnInit, OnDestroy {
       this.router.navigate([n.url]);
       this.showNotifications = false;
     }
+  }
+  markAllNotificationsAsRead() {
+    this.notificationsService.markAllAsRead();
   }
 
   getUserData() {

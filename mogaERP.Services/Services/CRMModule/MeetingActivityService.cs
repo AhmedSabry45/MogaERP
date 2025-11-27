@@ -268,7 +268,7 @@ namespace mogaERP.Services.Services.CRMModule
                 if (!recipients.Any())
                     return;
 
-                var url = $"/Activities/Meetings/{meeting.Id}";
+                var url = $"/crm/activities/meetings";
 
                 var tasks = recipients.Select(async userId =>
                 {

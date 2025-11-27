@@ -555,7 +555,7 @@ namespace mogaERP.Services.Services.TaskMangementModule
             if (recipientUserIds.Count == 0)
                 return;
 
-            var url = $"/taskManagement/{task.Id}";
+            var url = $"/task-mangment/tasks";
 
             var sendTasks = recipientUserIds.Select(async userId =>
             {
