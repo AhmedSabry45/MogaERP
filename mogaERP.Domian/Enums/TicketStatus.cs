@@ -4,13 +4,12 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace mogaERP.Domain.Enums
+namespace mogaERP.Domain.Enums;
+
+public enum TicketStatus
 {
-    public enum TicketStatus
-    {
-        Open,
-        InProgress,
-        Resolved,
-        Closed
-    }
+    Open,
+    InProgress,
+    Resolved,
+    Closed
 }
