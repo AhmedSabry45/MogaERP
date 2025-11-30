@@ -1,13 +1,16 @@
 ﻿using MailKit.Net.Smtp;
+using MailKit.Security;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Logging;
 using MimeKit;
+using MimeKit.Text;
 using mogaERP.Domain.Common;
 using mogaERP.Domain.Contracts.ProcurementModule.PriceQuotation;
 using mogaERP.Domain.Contracts.ProcurementModule.PurchaseRequest;
 using mogaERP.Domain.Entities;
 using mogaERP.Domain.Interfaces.Notifications;
 using mogaERP.Domain.Interfaces.ProcurementModule;
+using Org.BouncyCastle.Crypto.Macs;
 using System.Net.Mail;
 
 
@@ -43,7 +46,7 @@ public class PurchaseRequestService(
 
             Console.WriteLine("Store exists. Creating purchase request...");
 
-            
+
             var token = Guid.NewGuid().ToString();
             Console.WriteLine($"Generated SecurityToken: {token}");
 
@@ -69,7 +72,7 @@ public class PurchaseRequestService(
             await _unitOfWork.CompleteAsync(cancellationToken);
             Console.WriteLine("UnitOfWork completed after add.");
 
-            
+
             Console.WriteLine("Calling SendPurchaseRequestEmail...");
             await SendPurchaseRequestEmail(purchaseRequest, "created", cancellationToken);
 
@@ -91,58 +94,140 @@ public class PurchaseRequestService(
 
     private async Task SendPurchaseRequestEmail(PurchaseRequest request, string action, CancellationToken cancellationToken)
     {
-        Console.WriteLine("Starting SendPurchaseRequestEmail...");
-
         var email = new MimeMessage();
-        email.From.Add(MailboxAddress.Parse("info@mogasoft.net")); // من
-        email.To.Add(MailboxAddress.Parse("magd@mogasoft.net"));    // إلى
+        email.From.Add(MailboxAddress.Parse("mogasoftpage@gmail.com"));
+        email.To.Add(MailboxAddress.Parse("magd@mogasoft.net"));
         email.Subject = $"Purchase Request {request.RequestNumber} {action}";
 
 
-        var approveUrl = $"https://localhost:7041/api/PurchaseRequests/{request.Id}/approve";
-        var rejectUrl = $"https://localhost:7041/api/PurchaseRequests/{request.Id}/reject";
+        var approveUrl = $"https://mogasoft-erp.runasp.net/api/PurchaseRequests/{request.Id}/approve";
+        var rejectUrl = $"https://mogasoft-erp.runasp.net/api/PurchaseRequests/{request.Id}/reject";
 
         email.Body = new TextPart(MimeKit.Text.TextFormat.Html)
         {
             Text = $@"
-        <h3>New Purchase Request: {request.RequestNumber}</h3>
-        <p>Store ID: {request.StoreId}</p>
-        <p>Purpose: {request.Purpose}</p>
-        <p>Request Date: {request.RequestDate}</p>
-        <p>Due Date: {request.DueDate}</p>
-        <p>Notes: {request.Notes}</p>
-        <h4>Items:</h4>
-        <ul>
-            {string.Join("", request.Items.Select(i => $"<li>ItemId: {i.ItemId}, Quantity: {i.Quantity}, Notes: {i.Notes}</li>"))}
-        </ul>
-        <a href='{approveUrl}' style='padding:10px 20px; background-color:green; color:white; text-decoration:none;'>Approve</a>
-        <a href='{rejectUrl}' style='padding:10px 20px; background-color:red; color:white; text-decoration:none;'>Reject</a>"
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset='utf-8'>
+<style>
+    body {{
+        font-family: Arial, sans-serif;
+        background-color: #f4f6f9;
+        padding: 20px;
+        margin: 0;
+    }}
+    .container {{
+        background: white;
+        max-width: 600px;
+        margin: auto;
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }}
+    .info {{
+        background: #f8f9fa;
+        padding: 12px;
+        border-radius: 8px;
+        margin-bottom: 15px;
+        color: #34495e;
+    }}
+    .items {{
+        padding: 0;
+        list-style: none;
+    }}
+    .items li {{
+        background: #ecf0f1;
+        padding: 10px;
+        margin-bottom: 8px;
+        border-radius: 6px;
+        font-size: 15px;
+        color: #2c3e50;
+    }}
+    .items li span {{
+        font-weight: bold;
+        color: #16a085;
+    }}
+    .btns {{
+        text-align: center;
+        margin-top: 20px;
+    }}
+    .approve-btn, .reject-btn {{
+        padding: 12px 25px;
+        border-radius: 30px;
+        font-size: 16px;
+        text-decoration: none;
+        font-weight: bold;
+        margin: 5px;
+        display: inline-block;
+        color: white;
+    }}
+    .approve-btn {{ background: #27ae60; }}
+    .reject-btn {{ background: #e74c3c; }}
+    .footer {{
+        text-align: center;
+        font-size: 13px;
+        color: #7f8c8d;
+        margin-top: 25px;
+        border-top: 1px solid #dcdde1;
+        padding-top: 15px;
+    }}
+</style>
+</head>
+<body>
+
+<div class='container'>
+
+    <h3 style='color:#2c3e50; margin-top:0;'>🛒 Purchase Request — {request.RequestNumber}</h3>
+
+    <div class='info'>
+        <p><b>🏪 Store ID:</b> {request.StoreId}</p>
+        <p><b>🎯 Purpose:</b> {request.Purpose}</p>
+        <p><b>📅 Request Date:</b> {request.RequestDate:dd MMM yyyy}</p>
+        <p><b>📝 Notes:</b> {request.Notes}</p>
+    </div>
+
+    <h4 style='color:#34495e;'>📦 Requested Items</h4>
+    <ul class='items'>
+        {string.Join("", request.Items.Select(i => $@"
+            <li>
+                <span>Item ID:</span> {i.ItemId}<br/>
+                <span>Quantity:</span> {i.Quantity}<br/>
+                <span>Notes:</span> {i.Notes}
+            </li>
+        "))}
+    </ul>
+
+    <div class='btns'>
+        <a href='{approveUrl}' class='approve-btn'>✔ Approve</a>
+        <a href='{rejectUrl}' class='reject-btn'>✖ Reject</a>
+    </div>
+<div class='footer'>
+    <p>Sent via Purchase System using MailKit &amp; MimeKit</p>
+    <p>&copy; 2025 All rights reserved</p>
+</div>
+
+
+</div>
+
+</body>
+</html>"
         };
 
         try
         {
-            Console.WriteLine("Connecting to SMTP...");
             using var smtp = new MailKit.Net.Smtp.SmtpClient();
-            await smtp.ConnectAsync("smtp.mogasoft.net", 587, MailKit.Security.SecureSocketOptions.StartTls, cancellationToken);
-            Console.WriteLine("Connected. Authenticating...");
-
-            
-            await smtp.AuthenticateAsync("info@mogasoft.net", "كلمة_المرور_أو_AppPassword", cancellationToken);
-
-            Console.WriteLine("Authenticated. Sending email...");
-
+            await smtp.ConnectAsync("smtp.gmail.com", 587, MailKit.Security.SecureSocketOptions.StartTls, cancellationToken);
+            await smtp.AuthenticateAsync("mogasoftpage@gmail.com", "hhgyblcvvntpperd", cancellationToken);
             await smtp.SendAsync(email, cancellationToken);
-            Console.WriteLine("Email sent successfully.");
-
             await smtp.DisconnectAsync(true, cancellationToken);
-            Console.WriteLine("SMTP disconnected.");
         }
-        catch (Exception ex)
+        catch
         {
-            Console.WriteLine("SMTP Error: " + ex.Message);
             throw;
         }
     }
+
 
 
     public async Task<ApiResponse<string>> UpdatePurchaseRequestStatusAsync(int requestId, PurchaseStatus status)

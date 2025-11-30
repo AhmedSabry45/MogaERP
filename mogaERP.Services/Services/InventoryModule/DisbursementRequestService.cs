@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Logging;
+using MimeKit;
 using mogaERP.Domain.Common;
 using mogaERP.Domain.Contracts.InventoryModule.DisbursementRequest;
 using mogaERP.Domain.Interfaces.InventoryModule;
@@ -52,6 +53,7 @@ public class DisbursementRequestService(IUnitOfWork unitOfWork,
 
             await _unitOfWork.Repository<DisbursementRequest>().AddAsync(disbursementRequest, cancellationToken);
             await _unitOfWork.CompleteAsync(cancellationToken);
+            await SendDisbursementRequestEmail(disbursementRequest, "created", cancellationToken);
 
             await _unitOfWork.CommitTransactionAsync(cancellationToken);
 
@@ -73,6 +75,9 @@ public class DisbursementRequestService(IUnitOfWork unitOfWork,
             // send notification
             await SendDisbursementRequestNotification(disbursementRequest, "created", cancellationToken);
 
+
+
+
             return ApiResponse<DisbursementToReturnResponse>.Success(AppErrors.Success, response);
         }
         catch (Exception ex)
@@ -82,6 +87,171 @@ public class DisbursementRequestService(IUnitOfWork unitOfWork,
             return ApiResponse<DisbursementToReturnResponse>.Failure(AppErrors.TransactionFailed, new DisbursementToReturnResponse());
         }
     }
+
+    private async Task SendDisbursementRequestEmail(DisbursementRequest request, string action, CancellationToken cancellationToken)
+    {
+        var email = new MimeMessage();
+        email.From.Add(MailboxAddress.Parse("mogasoftpage@gmail.com"));
+        email.To.Add(MailboxAddress.Parse("magd@mogasoft.net"));
+        email.Subject = $"Purchase Request {request.Number} {action}";
+
+
+        var approveUrl = $"https://mogasoft-erp.runasp.net/api/PurchaseRequests/{request.Id}/approve";
+        var rejectUrl = $"https://mogasoft-erp.runasp.net/api/PurchaseRequests/{request.Id}/reject";
+
+        email.Body = new TextPart(MimeKit.Text.TextFormat.Html)
+        {
+            Text = $@"
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset='utf-8'>
+<style>
+    body {{
+        font-family: Arial, sans-serif;
+        background-color: #f4f6f9;
+        padding: 20px;
+        margin: 0;
+    }}
+    .container {{
+        background: white;
+        max-width: 600px;
+        margin: auto;
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }}
+    .info {{
+        background: #f8f9fa;
+        padding: 12px;
+        border-radius: 8px;
+        margin-bottom: 15px;
+        color: #34495e;
+    }}
+    .items {{
+        padding: 0;
+        list-style: none;
+    }}
+    .items li {{
+        background: #ecf0f1;
+        padding: 10px;
+        margin-bottom: 8px;
+        border-radius: 6px;
+        font-size: 15px;
+        color: #2c3e50;
+    }}
+    .items li span {{
+        font-weight: bold;
+        color: #16a085;
+    }}
+    .btns {{
+        text-align: center;
+        margin-top: 20px;
+    }}
+    .approve-btn, .reject-btn {{
+        padding: 12px 25px;
+        border-radius: 30px;
+        font-size: 16px;
+        text-decoration: none;
+        font-weight: bold;
+        margin: 5px;
+        display: inline-block;
+        color: white;
+    }}
+    .approve-btn {{ background: #27ae60; }}
+    .reject-btn {{ background: #e74c3c; }}
+    .footer {{
+        text-align: center;
+        font-size: 13px;
+        color: #7f8c8d;
+        margin-top: 25px;
+        border-top: 1px solid #dcdde1;
+        padding-top: 15px;
+    }}
+</style>
+</head>
+<body>
+
+<div class='container'>
+
+    <h3 style='color:#2c3e50; margin-top:0;'>🛒 Disbursement Request — {request.Number}</h3>
+
+    <div class='info'>
+
+        <p><b>📅  Date:</b> {request.Date:dd MMM yyyy}</p>
+        <p><b>🎯 TargetId:</b> {request.TargetId}</p>
+        <p><b>📝 Notes:</b> {request.Notes}</p>
+    </div>
+
+    <h4 style='color:#34495e;'>📦 Requested Items</h4>
+    <ul class='items'>
+        {string.Join("", request.Items.Select(i => $@"
+            <li>
+                <span>Item ID:</span> {i.ItemId}<br/>
+                <span>Quantity:</span> {i.Quantity}<br/>
+                <span>DisbursementRequestId:</span> {i.DisbursementRequestId}
+            </li>
+        "))}
+    </ul>
+
+    <div class='btns'>
+        <a href='{approveUrl}' class='approve-btn'>✔ Approve</a>
+        <a href='{rejectUrl}' class='reject-btn'>✖ Reject</a>
+    </div>
+<div class='footer'>
+    <p>Sent via Disbursement System using MailKit &amp; MimeKit</p>
+    <p>&copy; 2025 All rights reserved</p>
+</div>
+
+
+</div>
+
+</body>
+</html>"
+        };
+
+        try
+        {
+            using var smtp = new MailKit.Net.Smtp.SmtpClient();
+            await smtp.ConnectAsync("smtp.gmail.com", 587, MailKit.Security.SecureSocketOptions.StartTls, cancellationToken);
+            await smtp.AuthenticateAsync("mogasoftpage@gmail.com", "hhgyblcvvntpperd", cancellationToken);
+            await smtp.SendAsync(email, cancellationToken);
+            await smtp.DisconnectAsync(true, cancellationToken);
+        }
+        catch
+        {
+            throw;
+        }
+    }
+
+
+
+    public async Task<ApiResponse<string>> UpdatePurchaseRequestStatusAsync(int requestId, PurchaseStatus status)
+    {
+        try
+        {
+            var purchaseRequest = await _unitOfWork.Repository<PurchaseRequest>().GetByIdAsync(requestId);
+            if (purchaseRequest == null)
+            {
+                Console.WriteLine($"Purchase request with ID {requestId} not found.");
+                return ApiResponse<string>.Failure(new ErrorModel("Purchase request not found", AppStatusCode.NotFound));
+            }
+
+            purchaseRequest.Status = status;
+            await _unitOfWork.CompleteAsync();
+
+            Console.WriteLine($"Purchase request {purchaseRequest.RequestNumber} status updated to {status}.");
+
+            return ApiResponse<string>.Success(AppErrors.UpdateSuccess, purchaseRequest.RequestNumber);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("Error updating purchase request status: " + ex.Message);
+            return ApiResponse<string>.Failure(new ErrorModel(ex.Message, AppStatusCode.Failed));
+        }
+    }
+
+
 
     public async Task<ApiResponse<string>> DeleteAsync(int id, CancellationToken cancellationToken = default)
     {
