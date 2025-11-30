@@ -97,7 +97,8 @@ public class PurchaseRequestService(
         var email = new MimeMessage();
         email.From.Add(MailboxAddress.Parse("mogasoftpage@gmail.com"));
         email.To.Add(MailboxAddress.Parse("magd@mogasoft.net"));
-        email.Subject = $"Purchase Request {request.RequestNumber} {action}";
+        email.Subject = $"طلب شراء {request.RequestNumber} - {action}";
+
 
 
         var approveUrl = $"https://mogasoft-erp.runasp.net/api/PurchaseRequests/{request.Id}/approve";
@@ -116,6 +117,8 @@ public class PurchaseRequestService(
         background-color: #f4f6f9;
         padding: 20px;
         margin: 0;
+        direction: rtl;
+        text-align: right;
     }}
     .container {{
         background: white;
@@ -178,41 +181,43 @@ public class PurchaseRequestService(
 
 <div class='container'>
 
-    <h3 style='color:#2c3e50; margin-top:0;'>🛒 Purchase Request — {request.RequestNumber}</h3>
+    <h3 style='color:#2c3e50; margin-top:0;'>🛒 طلب شراء — {request.RequestNumber}</h3>
 
     <div class='info'>
-        <p><b>🏪 Store ID:</b> {request.StoreId}</p>
-        <p><b>🎯 Purpose:</b> {request.Purpose}</p>
-        <p><b>📅 Request Date:</b> {request.RequestDate:dd MMM yyyy}</p>
-        <p><b>📝 Notes:</b> {request.Notes}</p>
+        <p><b>🏪 معرف الفرع:</b> {request.StoreId}</p>
+        <p><b>🎯 الغرض:</b> {request.Purpose}</p>
+        <p><b>📅 تاريخ الطلب:</b> {request.RequestDate:dd MMM yyyy}</p>
+        <p><b>📝 ملاحظات:</b> {request.Notes}</p>
     </div>
 
-    <h4 style='color:#34495e;'>📦 Requested Items</h4>
+    <h4 style='color:#34495e;'>📦 الأصناف المطلوبة</h4>
     <ul class='items'>
         {string.Join("", request.Items.Select(i => $@"
             <li>
-                <span>Item ID:</span> {i.ItemId}<br/>
-                <span>Quantity:</span> {i.Quantity}<br/>
-                <span>Notes:</span> {i.Notes}
+                <span>معرف الصنف:</span> {i.ItemId}<br/>
+                <span>الكمية:</span> {i.Quantity}<br/>
+                <span>ملاحظات:</span> {i.Notes}
             </li>
-        "))}
+        "))} 
     </ul>
 
     <div class='btns'>
-        <a href='{approveUrl}' class='approve-btn'>✔ Approve</a>
-        <a href='{rejectUrl}' class='reject-btn'>✖ Reject</a>
+        <a href='{approveUrl}' class='approve-btn'>✔ موافقة</a>
+        <a href='{rejectUrl}' class='reject-btn'>✖ رفض</a>
     </div>
-<div class='footer'>
-    <p>Sent via Purchase System using MailKit &amp; MimeKit</p>
-    <p>&copy; 2025 All rights reserved</p>
-</div>
 
+    <div class='footer'>
+        <p>تم الإرسال عبر نظام الشراء باستخدام MailKit &amp; MimeKit</p>
+        <p>&copy; 2025 جميع الحقوق محفوظة</p>
+    </div>
 
 </div>
 
 </body>
-</html>"
+</html>",
+            ContentTransferEncoding = ContentEncoding.Base64
         };
+
 
         try
         {

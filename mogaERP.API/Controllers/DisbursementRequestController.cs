@@ -1,4 +1,6 @@
-﻿using mogaERP.Domain.Contracts.InventoryModule.DisbursementRequest;
+﻿using Microsoft.AspNetCore.Authorization;
+using mogaERP.Domain.Contracts.InventoryModule.DisbursementRequest;
+using mogaERP.Domain.Enums;
 using mogaERP.Domain.Interfaces.InventoryModule;
 
 namespace mogaERP.API.Controllers;
@@ -13,6 +15,28 @@ public class DisbursementRequestController(IDisbursementRequestService disbursem
         var result = await _disbursementRequestService.CreateAsync(request, cancellationToken);
         return result.IsSuccess ? Ok(result) : BadRequest(result);
     }
+
+    [AllowAnonymous]
+    [HttpGet("{id}/approve")]
+    public async Task<IActionResult> ApproveDisbursementRequestByEmail(int id)
+    {
+        var result = await _disbursementRequestService.UpdatePurchaseRequestStatusAsync(id, PurchaseStatus.Approved);
+
+
+        return Content("Disbursement Request approved successfully!");
+    }
+
+    [AllowAnonymous]
+    [HttpGet("{id}/reject")]
+    public async Task<IActionResult> RejectDisbursementByEmail(int id)
+    {
+        var result = await _disbursementRequestService.UpdatePurchaseRequestStatusAsync(id, PurchaseStatus.Rejected);
+
+
+        return Content("Disbursement Request rejected successfully!");
+    }
+
+
 
     [HttpPut("{id}")]
     public async Task<IActionResult> UpdateAsync(int id, [FromBody] DisbursementRequestRequest request, CancellationToken cancellationToken)

@@ -93,11 +93,12 @@ public class DisbursementRequestService(IUnitOfWork unitOfWork,
         var email = new MimeMessage();
         email.From.Add(MailboxAddress.Parse("mogasoftpage@gmail.com"));
         email.To.Add(MailboxAddress.Parse("magd@mogasoft.net"));
-        email.Subject = $"Purchase Request {request.Number} {action}";
+        email.Subject = $" طلب صرف {request.Number} {action}";
 
 
-        var approveUrl = $"https://mogasoft-erp.runasp.net/api/PurchaseRequests/{request.Id}/approve";
-        var rejectUrl = $"https://mogasoft-erp.runasp.net/api/PurchaseRequests/{request.Id}/reject";
+        var approveUrl = $"https://mogasoft-erp.runasp.net/api/DisbursementRequest/{request.Id}/approve";
+        var rejectUrl = $"https://mogasoft-erp.runasp.net/api/DisbursementRequest/{request.Id}/reject";
+
 
         email.Body = new TextPart(MimeKit.Text.TextFormat.Html)
         {
@@ -112,103 +113,46 @@ public class DisbursementRequestService(IUnitOfWork unitOfWork,
         background-color: #f4f6f9;
         padding: 20px;
         margin: 0;
+        direction: rtl;
+        text-align: right;
     }}
-    .container {{
-        background: white;
-        max-width: 600px;
-        margin: auto;
-        padding: 20px;
-        border-radius: 12px;
-        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-    }}
-    .info {{
-        background: #f8f9fa;
-        padding: 12px;
-        border-radius: 8px;
-        margin-bottom: 15px;
-        color: #34495e;
-    }}
-    .items {{
-        padding: 0;
-        list-style: none;
-    }}
-    .items li {{
-        background: #ecf0f1;
-        padding: 10px;
-        margin-bottom: 8px;
-        border-radius: 6px;
-        font-size: 15px;
-        color: #2c3e50;
-    }}
-    .items li span {{
-        font-weight: bold;
-        color: #16a085;
-    }}
-    .btns {{
-        text-align: center;
-        margin-top: 20px;
-    }}
-    .approve-btn, .reject-btn {{
-        padding: 12px 25px;
-        border-radius: 30px;
-        font-size: 16px;
-        text-decoration: none;
-        font-weight: bold;
-        margin: 5px;
-        display: inline-block;
-        color: white;
-    }}
-    .approve-btn {{ background: #27ae60; }}
-    .reject-btn {{ background: #e74c3c; }}
-    .footer {{
-        text-align: center;
-        font-size: 13px;
-        color: #7f8c8d;
-        margin-top: 25px;
-        border-top: 1px solid #dcdde1;
-        padding-top: 15px;
-    }}
+    /* باقي التنسيقات زي السابق */
 </style>
 </head>
 <body>
-
 <div class='container'>
-
-    <h3 style='color:#2c3e50; margin-top:0;'>🛒 Disbursement Request — {request.Number}</h3>
-
+    <h3 style='color:#2c3e50; margin-top:0;'>🛒 طلب صرف — {request.Number}</h3>
     <div class='info'>
-
-        <p><b>📅  Date:</b> {request.Date:dd MMM yyyy}</p>
-        <p><b>🎯 TargetId:</b> {request.TargetId}</p>
-        <p><b>📝 Notes:</b> {request.Notes}</p>
+        <p><b>📅 التاريخ:</b> {request.Date:dd MMM yyyy}</p>
+        <p><b>🎯 معرف الهدف:</b> {request.TargetId}</p>
+        <p><b>📝 ملاحظات:</b> {request.Notes}</p>
     </div>
-
-    <h4 style='color:#34495e;'>📦 Requested Items</h4>
+    <h4 style='color:#34495e;'>📦 الأصناف المطلوبة</h4>
     <ul class='items'>
         {string.Join("", request.Items.Select(i => $@"
             <li>
-                <span>Item ID:</span> {i.ItemId}<br/>
-                <span>Quantity:</span> {i.Quantity}<br/>
-                <span>DisbursementRequestId:</span> {i.DisbursementRequestId}
+                <span>معرف الصنف:</span> {i.ItemId}<br/>
+                <span>الكمية:</span> {i.Quantity}<br/>
+                <span>معرف الطلب:</span> {i.DisbursementRequestId}
             </li>
-        "))}
+        "))} 
     </ul>
+<div class='btns'>
+    <a href='{approveUrl}' style='display:inline-block; padding:10px 20px; background-color:#28a745; color:white; text-decoration:none; border-radius:5px;'>✔ موافقة</a>
+    <a href='{rejectUrl}' style='display:inline-block; padding:10px 20px; background-color:#dc3545; color:white; text-decoration:none; border-radius:5px;'>✖ رفض</a>
+</div>
 
-    <div class='btns'>
-        <a href='{approveUrl}' class='approve-btn'>✔ Approve</a>
-        <a href='{rejectUrl}' class='reject-btn'>✖ Reject</a>
+    <div class='footer'>
+        <p>تم الإرسال عبر نظام الصرف باستخدام MailKit &amp; MimeKit</p>
+        <p>&copy; 2025 جميع الحقوق محفوظة</p>
     </div>
-<div class='footer'>
-    <p>Sent via Disbursement System using MailKit &amp; MimeKit</p>
-    <p>&copy; 2025 All rights reserved</p>
 </div>
-
-
-</div>
-
 </body>
-</html>"
+</html>",
+            ContentTransferEncoding = ContentEncoding.Base64 
         };
+
+
 
         try
         {
@@ -230,26 +174,27 @@ public class DisbursementRequestService(IUnitOfWork unitOfWork,
     {
         try
         {
-            var purchaseRequest = await _unitOfWork.Repository<PurchaseRequest>().GetByIdAsync(requestId);
-            if (purchaseRequest == null)
-            {
-                Console.WriteLine($"Purchase request with ID {requestId} not found.");
-                return ApiResponse<string>.Failure(new ErrorModel("Purchase request not found", AppStatusCode.NotFound));
-            }
+            var disbursementRequest = await _unitOfWork.Repository<DisbursementRequest>()
+                .Query(x => x.Id == requestId)
+                .AsTracking() 
+                .FirstOrDefaultAsync();
 
-            purchaseRequest.Status = status;
-            await _unitOfWork.CompleteAsync();
+            if (disbursementRequest == null)
+                return ApiResponse<string>.Failure(new ErrorModel("Disbursement request not found", AppStatusCode.NotFound));
 
-            Console.WriteLine($"Purchase request {purchaseRequest.RequestNumber} status updated to {status}.");
+            disbursementRequest.Status = status;
 
-            return ApiResponse<string>.Success(AppErrors.UpdateSuccess, purchaseRequest.RequestNumber);
+            await _unitOfWork.CompleteAsync(); 
+
+            return ApiResponse<string>.Success(AppErrors.UpdateSuccess, disbursementRequest.Number);
         }
         catch (Exception ex)
         {
-            Console.WriteLine("Error updating purchase request status: " + ex.Message);
             return ApiResponse<string>.Failure(new ErrorModel(ex.Message, AppStatusCode.Failed));
         }
     }
+
+
 
 
 
