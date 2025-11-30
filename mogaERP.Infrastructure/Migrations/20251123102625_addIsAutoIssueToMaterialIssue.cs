@@ -10,6 +10,7 @@ namespace mogaERP.Infrastructure.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+
             migrationBuilder.DropForeignKey(
                 name: "FK_InvoicePayment_AspNetUsers_CreatedById",
                 table: "InvoicePayment");

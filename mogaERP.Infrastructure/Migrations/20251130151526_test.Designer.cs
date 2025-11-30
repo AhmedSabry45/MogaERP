@@ -12,8 +12,8 @@ using mogaERP.Infrastructure._Data;
 namespace mogaERP.Infrastructure.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20251130132815_addFiscalYearStatus")]
-    partial class addFiscalYearStatus
+    [Migration("20251130151526_test")]
+    partial class test
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -2317,8 +2317,7 @@ namespace mogaERP.Infrastructure.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("DocumentNumber")
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("InvoiceId")
                         .HasColumnType("int");
@@ -2344,13 +2343,9 @@ namespace mogaERP.Infrastructure.Migrations
 
                     b.HasIndex("InvoiceId");
 
-                    b.HasIndex("PaymentDate");
-
-                    b.HasIndex("PaymentType");
-
                     b.HasIndex("UpdatedById");
 
-                    b.ToTable("SalesInvoicePayments", "Sales");
+                    b.ToTable("InvoicePayment");
                 });
 
             modelBuilder.Entity("mogaERP.Domain.Entities.Item", b =>

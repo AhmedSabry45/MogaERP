@@ -21,10 +21,10 @@ export class FinYearComponent {
     const today = new Date();
     const year = today.getFullYear();
 
-    this.startOfYear = `${year}-01-01`; // 1/1 السنة الحالية
-    this.midOfYear = `${year}-07-01`;   // 1/7 السنة الحالية
-    this.endOfYear = `${year}-12-31`;   // 31/12 السنة الحالية
-    this.midOfNextYear = `${year + 1}-06-30`; // 30/6 السنة الجديدة
+    this.startOfYear = `${year}-01-01`;
+    this.midOfYear = `${year}-07-01`;
+    this.endOfYear = `${year}-12-31`;
+    this.midOfNextYear = `${year + 1}-06-30`;
 
   }
   ngOnInit() {

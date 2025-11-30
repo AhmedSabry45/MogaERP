@@ -126,4 +126,65 @@ public class FiscalYearService(IUnitOfWork unitOfWork) : IFiscalYearService
 
         return ApiResponse<string>.Success(AppErrors.UpdateSuccess);
     }
+
+
+    public async Task<ApiResponse<string>> CloseLatestFiscalYearAsync(CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            // ✅ جلب أحدث سنة مالية مضافة
+            var latestFiscalYear = await _unitOfWork.Repository<FiscalYear>()
+                .Query(x => !x.IsDeleted)
+                .OrderByDescending(x => x.Id) // الأحدث حسب Id
+                .FirstOrDefaultAsync(cancellationToken);
+
+            if (latestFiscalYear == null)
+                return ApiResponse<string>.Failure(new ErrorModel(
+                    "لا توجد سنة مالية لإغلاقها.",
+                    AppStatusCode.Conflict));
+
+            // ✅ check: هل كل حركات الخزن مقفولة
+            var hasOpenTreasury = await _unitOfWork.Repository<TreasuryMovement>()
+                .Query(x => !x.IsDeleted && !x.IsClosed)
+                .AnyAsync(cancellationToken);
+
+            if (hasOpenTreasury)
+                return ApiResponse<string>.Failure(new ErrorModel(
+                    "رجاء إغلاق حركات الخزن قبل إغلاق السنة المالية.",
+                    AppStatusCode.Conflict));
+
+            // ✅ check: لو السنة مقفولة بالفعل
+            if (latestFiscalYear.Status == FiscalYearStatus.Close)
+                return ApiResponse<string>.Failure(new ErrorModel(
+                    "أحدث سنة مالية مقفولة بالفعل.",
+                    AppStatusCode.Conflict));
+
+            // ✅ إغلاق السنة المالية
+            latestFiscalYear.Status = FiscalYearStatus.Close;
+
+            _unitOfWork.Repository<FiscalYear>().Update(latestFiscalYear); // Update عادي (بدون Async)
+            await _unitOfWork.CompleteAsync(cancellationToken);
+
+            // ✅ return Success باستخدام ErrorModel wrapper
+            return ApiResponse<string>.Success(
+                AppErrors.AddSuccess,
+                latestFiscalYear.Id.ToString()
+
+            );
+        }
+        catch
+        {
+            return ApiResponse<string>.Failure(new ErrorModel(
+                "فشلت عملية إغلاق السنة المالية.",
+                AppStatusCode.Conflict));
+        }
+    }
+
+
+
+
+
 }
+
+
+

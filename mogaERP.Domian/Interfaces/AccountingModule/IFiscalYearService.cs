@@ -9,4 +9,6 @@ public interface IFiscalYearService
 
     Task<ApiResponse<FiscalYearResponse>> GetByIdAsync(int id, CancellationToken cancellationToken = default);
     Task<ApiResponse<IReadOnlyList<FiscalYearResponse>>> GetAllAsync(SearchRequest searchRequest, CancellationToken cancellationToken = default);
+
+    Task<ApiResponse<string>> CloseLatestFiscalYearAsync(CancellationToken cancellationToken = default);
 }

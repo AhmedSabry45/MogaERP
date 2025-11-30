@@ -8,8 +8,24 @@ namespace mogaERP.Infrastructure.Migrations
     public partial class addProducedQuantityToManufacturing : Migration
     {
         /// <inheritdoc />
+        /// 
+
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.Sql(@"
+    IF OBJECT_ID('dbo.InvoicePayment', 'U') IS NOT NULL
+    BEGIN
+        IF OBJECT_ID('FK_InvoicePayment_AspNetUsers_CreatedById', 'F') IS NOT NULL
+            ALTER TABLE dbo.InvoicePayment DROP CONSTRAINT FK_InvoicePayment_AspNetUsers_CreatedById;
+
+        IF OBJECT_ID('FK_InvoicePayment_AspNetUsers_UpdatedById', 'F') IS NOT NULL
+            ALTER TABLE dbo.InvoicePayment DROP CONSTRAINT FK_InvoicePayment_AspNetUsers_UpdatedById;
+
+        IF OBJECT_ID('FK_InvoicePayment_SalesInvoices_InvoiceId', 'F') IS NOT NULL
+            ALTER TABLE dbo.InvoicePayment DROP CONSTRAINT FK_InvoicePayment_SalesInvoices_InvoiceId;
+    END
+");
+
             migrationBuilder.RenameColumn(
                 name: "Quantity",
                 schema: "Manufacturing",
