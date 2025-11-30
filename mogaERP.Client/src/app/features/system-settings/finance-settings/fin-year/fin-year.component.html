@@ -73,29 +73,29 @@
         >
           <div class="mb-3">
             <label class="form-label">تاريخ البداية</label>
-            <input
-              type="date"
+            <select
               class="form-control shadow-none"
               formControlName="startDate"
-            />
+            >
+              <option [value]="startOfYear">
+                {{ startOfYear | date : "yyyy-MM-dd" }}
+              </option>
+              <option [value]="midOfYear">
+                {{ midOfYear | date : "yyyy-MM-dd" }}
+              </option>
+            </select>
           </div>
 
           <div class="mb-3">
             <label class="form-label">تاريخ النهاية</label>
-            <input
-              type="date"
-              class="form-control shadow-none"
-              formControlName="endDate"
-            />
-            <div
-              *ngIf="
-                financialYearForm.hasError('invalidRange') &&
-                financialYearForm.get('endDate')?.touched
-              "
-              class="text-danger mt-1"
-            >
-              لا يمكن أن تكون النهاية قبل البداية.
-            </div>
+            <select class="form-control shadow-none" formControlName="endDate">
+              <option [value]="endOfYear">
+                {{ endOfYear | date : "yyyy-MM-dd" }}
+              </option>
+              <option [value]="midOfNextYear">
+                {{ midOfNextYear | date : "yyyy-MM-dd" }}
+              </option>
+            </select>
           </div>
 
           <div class="text-center">

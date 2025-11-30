@@ -10,13 +10,28 @@ import { FinanceService } from '../../../../core/services/finance.service';
 })
 export class FinYearComponent {
   financialYearForm!: FormGroup;
+  // Dates new financialYear
+  startOfYear: string;
+  midOfYear: string;
+  endOfYear: string;
+  midOfNextYear: string;
 
-  constructor(private fb: FormBuilder, private financialService: FinanceService) { }
+  constructor(private fb: FormBuilder, private financialService: FinanceService) {
+
+    const today = new Date();
+    const year = today.getFullYear();
+
+    this.startOfYear = `${year}-01-01`; // 1/1 السنة الحالية
+    this.midOfYear = `${year}-07-01`;   // 1/7 السنة الحالية
+    this.endOfYear = `${year}-12-31`;   // 31/12 السنة الحالية
+    this.midOfNextYear = `${year + 1}-06-30`; // 30/6 السنة الجديدة
+
+  }
   ngOnInit() {
     this.financialYearForm = this.fb.group({
       startDate: [null, Validators.required],
       endDate: [null, Validators.required]
-    }, { validators: this.validateDateRange });
+    });
   }
 
   validateDateRange(group: AbstractControl): ValidationErrors | null {
