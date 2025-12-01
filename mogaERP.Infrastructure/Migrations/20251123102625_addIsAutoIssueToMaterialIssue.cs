@@ -11,17 +11,24 @@ namespace mogaERP.Infrastructure.Migrations
         protected override void Up(MigrationBuilder migrationBuilder)
         {
 
-            migrationBuilder.DropForeignKey(
-                name: "FK_InvoicePayment_AspNetUsers_CreatedById",
-                table: "InvoicePayment");
+            migrationBuilder.Sql(@"
+    IF OBJECT_ID('InvoicePayment', 'U') IS NOT NULL
+    BEGIN
+        ALTER TABLE [InvoicePayment] DROP CONSTRAINT [FK_InvoicePayment_AspNetUsers_CreatedById]
+    END
+    ");
 
             migrationBuilder.DropForeignKey(
-                name: "FK_InvoicePayment_AspNetUsers_UpdatedById",
-                table: "InvoicePayment");
+                name: "FK_SalesInvoicePayments_AspNetUsers_CreatedById",
+                table: "SalesInvoicePayments");
 
             migrationBuilder.DropForeignKey(
-                name: "FK_InvoicePayment_SalesInvoices_InvoiceId",
-                table: "InvoicePayment");
+                name: "FK_SalesInvoicePayments_AspNetUsers_UpdatedById",
+                table: "SalesInvoicePayments");
+
+            migrationBuilder.DropForeignKey(
+                name: "FK_SalesInvoicePayments_SalesInvoices_InvoiceId",
+                table: "SalesInvoicePayments");
 
             migrationBuilder.DropForeignKey(
                 name: "FK_ManufacturingOrderOperation_AspNetUsers_CreatedById",
@@ -39,9 +46,9 @@ namespace mogaERP.Infrastructure.Migrations
                 name: "FK_ManufacturingOrderOperation_ProductionOperationTemplate_OperationId",
                 table: "ManufacturingOrderOperation");
 
-            migrationBuilder.DropForeignKey(
-                name: "FK_ReceiptPayment_AspNetUsers_CreatedById",
-                table: "ReceiptPayment");
+            //migrationBuilder.DropForeignKey(
+            //    name: "FK_ReceiptPayment_AspNetUsers_CreatedById",
+            //    table: "ReceiptPayment");
 
             migrationBuilder.DropForeignKey(
                 name: "FK_ReceiptPayment_AspNetUsers_UpdatedById",
@@ -107,8 +114,8 @@ namespace mogaERP.Infrastructure.Migrations
                 table: "ManufacturingOrderOperation");
 
             migrationBuilder.DropPrimaryKey(
-                name: "PK_InvoicePayment",
-                table: "InvoicePayment");
+                name: "PK_SalesInvoicePayments",
+                table: "SalesInvoicePayments");
 
             migrationBuilder.DropColumn(
                 name: "InvoiceId1",
@@ -145,7 +152,7 @@ namespace mogaERP.Infrastructure.Migrations
                 newSchema: "Manufacturing");
 
             migrationBuilder.RenameTable(
-                name: "InvoicePayment",
+                name: "SalesInvoicePayments",
                 newName: "SalesInvoicePayments",
                 newSchema: "Sales");
 
@@ -192,19 +199,19 @@ namespace mogaERP.Infrastructure.Migrations
                 newName: "IX_ManufacturingOrderOperations_CreatedById");
 
             migrationBuilder.RenameIndex(
-                name: "IX_InvoicePayment_UpdatedById",
+                name: "IX_SalesInvoicePayments_UpdatedById",
                 schema: "Sales",
                 table: "SalesInvoicePayments",
                 newName: "IX_SalesInvoicePayments_UpdatedById");
 
             migrationBuilder.RenameIndex(
-                name: "IX_InvoicePayment_InvoiceId",
+                name: "IX_SalesInvoicePayments_InvoiceId",
                 schema: "Sales",
                 table: "SalesInvoicePayments",
                 newName: "IX_SalesInvoicePayments_InvoiceId");
 
             migrationBuilder.RenameIndex(
-                name: "IX_InvoicePayment_CreatedById",
+                name: "IX_SalesInvoicePayments_CreatedById",
                 schema: "Sales",
                 table: "SalesInvoicePayments",
                 newName: "IX_SalesInvoicePayments_CreatedById");
@@ -974,7 +981,7 @@ namespace mogaERP.Infrastructure.Migrations
             migrationBuilder.RenameTable(
                 name: "SalesInvoicePayments",
                 schema: "Sales",
-                newName: "InvoicePayment");
+                newName: "SalesInvoicePayments");
 
             migrationBuilder.RenameTable(
                 name: "ReceiptPayments",
@@ -988,18 +995,18 @@ namespace mogaERP.Infrastructure.Migrations
 
             migrationBuilder.RenameIndex(
                 name: "IX_SalesInvoicePayments_UpdatedById",
-                table: "InvoicePayment",
-                newName: "IX_InvoicePayment_UpdatedById");
+                table: "SalesInvoicePayments",
+                newName: "IX_SalesInvoicePayments_UpdatedById");
 
             migrationBuilder.RenameIndex(
                 name: "IX_SalesInvoicePayments_InvoiceId",
-                table: "InvoicePayment",
-                newName: "IX_InvoicePayment_InvoiceId");
+                table: "SalesInvoicePayments",
+                newName: "IX_SalesInvoicePayments_InvoiceId");
 
             migrationBuilder.RenameIndex(
                 name: "IX_SalesInvoicePayments_CreatedById",
-                table: "InvoicePayment",
-                newName: "IX_InvoicePayment_CreatedById");
+                table: "SalesInvoicePayments",
+                newName: "IX_SalesInvoicePayments_CreatedById");
 
             migrationBuilder.RenameIndex(
                 name: "IX_ReceiptPayments_UpdatedById",
@@ -1157,7 +1164,7 @@ namespace mogaERP.Infrastructure.Migrations
 
             migrationBuilder.AlterColumn<string>(
                 name: "DocumentNumber",
-                table: "InvoicePayment",
+                table: "SalesInvoicePayments",
                 type: "nvarchar(max)",
                 nullable: true,
                 oldClrType: typeof(string),
@@ -1212,8 +1219,8 @@ namespace mogaERP.Infrastructure.Migrations
                 oldNullable: true);
 
             migrationBuilder.AddPrimaryKey(
-                name: "PK_InvoicePayment",
-                table: "InvoicePayment",
+                name: "PK_SalesInvoicePayments",
+                table: "SalesInvoicePayments",
                 column: "Id");
 
             migrationBuilder.AddPrimaryKey(
@@ -1245,22 +1252,22 @@ namespace mogaERP.Infrastructure.Migrations
                 column: "DisbursementRequestId");
 
             migrationBuilder.AddForeignKey(
-                name: "FK_InvoicePayment_AspNetUsers_CreatedById",
-                table: "InvoicePayment",
+                name: "FK_SalesInvoicePayments_AspNetUsers_CreatedById",
+                table: "SalesInvoicePayments",
                 column: "CreatedById",
                 principalTable: "AspNetUsers",
                 principalColumn: "Id");
 
             migrationBuilder.AddForeignKey(
-                name: "FK_InvoicePayment_AspNetUsers_UpdatedById",
-                table: "InvoicePayment",
+                name: "FK_SalesInvoicePayments_AspNetUsers_UpdatedById",
+                table: "SalesInvoicePayments",
                 column: "UpdatedById",
                 principalTable: "AspNetUsers",
                 principalColumn: "Id");
 
             migrationBuilder.AddForeignKey(
-                name: "FK_InvoicePayment_SalesInvoices_InvoiceId",
-                table: "InvoicePayment",
+                name: "FK_SalesInvoicePayments_SalesInvoices_InvoiceId",
+                table: "SalesInvoicePayments",
                 column: "InvoiceId",
                 principalSchema: "Sales",
                 principalTable: "SalesInvoices",
@@ -1298,12 +1305,12 @@ namespace mogaERP.Infrastructure.Migrations
                 principalColumn: "Id",
                 onDelete: ReferentialAction.Restrict);
 
-            migrationBuilder.AddForeignKey(
-                name: "FK_ReceiptPayment_AspNetUsers_CreatedById",
-                table: "ReceiptPayment",
-                column: "CreatedById",
-                principalTable: "AspNetUsers",
-                principalColumn: "Id");
+            //migrationBuilder.AddForeignKey(
+            //    name: "FK_ReceiptPayment_AspNetUsers_CreatedById",
+            //    table: "ReceiptPayment",
+            //    column: "CreatedById",
+            //    principalTable: "AspNetUsers",
+            //    principalColumn: "Id");
 
             migrationBuilder.AddForeignKey(
                 name: "FK_ReceiptPayment_AspNetUsers_UpdatedById",

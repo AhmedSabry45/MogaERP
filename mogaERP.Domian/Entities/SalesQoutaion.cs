@@ -1,4 +1,6 @@
-﻿namespace mogaERP.Domain.Entities
+﻿using System.ComponentModel.DataAnnotations.Schema;
+
+namespace mogaERP.Domain.Entities
 {
     public class SalesQuotation : BaseEntity
     {
@@ -121,6 +123,8 @@
         public decimal ItemWithholdingTaxAmount { get; set; }
     }
 
+
+    [Table("SalesInvoicePayments", Schema = "Sales")]
     public class InvoicePayment : BaseEntity
     {
         public int InvoiceId { get; set; }

@@ -10,4 +10,6 @@ public interface IDailyRestrictionService
     Task<ApiResponse<string>> DeleteAsync(int id, CancellationToken cancellationToken = default);
     Task<ApiResponse<DailyRestrictionResponse>> GetByIdAsync(int id, CancellationToken cancellationToken = default);
     Task<ApiResponse<PagedResponse<DailyRestrictionResponse>>> GetAllAsync(SearchRequest searchRequest, CancellationToken cancellationToken = default);
+
+    Task<ApiResponse<string>> PostRestrictionAsync(int id, CancellationToken cancellationToken = default);
 }

@@ -127,7 +127,13 @@
                     </button>
                   </li>
                   <hr class="m-0" />
-                  <li *ngIf="!entry.isDeleted && !entry.isFromTransaction">
+                  <li
+                    *ngIf="
+                      !entry.isDeleted &&
+                      !entry.isFromTransaction &&
+                      !entry.isPosted
+                    "
+                  >
                     <button
                       class="dropdown-item"
                       (click)="editEntry(entry.id); $event.stopPropagation()"
@@ -566,7 +572,7 @@
       </div>
 
       <div class="modal-footer row">
-        <div class="col-6 m-0">
+        <div class="col-4 m-0">
           <button
             class="btn col-12 btn-outline-primary"
             (click)="exportToPDF(selectedRestriction?.id)"
@@ -574,7 +580,23 @@
             تحويل إلى PDF
           </button>
         </div>
-        <div class="col-6 m-0">
+        <div class="col-4 m-0">
+          <button
+            *ngIf="!selectedRestriction?.isPosted"
+            class="btn col-12 btn-success"
+            (click)="postDailyEntry(selectedRestriction?.id)"
+          >
+            ترحيل
+          </button>
+          <button
+            *ngIf="selectedRestriction?.isPosted"
+            class="btn col-12 btn-success"
+            (click)="postDailyEntry(selectedRestriction?.id)"
+          >
+            إلغاء الترحيل
+          </button>
+        </div>
+        <div class="col-4 m-0">
           <button class="btn col-12 btn-danger" data-bs-dismiss="modal">
             إغلاق
           </button>

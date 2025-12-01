@@ -468,6 +468,29 @@ export class EntriesComponent {
       }
     });
   }
+
+  postDailyEntry(id: number | undefined) {
+    if (!id) return;
+
+    this.finTreeService.postDailyEntry(id).subscribe(result => {
+      if (result.isSuccess) {
+        this.messageService.add({
+          severity: 'success',
+          summary: 'نجاح',
+          detail: 'تم ترحيل القيد بنجاح',
+        });
+        this.loadEntries();
+      } else {
+        this.messageService.add({
+          severity: 'error',
+          summary: 'خطأ',
+          detail: result.message || 'حدث خطأ أثناء الترحيل',
+        });
+      }
+    });
+  }
+
+
   //
   generateEntryPDFById(id: number) { }
   get math() {

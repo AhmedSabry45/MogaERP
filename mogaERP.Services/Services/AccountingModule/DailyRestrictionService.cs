@@ -237,4 +237,34 @@ public class DailyRestrictionService(IUnitOfWork unitOfWork) : IDailyRestriction
     x => x.RestrictionDate.HasValue && x.RestrictionDate.Value.Year == year,cancellationToken);
         return $"DR-{year}-{(count + 1):D5}";
     }
+
+    public async Task<ApiResponse<string>> PostRestrictionAsync(int id, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var restriction = await _unitOfWork.Repository<DailyRestriction>().GetByIdAsync(id, cancellationToken);
+            if (restriction == null)
+                return ApiResponse<string>.Failure(AppErrors.NotFound);
+
+            if (restriction.IsPosted)
+                return ApiResponse<string>.Failure(new ErrorModel("القيد تم ترحيله مسبقًا", AppStatusCode.Failed));
+
+            await _unitOfWork.BeginTransactionAsync(cancellationToken);
+
+            restriction.IsPosted = !restriction.IsPosted;
+            restriction.PostedDate = DateTime.UtcNow; 
+
+            _unitOfWork.Repository<DailyRestriction>().Update(restriction);
+            await _unitOfWork.CompleteAsync(cancellationToken);
+            await _unitOfWork.CommitTransactionAsync(cancellationToken);
+
+            return ApiResponse<string>.Success(AppErrors.UpdateSuccess, restriction.Id.ToString());
+        }
+        catch (Exception)
+        {
+            await _unitOfWork.RollbackTransactionAsync(cancellationToken);
+            return ApiResponse<string>.Failure(AppErrors.TransactionFailed);
+        }
+    }
+
 }

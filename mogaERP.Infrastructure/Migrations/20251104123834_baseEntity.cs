@@ -1812,9 +1812,9 @@ namespace mogaERP.Infrastructure.Migrations
                 schema: "Sales",
                 table: "QuotationItems");
 
-            migrationBuilder.DropForeignKey(
-                name: "FK_ReceiptPayment_AspNetUsers_CreatedById",
-                table: "ReceiptPayment");
+            //migrationBuilder.DropForeignKey(
+            //    name: "FK_ReceiptPayment_AspNetUsers_CreatedById",
+            //    table: "ReceiptPayment");
 
             migrationBuilder.DropForeignKey(
                 name: "FK_ReceiptPermissions_AspNetUsers_CreatedById",
@@ -3140,13 +3140,13 @@ namespace mogaERP.Infrastructure.Migrations
                 principalColumn: "Id",
                 onDelete: ReferentialAction.Restrict);
 
-            migrationBuilder.AddForeignKey(
-                name: "FK_ReceiptPayment_AspNetUsers_CreatedById",
-                table: "ReceiptPayment",
-                column: "CreatedById",
-                principalTable: "AspNetUsers",
-                principalColumn: "Id",
-                onDelete: ReferentialAction.Restrict);
+            //migrationBuilder.AddForeignKey(
+            //    name: "FK_ReceiptPayment_AspNetUsers_CreatedById",
+            //    table: "ReceiptPayment",
+            //    column: "CreatedById",
+            //    principalTable: "AspNetUsers",
+            //    principalColumn: "Id",
+            //    onDelete: ReferentialAction.Restrict);
 
             migrationBuilder.AddForeignKey(
                 name: "FK_ReceiptPermissions_AspNetUsers_CreatedById",

@@ -12,6 +12,7 @@ import { SalariesComponent } from './salaries/salaries.component';
 import { SupplyReceiptComponent } from './supply-receipt/supply-receipt.component';
 import { ExchangePermissionComponent } from './exchange-permission/exchange-permission.component';
 import { TableFilterComponent } from "../../shared/table-filter/table-filter.component";
+import { NgbCollapseModule } from "@ng-bootstrap/ng-bootstrap";
 
 
 @NgModule({
@@ -29,7 +30,8 @@ import { TableFilterComponent } from "../../shared/table-filter/table-filter.com
     FinTreeRoutingModule,
     SharedModule,
     TableUtilityComponent,
-    TableFilterComponent
-]
+    TableFilterComponent,
+    NgbCollapseModule
+  ]
 })
 export class FinTreeModule { }

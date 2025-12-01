@@ -42,4 +42,12 @@ public class DailyRestrictionsController(IDailyRestrictionService service) : Bas
         var result = await _dailyRestrictionService.DeleteAsync(id, cancellationToken);
         return result.IsSuccess ? Ok(result) : NotFound(result);
     }
+
+    [HttpPost("{id}/post")]
+    public async Task<IActionResult> PostRestriction(int id, CancellationToken cancellationToken)
+    {
+        var result = await _dailyRestrictionService.PostRestrictionAsync(id, cancellationToken);
+        return result.IsSuccess ? Ok(result) : BadRequest(result);
+    }
+
 }

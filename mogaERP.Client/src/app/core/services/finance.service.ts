@@ -270,6 +270,19 @@ export class FinanceService {
       `${this.baseUrl}DailyRestrictions/${id}`
     );
   }
+
+  postDailyEntry(id: number) {
+    return this.http.post<{ isSuccess: boolean; message: string; data?: string }>(
+      `${this.baseUrl}DailyRestrictions/${id}/post`,
+      {}
+    ).pipe(
+      catchError((err) => {
+        console.error('Error posting daily entry', err);
+        return of({ isSuccess: false, message: 'فشل ترحيل القيد' });
+      })
+    );
+  }
+
   //
   getTreasuries(
     pageNumber: number,
@@ -332,6 +345,8 @@ export class FinanceService {
   deleteTreasury(id: number) {
     return this.http.delete<any>(this.baseUrl + 'Treasuries/' + id);
   }
+
+
   //
   getSupplyReceipts(
     pageNumber: number,
