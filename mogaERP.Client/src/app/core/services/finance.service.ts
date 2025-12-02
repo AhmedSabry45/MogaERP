@@ -455,4 +455,7 @@ export class FinanceService {
   postFiscalYear(fiscalYear: any) {
     return this.http.post<any>(this.baseUrl + 'FiscalYears', fiscalYear);
   }
+  closeFiscalYear(data : any){
+    return this.http.post<any>(this.baseUrl + 'FiscalYears/fiscalyear/close-latest' , data);
+  }
 }

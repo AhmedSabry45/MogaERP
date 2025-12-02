@@ -79,7 +79,7 @@ export class FinYearComponent {
   }
 
 
-
+  data!:any;
   closeFinancialYear() {
     Swal.fire({
       title: 'هل تريد إغلاق السنة المالية؟',
@@ -95,19 +95,18 @@ export class FinYearComponent {
       showCancelButton: true,
       confirmButtonColor: '#3085d6',
       cancelButtonColor: '#d33',
-      confirmButtonText: 'نعم , إنشاء',
+      confirmButtonText: 'نعم , إغلاق',
       cancelButtonText: 'إلغاء'
     }).then((result) => {
       if (result.isConfirmed) {
-        this.financialService.postFiscalYear(this.financialYearForm.value).subscribe({
+        this.financialService.closeFiscalYear(this.data).subscribe({
           next: (res: any) => {
             console.log(res);
-            this.financialYearForm.reset();
-            Swal.fire('تم إنشاء السنة المالية بنجاح', '', 'success');
+            Swal.fire('تم إغلاق السنة المالية بنجاح', '', 'success');
           },
           error: (err: any) => {
             console.error('فشل الإضافة:', err);
-            Swal.fire('فشل إنشاء السنة المالية', '', 'error');
+            Swal.fire('فشل إغلاق السنة المالية', '', 'error');
           }
         });
       }

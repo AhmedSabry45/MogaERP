@@ -41,7 +41,7 @@ public class FiscalYearsController(IFiscalYearService fiscalYearService) : BaseA
         return result.IsSuccess ? Ok(result) : NotFound(result);
     }
 
-    [HttpPut("fiscalyear/close-latest")]
+    [HttpPost("fiscalyear/close-latest")]
     public async Task<IActionResult> CloseLatestFiscalYear(CancellationToken cancellationToken)
     {
         var result = await _fiscalYearService.CloseLatestFiscalYearAsync(cancellationToken);
