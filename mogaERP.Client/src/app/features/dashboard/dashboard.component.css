@@ -102,3 +102,78 @@
 .start-content {
   justify-content: start;
 }
+/* 📱 Mobile screens */
+@media (max-width: 576px) {
+  .card {
+    min-height: 120px !important;
+  }
+
+  .icon img {
+    width: 60px;
+    height: 60px;
+  }
+
+  h2,
+  h3 {
+    font-size: 20px !important;
+  }
+
+  .avatar-circle {
+    width: 32px;
+    height: 32px;
+    font-size: 14px;
+  }
+
+  .chart-container {
+    min-height: 220px;
+  }
+}
+
+/* 📲 Tablets */
+@media (max-width: 992px) {
+  .card {
+    min-height: 130px !important;
+  }
+
+  .chart {
+    margin-top: 0 !important;
+  }
+
+  .chart-container {
+    min-height: 260px;
+  }
+}
+
+/* 💻 Laptops & medium screens */
+@media (max-width: 1200px) {
+  .icon img {
+    width: 70px;
+    height: 70px;
+  }
+
+  h2,
+  h3 {
+    font-size: 24px !important;
+  }
+}
+
+/* 🖥 Large screens */
+@media (min-width: 1600px) {
+  .card {
+    min-height: 180px !important;
+  }
+
+  .icon img {
+    width: 90px;
+    height: 90px;
+  }
+
+  h2,
+  h3 {
+    font-size: 28px !important;
+  }
+
+  .chart-container {
+    min-height: 320px;
+  }
+}

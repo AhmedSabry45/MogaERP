@@ -219,11 +219,11 @@
     .sidebar {
       width: 60px !important;
     }
-  
+
     .sidebar:not(.collapsed) {
       width: 5% !important;
     }
-  
+
     .sidebar.collapsed .menu span,
     .sidebar.collapsed .user-profile {
       display: none;
