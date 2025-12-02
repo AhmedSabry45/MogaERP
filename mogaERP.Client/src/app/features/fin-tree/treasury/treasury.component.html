@@ -194,7 +194,8 @@
                       *ngIf="movement.isClosed === true"
                     >
                       حركة خزينة رقم {{ movement.treasuryNumber }} |
-                      {{ movement.openedIn }} - {{ movement.closedIn }}
+                      {{ movement.openedIn | date : "dd/MM/yyyy" }} -
+                      {{ movement.closedIn | date : "dd/MM/yyyy" }}
                     </option>
                   </ng-container>
                 </select>
@@ -282,7 +283,8 @@
                       "
                     >
                       حركة خزينة رقم {{ movement.treasuryNumber }} |
-                      {{ movement.openedIn }} - {{ movement.closedIn }}
+                      {{ movement.openedIn | date : "dd/MM/yyyy" }} -
+                      {{ movement.closedIn | date : "dd/MM/yyyy" }}
                     </option>
                   </ng-container>
                 </select>
@@ -366,7 +368,7 @@
                   <ng-container *ngFor="let movement of movements">
                     <option [value]="movement.id">
                       حركة خزينة رقم {{ movement.treasuryNumber }} |
-                      {{ movement.openedIn }} -
+                      {{ movement.openedIn | date : "dd/MM/yyyy" }} -
                       {{ movement.closedIn ? movement.closedIn : "سارية" }}
                     </option>
                   </ng-container>

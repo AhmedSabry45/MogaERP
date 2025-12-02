@@ -12,8 +12,8 @@ using mogaERP.Infrastructure._Data;
 namespace mogaERP.Infrastructure.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20251130151526_test")]
-    partial class test
+    [Migration("20251202095847_InitDatabase")]
+    partial class InitDatabase
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -880,6 +880,9 @@ namespace mogaERP.Infrastructure.Migrations
                         .HasMaxLength(250)
                         .HasColumnType("nvarchar(250)");
 
+                    b.Property<DateTime?>("ClosedIn")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("Code")
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
@@ -902,6 +905,9 @@ namespace mogaERP.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("decimal(18,2)")
                         .HasDefaultValue(0m);
+
+                    b.Property<bool>("IsClosed")
+                        .HasColumnType("bit");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
@@ -2317,7 +2323,8 @@ namespace mogaERP.Infrastructure.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("DocumentNumber")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<int>("InvoiceId")
                         .HasColumnType("int");
@@ -2343,9 +2350,13 @@ namespace mogaERP.Infrastructure.Migrations
 
                     b.HasIndex("InvoiceId");
 
+                    b.HasIndex("PaymentDate");
+
+                    b.HasIndex("PaymentType");
+
                     b.HasIndex("UpdatedById");
 
-                    b.ToTable("InvoicePayment");
+                    b.ToTable("SalesInvoicePayments", "Sales");
                 });
 
             modelBuilder.Entity("mogaERP.Domain.Entities.Item", b =>

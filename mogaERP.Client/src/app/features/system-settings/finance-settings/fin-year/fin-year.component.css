@@ -1,10 +1,12 @@
 #year {
-  min-height: 74vh;
-  background-color: #e8e5e938;
+  min-height: 100vh;
+  /* background-color: #e8e5e938; */
   .row {
     padding: 20px;
     .card {
       /* text-align: center; */
+      background-color: var(--card-bg);
+      color: var(--card-text);
       border: none;
       border-radius: 15px !important;
       box-shadow: none !important;

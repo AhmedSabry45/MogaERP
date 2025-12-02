@@ -60,13 +60,7 @@
         <h5 class="modal-title" id="newFinYearLabel">إنشاء سنة مالية جديدة</h5>
       </div>
 
-      <div
-        class="modal-body"
-        style="
-          background-image: url('assets/vendors/imgs/pattern.png');
-          background-size: cover;
-        "
-      >
+      <div class="modal-body">
         <form
           [formGroup]="financialYearForm"
           (ngSubmit)="submitFinancialYear()"
@@ -133,13 +127,7 @@
         <h5 class="modal-title" id="closeFinYearLabel">إغلاق سنة مالية</h5>
       </div>
 
-      <div
-        class="modal-body"
-        style="
-          background-image: url('assets/vendors/imgs/pattern.png');
-          background-size: cover;
-        "
-      >
+      <div class="modal-body">
         <form [formGroup]="financialYearForm" (ngSubmit)="closeFinancialYear()">
           <div class="mb-3">
             <label class="form-label">تاريخ البداية</label>

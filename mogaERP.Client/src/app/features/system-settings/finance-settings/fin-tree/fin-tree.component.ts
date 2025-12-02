@@ -16,6 +16,8 @@ import { forkJoin } from 'rxjs';
 import Swal from 'sweetalert2';
 import html2pdf from 'html2pdf.js';
 declare var bootstrap: any;
+import * as XLSX from 'xlsx-js-style';
+
 @Component({
   selector: 'app-fin-tree',
   templateUrl: './fin-tree.component.html',
@@ -467,5 +469,109 @@ export class FinTreeComponent implements OnInit {
         error: (err) => console.error('حصل خطأ', err),
       });
     }
+  }
+
+  //
+  private flattenTree(accounts: any[], level = 0): any[] {
+    let flat: any[] = [];
+
+    for (const acc of accounts) {
+      flat.push({
+        Id: acc.id,
+        AccountNumber: acc.accountNumber,
+        ParentAccountId: acc.parentAccountId ?? '',
+        AccountLevel: acc.accountLevel ?? level,
+        AccountType: acc.accountType ?? '',
+        NameAR: acc.nameAR,
+        NameEN: acc.nameEN,
+        IsParent: acc.isParent,
+        AllowPosting: acc.allowPosting,
+        AccountNature: acc.accountNature ?? '',
+        IsActive: acc.isActive,
+        IsDeleted: acc.isDeleted,
+        CostCenterId: acc.costCenterId ?? '',
+        PreDebit: acc.preDebit ?? 0,
+        PreCredit: acc.preCredit ?? 0,
+        Level: level,
+      });
+
+      if (acc.children?.length) {
+        flat = flat.concat(this.flattenTree(acc.children, level + 1));
+      }
+    }
+
+    return flat;
+  }
+
+  exportToExcel() {
+    // 1) Flatten the tree
+    const flatData = this.flattenTree(this.hierarchicalAccounts);
+
+    // 2) Column order to match your CSV header
+    const headers = [
+      'Id',
+      'AccountNumber',
+      'ParentAccountId',
+      'AccountLevel',
+      'AccountType',
+      'NameAR',
+      'NameEN',
+      'IsParent',
+      'AllowPosting',
+      'AccountNature',
+      'IsActive',
+      'IsDeleted',
+      'CostCenterId',
+      'PreDebit',
+      'PreCredit',
+      'Level',
+    ];
+
+    // 3) بناء صف الهيدر
+    const worksheetData = [
+      headers, // header row
+      ...flatData.map((row) => headers.map((h) => row[h])),
+    ];
+
+    // 4) تحويله لشيت مع ستايلات
+    const worksheet = XLSX.utils.aoa_to_sheet(worksheetData);
+
+    // 5) ستايل الهيدر
+    headers.forEach((h, index) => {
+      const cell = worksheet[XLSX.utils.encode_cell({ r: 0, c: index })];
+      cell.s = {
+        font: { bold: true, sz: 12, color: { rgb: 'FFFFFF' } },
+        fill: { fgColor: { rgb: '4472C4' } },
+        alignment: { horizontal: 'center', vertical: 'center' },
+      };
+    });
+
+    // 6) تنسيق الصفوف حسب Level (indent)
+    flatData.forEach((row, i) => {
+      const excelRowIndex = i + 1;
+
+      const indent = row.Level * 2;
+
+      headers.forEach((h, colIndex) => {
+        const cell =
+          worksheet[XLSX.utils.encode_cell({ r: excelRowIndex, c: colIndex })];
+
+        if (!cell) return;
+
+        cell.s = {
+          alignment: {
+            horizontal: colIndex === 1 || colIndex === 5 ? 'right' : 'center',
+            indent: indent,
+          },
+        };
+      });
+    });
+
+    // 7) Workbook
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, 'AccountsTree');
+
+    // 8) Download
+    XLSX.writeFile(workbook, 'AccountsTree.xlsx');
   }
 }

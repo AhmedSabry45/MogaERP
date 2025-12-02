@@ -56,6 +56,7 @@
           <tr>
             <th>رقم البنك</th>
             <th>إسم البنك</th>
+            <th>رقم الحساب</th>
             <th>الرصيد الافتتاحي</th>
             <th></th>
           </tr>
@@ -64,6 +65,7 @@
           <tr *ngFor="let bank of banks; trackBy: trackByProvider">
             <td class="id">{{ bank.id }}</td>
             <td>{{ bank.name }}</td>
+            <td>{{ bank.accountNumber }}</td>
             <td>{{ bank.initialBalance }} {{ bank.currency }}</td>
             <td class="text-center">
               <div class="dropdown">

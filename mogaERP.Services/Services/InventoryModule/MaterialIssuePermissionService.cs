@@ -261,7 +261,6 @@ public class MaterialIssuePermissionService(
         }
     }
 
-
     public async Task<ApiResponse<PagedResponse<MaterialIssuePermissionResponse>>> GetAllAsync(SearchRequest request, CancellationToken cancellationToken = default)
     {
         var spec = new MaterialIssuePermissionSpecification(request);

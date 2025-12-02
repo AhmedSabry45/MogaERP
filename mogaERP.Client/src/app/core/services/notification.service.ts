@@ -5,8 +5,8 @@ import { BehaviorSubject } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class NotificationsService {
-  private apiUrl = 'https://moga-erp.runasp.net/api/Notifications';
-  private hubUrl = 'https://moga-erp.runasp.net/hubs/notifications';
+  private apiUrl = 'https://mogasoft-erp.runasp.net/api/Notifications';
+  private hubUrl = 'https://mogasoft-erp.runasp.net/hubs/notifications';
 
   private hubConnection!: signalR.HubConnection;
   private connectionStarted = false;
@@ -19,7 +19,7 @@ export class NotificationsService {
   private soundInterval: any;
   private sound = new Audio('assets/vendors/sounds/bell-notification.wav');
 
-  constructor(private http: HttpClient, private ngZone: NgZone) { }
+  constructor(private http: HttpClient, private ngZone: NgZone) {}
 
   async startConnection(): Promise<void> {
     if (
@@ -147,7 +147,6 @@ export class NotificationsService {
       });
   }
 
-
   loadUnreadCount(): void {
     this.http.get<any>(`${this.apiUrl}/unread-count`).subscribe({
       next: (res) => {
@@ -199,10 +198,10 @@ export class NotificationsService {
 
   private startSoundAlert(): void {
     if (this.soundInterval) return;
-    this.sound.play().catch(() => { });
+    this.sound.play().catch(() => {});
   }
   enableSound() {
-    this.sound.play().catch(() => { });
+    this.sound.play().catch(() => {});
   }
 
   private stopAlerts(): void {

@@ -29,8 +29,8 @@
             style="display: none"
             (change)="onFileSelected($event)"
           />
-          <button class="btn btn-outline-success" (click)="exportTreeToCSV()">
-            تصدير CSV
+          <button class="btn btn-outline-success" (click)="exportToExcel()">
+            تصدير XLSX
           </button>
           <button class="btn btn-outline-danger" (click)="exportTreeToPDF()">
             تصدير PDF
@@ -135,43 +135,6 @@
           </ng-container>
         </div>
       </ng-template>
-    </div>
-    <div style="display: none">
-      <div id="treeToPDFHidden" dir="rtl">
-        <div class="pdf-tree">
-          <ng-container *ngFor="let account of hierarchicalAccounts">
-            <ng-container
-              *ngTemplateOutlet="
-                printTemplate;
-                context: { $implicit: account, level: 0 }
-              "
-            ></ng-container>
-          </ng-container>
-
-          <ng-template #printTemplate let-account let-level="level">
-            <div
-              class="pdf-account"
-              [style.margin-right.px]="level * 20"
-              [ngStyle]="{ backgroundColor: getAccountBackground(level) }"
-            >
-              <span class="fw-bold">{{ account.accountNumber }}</span>
-              -
-              <span>{{ account.nameAR }}</span>
-            </div>
-
-            <ng-container *ngIf="account.children && account.children.length">
-              <ng-container
-                *ngFor="let child of account.children"
-                [ngTemplateOutlet]="printTemplate"
-                [ngTemplateOutletContext]="{
-                  $implicit: child,
-                  level: level + 1
-                }"
-              ></ng-container>
-            </ng-container>
-          </ng-template>
-        </div>
-      </div>
     </div>
   </div>
 </main>
@@ -351,6 +314,44 @@
           </div>
         </form>
       </div>
+    </div>
+  </div>
+</div>
+
+<div style="display: none">
+  <div id="treeToPDFHidden" dir="rtl">
+    <div class="pdf-tree">
+      <ng-container *ngFor="let account of hierarchicalAccounts">
+        <ng-container
+          *ngTemplateOutlet="
+            printTemplate;
+            context: { $implicit: account, level: 0 }
+          "
+        ></ng-container>
+      </ng-container>
+
+      <ng-template #printTemplate let-account let-level="level">
+        <div
+          class="pdf-account"
+          [style.margin-right.px]="level * 20"
+          [ngStyle]="{ backgroundColor: getAccountBackground(level) }"
+        >
+          <span class="fw-bold">{{ account.accountNumber }}</span>
+          -
+          <span>{{ account.nameAR }}</span>
+        </div>
+
+        <ng-container *ngIf="account.children && account.children.length">
+          <ng-container
+            *ngFor="let child of account.children"
+            [ngTemplateOutlet]="printTemplate"
+            [ngTemplateOutletContext]="{
+              $implicit: child,
+              level: level + 1
+            }"
+          ></ng-container>
+        </ng-container>
+      </ng-template>
     </div>
   </div>
 </div>

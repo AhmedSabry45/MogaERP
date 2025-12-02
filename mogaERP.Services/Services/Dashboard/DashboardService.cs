@@ -49,8 +49,8 @@ namespace mogaERP.Services.Services.Dashboard
                 .ToListAsync(cancellationToken);
 
             var expenseDetails = details
-                .Where(d => d.Account != null && d.Account.AccountNumber.StartsWith("4"))
-                .Select(d => Math.Abs((d.Debit ?? 0m) - (d.Credit ?? 0m)))
+                .Where(d => d.Account != null && d.Account.AccountNumber.StartsWith("3"))
+                .Select(d => (d.Debit ?? 0m) - (d.Credit ?? 0m))
                 .Where(amount => amount != 0);
 
             return expenseDetails.Sum();

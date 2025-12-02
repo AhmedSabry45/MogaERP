@@ -4,11 +4,10 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace mogaERP.Domain.Enums
+namespace mogaERP.Domain.Enums;
+
+public enum FiscalYearStatus
 {
-    public enum FiscalYearStatus
-    {
-        Open,  
-        Close   
-    }
+    Open,  
+    Close   
 }

@@ -498,10 +498,7 @@ export class QuotationsComponent {
   }
   onItemChange(selectedItem: any, index: number) {
     console.log(selectedItem);
-    this.items
-      .at(index)
-      ?.get('unitPrice')
-      ?.setValue(selectedItem.priceAfterTax);
+    this.items.at(index)?.get('unitPrice')?.setValue(selectedItem.price);
   }
 
   //filter

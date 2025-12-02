@@ -151,7 +151,7 @@ namespace mogaERP.Infrastructure.Migrations
                         .Annotation("SqlServer:Identity", "1, 1"),
                     Name = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
@@ -163,8 +163,7 @@ namespace mogaERP.Infrastructure.Migrations
                         name: "FK_AccountingGuidances_AspNetUsers_CreatedById",
                         column: x => x.CreatedById,
                         principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_AccountingGuidances_AspNetUsers_UpdatedById",
                         column: x => x.UpdatedById,
@@ -183,7 +182,7 @@ namespace mogaERP.Infrastructure.Migrations
                     NameEN = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
                     IsActive = table.Column<bool>(type: "bit", nullable: false, defaultValue: true),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
@@ -195,8 +194,7 @@ namespace mogaERP.Infrastructure.Migrations
                         name: "FK_AccountTypes_AspNetUsers_CreatedById",
                         column: x => x.CreatedById,
                         principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_AccountTypes_AspNetUsers_UpdatedById",
                         column: x => x.UpdatedById,
@@ -301,7 +299,7 @@ namespace mogaERP.Infrastructure.Migrations
                     ContactNumber = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
                     Email = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
@@ -313,8 +311,7 @@ namespace mogaERP.Infrastructure.Migrations
                         name: "FK_Branches_AspNetUsers_CreatedById",
                         column: x => x.CreatedById,
                         principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_Branches_AspNetUsers_UpdatedById",
                         column: x => x.UpdatedById,
@@ -332,7 +329,7 @@ namespace mogaERP.Infrastructure.Migrations
                     QueueName = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     Description = table.Column<string>(type: "nvarchar(300)", maxLength: 300, nullable: true),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
@@ -344,8 +341,7 @@ namespace mogaERP.Infrastructure.Migrations
                         name: "FK_CallQueues_AspNetUsers_CreatedById",
                         column: x => x.CreatedById,
                         principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_CallQueues_AspNetUsers_UpdatedById",
                         column: x => x.UpdatedById,
@@ -405,13 +401,13 @@ namespace mogaERP.Infrastructure.Migrations
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
                     Number = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
-                    Date = table.Column<DateOnly>(type: "date", nullable: false),
+                    Date = table.Column<DateTime>(type: "datetime2", nullable: true),
                     Notes = table.Column<string>(type: "nvarchar(1000)", maxLength: 1000, nullable: true),
                     Status = table.Column<int>(type: "int", nullable: false),
                     Type = table.Column<int>(type: "int", nullable: false),
                     TargetId = table.Column<int>(type: "int", nullable: true),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
@@ -423,8 +419,7 @@ namespace mogaERP.Infrastructure.Migrations
                         name: "FK_DisbursementRequests_AspNetUsers_CreatedById",
                         column: x => x.CreatedById,
                         principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_DisbursementRequests_AspNetUsers_UpdatedById",
                         column: x => x.UpdatedById,
@@ -454,7 +449,7 @@ namespace mogaERP.Infrastructure.Migrations
                     Advances = table.Column<double>(type: "float", nullable: false),
                     AmountDue = table.Column<double>(type: "float", nullable: false),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
@@ -466,8 +461,7 @@ namespace mogaERP.Infrastructure.Migrations
                         name: "FK_EmployeeSalaries_AspNetUsers_CreatedById",
                         column: x => x.CreatedById,
                         principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_EmployeeSalaries_AspNetUsers_UpdatedById",
                         column: x => x.UpdatedById,
@@ -484,8 +478,9 @@ namespace mogaERP.Infrastructure.Migrations
                         .Annotation("SqlServer:Identity", "1, 1"),
                     StartDate = table.Column<DateOnly>(type: "date", nullable: false),
                     EndDate = table.Column<DateOnly>(type: "date", nullable: false),
+                    Status = table.Column<int>(type: "int", nullable: false),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
@@ -497,8 +492,7 @@ namespace mogaERP.Infrastructure.Migrations
                         name: "FK_FiscalYears_AspNetUsers_CreatedById",
                         column: x => x.CreatedById,
                         principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_FiscalYears_AspNetUsers_UpdatedById",
                         column: x => x.UpdatedById,
@@ -515,7 +509,7 @@ namespace mogaERP.Infrastructure.Migrations
                         .Annotation("SqlServer:Identity", "1, 1"),
                     Name = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
@@ -527,8 +521,7 @@ namespace mogaERP.Infrastructure.Migrations
                         name: "FK_ItemUnits_AspNetUsers_CreatedById",
                         column: x => x.CreatedById,
                         principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_ItemUnits_AspNetUsers_UpdatedById",
                         column: x => x.UpdatedById,
@@ -547,7 +540,7 @@ namespace mogaERP.Infrastructure.Migrations
                     Description = table.Column<string>(type: "nvarchar(1000)", maxLength: 1000, nullable: true),
                     Status = table.Column<int>(type: "int", nullable: false),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
@@ -559,8 +552,7 @@ namespace mogaERP.Infrastructure.Migrations
                         name: "FK_JobLevels_AspNetUsers_CreatedById",
                         column: x => x.CreatedById,
                         principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_JobLevels_AspNetUsers_UpdatedById",
                         column: x => x.UpdatedById,
@@ -579,7 +571,7 @@ namespace mogaERP.Infrastructure.Migrations
                     Description = table.Column<string>(type: "nvarchar(1000)", maxLength: 1000, nullable: true),
                     Status = table.Column<int>(type: "int", nullable: false),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
@@ -591,8 +583,7 @@ namespace mogaERP.Infrastructure.Migrations
                         name: "FK_JobTypes_AspNetUsers_CreatedById",
                         column: x => x.CreatedById,
                         principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_JobTypes_AspNetUsers_UpdatedById",
                         column: x => x.UpdatedById,
@@ -622,7 +613,7 @@ namespace mogaERP.Infrastructure.Migrations
                     Country = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
                     IsConverted = table.Column<bool>(type: "bit", nullable: false),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
@@ -634,8 +625,7 @@ namespace mogaERP.Infrastructure.Migrations
                         name: "FK_Leads_AspNetUsers_CreatedById",
                         column: x => x.CreatedById,
                         principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_Leads_AspNetUsers_UpdatedById",
                         column: x => x.UpdatedById,
@@ -652,7 +642,7 @@ namespace mogaERP.Infrastructure.Migrations
                         .Annotation("SqlServer:Identity", "1, 1"),
                     Name = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
@@ -664,8 +654,7 @@ namespace mogaERP.Infrastructure.Migrations
                         name: "FK_MainGroups_AspNetUsers_CreatedById",
                         column: x => x.CreatedById,
                         principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_MainGroups_AspNetUsers_UpdatedById",
                         column: x => x.UpdatedById,
@@ -683,7 +672,7 @@ namespace mogaERP.Infrastructure.Migrations
                     Name = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: false),
                     Description = table.Column<string>(type: "nvarchar(1000)", maxLength: 1000, nullable: true),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
@@ -695,8 +684,7 @@ namespace mogaERP.Infrastructure.Migrations
                         name: "FK_RestrictionTypes_AspNetUsers_CreatedById",
                         column: x => x.CreatedById,
                         principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_RestrictionTypes_AspNetUsers_UpdatedById",
                         column: x => x.UpdatedById,
@@ -713,7 +701,7 @@ namespace mogaERP.Infrastructure.Migrations
                         .Annotation("SqlServer:Identity", "1, 1"),
                     Name = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
@@ -725,8 +713,7 @@ namespace mogaERP.Infrastructure.Migrations
                         name: "FK_StoreTypes_AspNetUsers_CreatedById",
                         column: x => x.CreatedById,
                         principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_StoreTypes_AspNetUsers_UpdatedById",
                         column: x => x.UpdatedById,
@@ -748,8 +735,14 @@ namespace mogaERP.Infrastructure.Migrations
                     Priority = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: false),
                     StartDate = table.Column<DateTime>(type: "date", nullable: false),
                     EndDate = table.Column<DateTime>(type: "date", nullable: false),
+                    TextResults = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    ResultDates = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    ResultUsers = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    FileResultName = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    FileResultPath = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
+                    IsRedirected = table.Column<bool>(type: "bit", nullable: true),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
@@ -761,8 +754,7 @@ namespace mogaERP.Infrastructure.Migrations
                         name: "FK_TaskManagements_AspNetUsers_CreatedById",
                         column: x => x.CreatedById,
                         principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_TaskManagements_AspNetUsers_UpdatedById",
                         column: x => x.UpdatedById,
@@ -783,7 +775,7 @@ namespace mogaERP.Infrastructure.Migrations
                     TimeZone = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
                     WorkingHours = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
@@ -795,8 +787,7 @@ namespace mogaERP.Infrastructure.Migrations
                         name: "FK_CallCenterSettings_AspNetUsers_CreatedById",
                         column: x => x.CreatedById,
                         principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_CallCenterSettings_AspNetUsers_UpdatedById",
                         column: x => x.UpdatedById,
@@ -821,7 +812,7 @@ namespace mogaERP.Infrastructure.Migrations
                     AccountNumber = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
                     ParentAccountId = table.Column<int>(type: "int", nullable: true),
                     AccountLevel = table.Column<int>(type: "int", nullable: false),
-                    AccountTypeId = table.Column<int>(type: "int", nullable: true),
+                    AccountType = table.Column<int>(type: "int", nullable: false),
                     NameAR = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
                     NameEN = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: true),
                     IsParent = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
@@ -836,7 +827,8 @@ namespace mogaERP.Infrastructure.Migrations
                     CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
+                    UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
+                    AccountTypeId = table.Column<int>(type: "int", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -886,7 +878,7 @@ namespace mogaERP.Infrastructure.Migrations
                     Country = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     Industry = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: true),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
@@ -898,8 +890,7 @@ namespace mogaERP.Infrastructure.Migrations
                         name: "FK_Accounts_AspNetUsers_CreatedById",
                         column: x => x.CreatedById,
                         principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_Accounts_AspNetUsers_UpdatedById",
                         column: x => x.UpdatedById,
@@ -924,7 +915,7 @@ namespace mogaERP.Infrastructure.Migrations
                     Name = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
                     MainGroupId = table.Column<int>(type: "int", nullable: true),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
@@ -936,8 +927,7 @@ namespace mogaERP.Infrastructure.Migrations
                         name: "FK_ItemGroups_AspNetUsers_CreatedById",
                         column: x => x.CreatedById,
                         principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_ItemGroups_AspNetUsers_UpdatedById",
                         column: x => x.UpdatedById,
@@ -959,14 +949,17 @@ namespace mogaERP.Infrastructure.Migrations
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
                     RestrictionNumber = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
-                    RestrictionDate = table.Column<DateOnly>(type: "date", nullable: false),
+                    RestrictionDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     AccountingGuidance = table.Column<int>(type: "int", nullable: false),
                     RestrictionType = table.Column<int>(type: "int", nullable: false),
                     Description = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
                     DocumentNumber = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    IsPosted = table.Column<bool>(type: "bit", nullable: false),
+                    PostedDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    IsFromTransaction = table.Column<bool>(type: "bit", nullable: false),
                     RestrictionTypeId = table.Column<int>(type: "int", nullable: true),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
@@ -978,8 +971,7 @@ namespace mogaERP.Infrastructure.Migrations
                         name: "FK_DailyRestrictions_AspNetUsers_CreatedById",
                         column: x => x.CreatedById,
                         principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_DailyRestrictions_AspNetUsers_UpdatedById",
                         column: x => x.UpdatedById,
@@ -1005,7 +997,7 @@ namespace mogaERP.Infrastructure.Migrations
                     FileType = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     TaskManagementId = table.Column<int>(type: "int", nullable: false),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
@@ -1017,8 +1009,7 @@ namespace mogaERP.Infrastructure.Migrations
                         name: "FK_TaskAttachments_AspNetUsers_CreatedById",
                         column: x => x.CreatedById,
                         principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_TaskAttachments_AspNetUsers_UpdatedById",
                         column: x => x.UpdatedById,
@@ -1045,9 +1036,12 @@ namespace mogaERP.Infrastructure.Migrations
                     AccountNumber = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
                     Currency = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
                     InitialBalance = table.Column<decimal>(type: "decimal(18,2)", nullable: false, defaultValue: 0m),
+                    CurrentBalance = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    IsClosed = table.Column<bool>(type: "bit", nullable: false),
+                    ClosedIn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     AccountId = table.Column<int>(type: "int", nullable: false),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
@@ -1066,8 +1060,7 @@ namespace mogaERP.Infrastructure.Migrations
                         name: "FK_Banks_AspNetUsers_CreatedById",
                         column: x => x.CreatedById,
                         principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_Banks_AspNetUsers_UpdatedById",
                         column: x => x.UpdatedById,
@@ -1092,7 +1085,7 @@ namespace mogaERP.Infrastructure.Migrations
                     CreditLimit = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
                     AccountId = table.Column<int>(type: "int", nullable: true),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
@@ -1110,8 +1103,7 @@ namespace mogaERP.Infrastructure.Migrations
                         name: "FK_Customers_AspNetUsers_CreatedById",
                         column: x => x.CreatedById,
                         principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_Customers_AspNetUsers_UpdatedById",
                         column: x => x.UpdatedById,
@@ -1131,7 +1123,7 @@ namespace mogaERP.Infrastructure.Migrations
                     Status = table.Column<int>(type: "int", nullable: false),
                     AccountId = table.Column<int>(type: "int", nullable: true),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
@@ -1149,8 +1141,7 @@ namespace mogaERP.Infrastructure.Migrations
                         name: "FK_JobDepartments_AspNetUsers_CreatedById",
                         column: x => x.CreatedById,
                         principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_JobDepartments_AspNetUsers_UpdatedById",
                         column: x => x.UpdatedById,
@@ -1172,7 +1163,7 @@ namespace mogaERP.Infrastructure.Migrations
                     StoreTypeId = table.Column<int>(type: "int", nullable: true),
                     AccountId = table.Column<int>(type: "int", nullable: false),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
@@ -1191,8 +1182,7 @@ namespace mogaERP.Infrastructure.Migrations
                         name: "FK_Stores_AspNetUsers_CreatedById",
                         column: x => x.CreatedById,
                         principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_Stores_AspNetUsers_UpdatedById",
                         column: x => x.UpdatedById,
@@ -1232,7 +1222,7 @@ namespace mogaERP.Infrastructure.Migrations
                     CreditLimit = table.Column<decimal>(type: "decimal(18,2)", nullable: true),
                     CurrentBalance = table.Column<decimal>(type: "decimal(18,2)", nullable: true),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
@@ -1251,8 +1241,7 @@ namespace mogaERP.Infrastructure.Migrations
                         name: "FK_Suppliers_AspNetUsers_CreatedById",
                         column: x => x.CreatedById,
                         principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_Suppliers_AspNetUsers_UpdatedById",
                         column: x => x.UpdatedById,
@@ -1271,7 +1260,7 @@ namespace mogaERP.Infrastructure.Migrations
                     Percentage = table.Column<decimal>(type: "decimal(5,2)", nullable: false),
                     AccountId = table.Column<int>(type: "int", nullable: false),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
@@ -1290,8 +1279,7 @@ namespace mogaERP.Infrastructure.Migrations
                         name: "FK_Taxes_AspNetUsers_CreatedById",
                         column: x => x.CreatedById,
                         principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_Taxes_AspNetUsers_UpdatedById",
                         column: x => x.UpdatedById,
@@ -1310,9 +1298,10 @@ namespace mogaERP.Infrastructure.Migrations
                     Name = table.Column<string>(type: "nvarchar(450)", maxLength: 450, nullable: false),
                     Currency = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
                     OpeningBalance = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    CurrentBalance = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
                     BranchId = table.Column<int>(type: "int", nullable: true),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
@@ -1331,8 +1320,7 @@ namespace mogaERP.Infrastructure.Migrations
                         name: "FK_Treasuries_AspNetUsers_CreatedById",
                         column: x => x.CreatedById,
                         principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_Treasuries_AspNetUsers_UpdatedById",
                         column: x => x.UpdatedById,
@@ -1361,7 +1349,7 @@ namespace mogaERP.Infrastructure.Migrations
                     AccountId = table.Column<int>(type: "int", nullable: true),
                     LeadId = table.Column<int>(type: "int", nullable: true),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
@@ -1380,8 +1368,7 @@ namespace mogaERP.Infrastructure.Migrations
                         name: "FK_Contacts_AspNetUsers_CreatedById",
                         column: x => x.CreatedById,
                         principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_Contacts_AspNetUsers_UpdatedById",
                         column: x => x.UpdatedById,
@@ -1412,7 +1399,7 @@ namespace mogaERP.Infrastructure.Migrations
                     Stage = table.Column<int>(type: "int", nullable: false),
                     Status = table.Column<int>(type: "int", nullable: false),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
@@ -1431,8 +1418,7 @@ namespace mogaERP.Infrastructure.Migrations
                         name: "FK_Opportunities_AspNetUsers_CreatedById",
                         column: x => x.CreatedById,
                         principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_Opportunities_AspNetUsers_UpdatedById",
                         column: x => x.UpdatedById,
@@ -1469,7 +1455,7 @@ namespace mogaERP.Infrastructure.Migrations
                     GroupId = table.Column<int>(type: "int", nullable: true),
                     HasExpiryDate = table.Column<bool>(type: "bit", nullable: false),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
@@ -1481,8 +1467,7 @@ namespace mogaERP.Infrastructure.Migrations
                         name: "FK_Items_AspNetUsers_CreatedById",
                         column: x => x.CreatedById,
                         principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_Items_AspNetUsers_UpdatedById",
                         column: x => x.UpdatedById,
@@ -1549,7 +1534,8 @@ namespace mogaERP.Infrastructure.Migrations
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    Date = table.Column<DateOnly>(type: "date", nullable: false),
+                    AdditionNoticeNumber = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Date = table.Column<DateTime>(type: "datetime2", nullable: true),
                     CheckNumber = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: true),
                     Amount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
                     Notes = table.Column<string>(type: "nvarchar(1000)", maxLength: 1000, nullable: true),
@@ -1557,7 +1543,7 @@ namespace mogaERP.Infrastructure.Migrations
                     BankId = table.Column<int>(type: "int", nullable: false),
                     DailyRestrictionId = table.Column<int>(type: "int", nullable: true),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
@@ -1576,8 +1562,7 @@ namespace mogaERP.Infrastructure.Migrations
                         name: "FK_AdditionNotices_AspNetUsers_CreatedById",
                         column: x => x.CreatedById,
                         principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_AdditionNotices_AspNetUsers_UpdatedById",
                         column: x => x.UpdatedById,
@@ -1605,7 +1590,8 @@ namespace mogaERP.Infrastructure.Migrations
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    Date = table.Column<DateOnly>(type: "date", nullable: false),
+                    DebitNoticeNumber = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Date = table.Column<DateTime>(type: "datetime2", nullable: true),
                     CheckNumber = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
                     Amount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
                     Notes = table.Column<string>(type: "nvarchar(1000)", maxLength: 1000, nullable: true),
@@ -1613,7 +1599,7 @@ namespace mogaERP.Infrastructure.Migrations
                     BankId = table.Column<int>(type: "int", nullable: false),
                     DailyRestrictionId = table.Column<int>(type: "int", nullable: true),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
@@ -1632,8 +1618,7 @@ namespace mogaERP.Infrastructure.Migrations
                         name: "FK_DebitNotices_AspNetUsers_CreatedById",
                         column: x => x.CreatedById,
                         principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_DebitNotices_AspNetUsers_UpdatedById",
                         column: x => x.UpdatedById,
@@ -1663,15 +1648,15 @@ namespace mogaERP.Infrastructure.Migrations
                         .Annotation("SqlServer:Identity", "1, 1"),
                     Name = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
                     Description = table.Column<string>(type: "nvarchar(1000)", maxLength: 1000, nullable: true),
-                    StartDate = table.Column<DateOnly>(type: "date", nullable: false),
-                    EndDate = table.Column<DateOnly>(type: "date", nullable: false),
+                    StartDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    EndDate = table.Column<DateTime>(type: "datetime2", nullable: true),
                     Budget = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
                     ImageUrl = table.Column<string>(type: "nvarchar(1000)", maxLength: 1000, nullable: true),
                     Type = table.Column<int>(type: "int", nullable: false),
                     Status = table.Column<int>(type: "int", nullable: false),
                     CustomerId = table.Column<int>(type: "int", nullable: true),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
@@ -1683,8 +1668,7 @@ namespace mogaERP.Infrastructure.Migrations
                         name: "FK_Projects_AspNetUsers_CreatedById",
                         column: x => x.CreatedById,
                         principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_Projects_AspNetUsers_UpdatedById",
                         column: x => x.UpdatedById,
@@ -1710,7 +1694,7 @@ namespace mogaERP.Infrastructure.Migrations
                     Status = table.Column<int>(type: "int", nullable: false),
                     JobDepartmentId = table.Column<int>(type: "int", nullable: true),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
@@ -1722,8 +1706,7 @@ namespace mogaERP.Infrastructure.Migrations
                         name: "FK_JobTitles_AspNetUsers_CreatedById",
                         column: x => x.CreatedById,
                         principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_JobTitles_AspNetUsers_UpdatedById",
                         column: x => x.UpdatedById,
@@ -1745,7 +1728,7 @@ namespace mogaERP.Infrastructure.Migrations
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
                     PermissionNumber = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    PermissionDate = table.Column<DateOnly>(type: "date", nullable: false),
+                    PermissionDate = table.Column<DateTime>(type: "datetime2", nullable: true),
                     DocumentNumber = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
                     Notes = table.Column<string>(type: "nvarchar(850)", maxLength: 850, nullable: true),
                     StoreId = table.Column<int>(type: "int", nullable: false),
@@ -1753,8 +1736,9 @@ namespace mogaERP.Infrastructure.Migrations
                     DailyRestrictionId = table.Column<int>(type: "int", nullable: true),
                     Type = table.Column<int>(type: "int", nullable: false),
                     TargetId = table.Column<int>(type: "int", nullable: true),
+                    IsAutoIssue = table.Column<bool>(type: "bit", nullable: false),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
@@ -1766,8 +1750,7 @@ namespace mogaERP.Infrastructure.Migrations
                         name: "FK_MaterialIssuePermissions_AspNetUsers_CreatedById",
                         column: x => x.CreatedById,
                         principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_MaterialIssuePermissions_AspNetUsers_UpdatedById",
                         column: x => x.UpdatedById,
@@ -1795,61 +1778,14 @@ namespace mogaERP.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "SalesQuotations",
-                schema: "Sales",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    QuotationNumber = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
-                    Date = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    CustomerId = table.Column<int>(type: "int", nullable: true),
-                    ValidityPeriod = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    IsTaxIncluded = table.Column<bool>(type: "bit", nullable: false),
-                    TaxId = table.Column<int>(type: "int", nullable: true),
-                    Description = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: false),
-                    CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_SalesQuotations", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_SalesQuotations_AspNetUsers_CreatedById",
-                        column: x => x.CreatedById,
-                        principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_SalesQuotations_AspNetUsers_UpdatedById",
-                        column: x => x.UpdatedById,
-                        principalTable: "AspNetUsers",
-                        principalColumn: "Id");
-                    table.ForeignKey(
-                        name: "FK_SalesQuotations_Customers_CustomerId",
-                        column: x => x.CustomerId,
-                        principalSchema: "Sales",
-                        principalTable: "Customers",
-                        principalColumn: "Id");
-                    table.ForeignKey(
-                        name: "FK_SalesQuotations_Taxes_TaxId",
-                        column: x => x.TaxId,
-                        principalSchema: "Sales",
-                        principalTable: "Taxes",
-                        principalColumn: "Id");
-                });
-
-            migrationBuilder.CreateTable(
                 name: "DispensePermissions",
                 schema: "Accounting",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    Date = table.Column<DateOnly>(type: "date", nullable: false),
+                    DispensePermissionNumber = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Date = table.Column<DateTime>(type: "datetime2", nullable: true),
                     Amount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
                     DispenseTo = table.Column<string>(type: "nvarchar(350)", maxLength: 350, nullable: true),
                     Notes = table.Column<string>(type: "nvarchar(1000)", maxLength: 1000, nullable: true),
@@ -1860,7 +1796,7 @@ namespace mogaERP.Infrastructure.Migrations
                     HasReceiptPermission = table.Column<bool>(type: "bit", nullable: false),
                     ReceiptPermissionId = table.Column<int>(type: "int", nullable: true),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
@@ -1878,8 +1814,7 @@ namespace mogaERP.Infrastructure.Migrations
                         name: "FK_DispensePermissions_AspNetUsers_CreatedById",
                         column: x => x.CreatedById,
                         principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_DispensePermissions_AspNetUsers_UpdatedById",
                         column: x => x.UpdatedById,
@@ -1914,8 +1849,8 @@ namespace mogaERP.Infrastructure.Migrations
                         .Annotation("SqlServer:Identity", "1, 1"),
                     TreasuryNumber = table.Column<int>(type: "int", nullable: false),
                     OpeningBalance = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    OpenedIn = table.Column<DateOnly>(type: "date", nullable: false),
-                    ClosedIn = table.Column<DateOnly>(type: "date", nullable: true),
+                    OpenedIn = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    ClosedIn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     IsClosed = table.Column<bool>(type: "bit", nullable: false),
                     TotalCredits = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
                     TotalDebits = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
@@ -1923,7 +1858,7 @@ namespace mogaERP.Infrastructure.Migrations
                     TreasuryId = table.Column<int>(type: "int", nullable: false),
                     IsReEnabled = table.Column<bool>(type: "bit", nullable: false),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
@@ -1935,8 +1870,7 @@ namespace mogaERP.Infrastructure.Migrations
                         name: "FK_TreasuryMovements_AspNetUsers_CreatedById",
                         column: x => x.CreatedById,
                         principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_TreasuryMovements_AspNetUsers_UpdatedById",
                         column: x => x.UpdatedById,
@@ -1969,7 +1903,7 @@ namespace mogaERP.Infrastructure.Migrations
                     Notes = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
                     ContactsId = table.Column<int>(type: "int", nullable: true),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
@@ -1992,8 +1926,7 @@ namespace mogaERP.Infrastructure.Migrations
                         name: "FK_CallLogs_AspNetUsers_CreatedById",
                         column: x => x.CreatedById,
                         principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_CallLogs_AspNetUsers_UpdatedById",
                         column: x => x.UpdatedById,
@@ -2022,13 +1955,13 @@ namespace mogaERP.Infrastructure.Migrations
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
                     Subject = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
-                    Description = table.Column<string>(type: "nvarchar(1000)", maxLength: 1000, nullable: false),
-                    Status = table.Column<int>(type: "int", nullable: false),
-                    Priority = table.Column<int>(type: "int", nullable: false),
+                    Description = table.Column<string>(type: "nvarchar(2000)", maxLength: 2000, nullable: false),
+                    Status = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    Priority = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
                     AccountId = table.Column<int>(type: "int", nullable: true),
                     ContactId = table.Column<int>(type: "int", nullable: true),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
@@ -2041,13 +1974,13 @@ namespace mogaERP.Infrastructure.Migrations
                         column: x => x.AccountId,
                         principalSchema: "CRM",
                         principalTable: "Accounts",
-                        principalColumn: "Id");
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.SetNull);
                     table.ForeignKey(
                         name: "FK_Tickets_AspNetUsers_CreatedById",
                         column: x => x.CreatedById,
                         principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_Tickets_AspNetUsers_UpdatedById",
                         column: x => x.UpdatedById,
@@ -2058,11 +1991,13 @@ namespace mogaERP.Infrastructure.Migrations
                         column: x => x.ContactId,
                         principalSchema: "CRM",
                         principalTable: "Contacts",
-                        principalColumn: "Id");
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.SetNull);
                 });
 
             migrationBuilder.CreateTable(
                 name: "DisbursementRequestItems",
+                schema: "Inventory",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -2091,42 +2026,36 @@ namespace mogaERP.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "ItemBatches",
+                name: "ItemAverageCosts",
                 schema: "Inventory",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
                     ItemId = table.Column<int>(type: "int", nullable: false),
-                    BatchNumber = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    ProductionDate = table.Column<DateOnly>(type: "date", nullable: true),
-                    ExpiryDate = table.Column<DateOnly>(type: "date", nullable: true),
-                    Quantity = table.Column<decimal>(type: "decimal(18,4)", precision: 18, scale: 4, nullable: false),
-                    RemainingQuantity = table.Column<decimal>(type: "decimal(18,4)", precision: 18, scale: 4, nullable: false),
-                    UnitCost = table.Column<decimal>(type: "decimal(18,4)", precision: 18, scale: 4, nullable: false),
-                    IsOpeningBalance = table.Column<bool>(type: "bit", nullable: false),
+                    AverageCost = table.Column<decimal>(type: "decimal(18,6)", nullable: false),
+                    AverageDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_ItemBatches", x => x.Id);
+                    table.PrimaryKey("PK_ItemAverageCosts", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_ItemBatches_AspNetUsers_CreatedById",
+                        name: "FK_ItemAverageCosts_AspNetUsers_CreatedById",
                         column: x => x.CreatedById,
                         principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        principalColumn: "Id");
                     table.ForeignKey(
-                        name: "FK_ItemBatches_AspNetUsers_UpdatedById",
+                        name: "FK_ItemAverageCosts_AspNetUsers_UpdatedById",
                         column: x => x.UpdatedById,
                         principalTable: "AspNetUsers",
                         principalColumn: "Id");
                     table.ForeignKey(
-                        name: "FK_ItemBatches_Items_ItemId",
+                        name: "FK_ItemAverageCosts_Items_ItemId",
                         column: x => x.ItemId,
                         principalSchema: "Inventory",
                         principalTable: "Items",
@@ -2144,8 +2073,9 @@ namespace mogaERP.Infrastructure.Migrations
                     ProductName = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
                     UnitId = table.Column<int>(type: "int", nullable: false),
                     ItemId = table.Column<int>(type: "int", nullable: false),
+                    GroupId = table.Column<int>(type: "int", nullable: true),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
@@ -2157,12 +2087,17 @@ namespace mogaERP.Infrastructure.Migrations
                         name: "FK_Products_AspNetUsers_CreatedById",
                         column: x => x.CreatedById,
                         principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_Products_AspNetUsers_UpdatedById",
                         column: x => x.UpdatedById,
                         principalTable: "AspNetUsers",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_Products_ItemGroups_GroupId",
+                        column: x => x.GroupId,
+                        principalSchema: "Inventory",
+                        principalTable: "ItemGroups",
                         principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_Products_ItemUnits_UnitId",
@@ -2216,7 +2151,7 @@ namespace mogaERP.Infrastructure.Migrations
                     Email = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
                     PhoneNumber = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
                     BirthDate = table.Column<DateOnly>(type: "date", nullable: false),
-                    HireDate = table.Column<DateOnly>(type: "date", nullable: false),
+                    HireDate = table.Column<DateTime>(type: "datetime2", nullable: true),
                     NationalId = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
                     Address = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
                     Notes = table.Column<string>(type: "nvarchar(1000)", maxLength: 1000, nullable: true),
@@ -2238,12 +2173,12 @@ namespace mogaERP.Infrastructure.Migrations
                     Allowances = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
                     NetSalary = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: true),
                     Deductions = table.Column<decimal>(type: "decimal(18,2)", nullable: true),
-                    Rate = table.Column<int>(type: "int", nullable: true),
-                    ResignationDate = table.Column<DateOnly>(type: "date", nullable: true),
+                    Rate = table.Column<double>(type: "float", nullable: true),
+                    ResignationDate = table.Column<DateTime>(type: "datetime2", nullable: true),
                     IsAuthorized = table.Column<bool>(type: "bit", nullable: false),
                     ProjectId = table.Column<int>(type: "int", nullable: true),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
@@ -2255,8 +2190,7 @@ namespace mogaERP.Infrastructure.Migrations
                         name: "FK_Staff_AspNetUsers_CreatedById",
                         column: x => x.CreatedById,
                         principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_Staff_AspNetUsers_UpdatedById",
                         column: x => x.UpdatedById,
@@ -2308,6 +2242,7 @@ namespace mogaERP.Infrastructure.Migrations
 
             migrationBuilder.CreateTable(
                 name: "MaterialIssueItems",
+                schema: "Inventory",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -2339,187 +2274,13 @@ namespace mogaERP.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "PaymentTerms",
-                schema: "Sales",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    QuotationId = table.Column<int>(type: "int", nullable: false),
-                    Percentage = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    Condition = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
-                    SalesQuotationId = table.Column<int>(type: "int", nullable: true),
-                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: false),
-                    CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_PaymentTerms", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_PaymentTerms_AspNetUsers_CreatedById",
-                        column: x => x.CreatedById,
-                        principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_PaymentTerms_AspNetUsers_UpdatedById",
-                        column: x => x.UpdatedById,
-                        principalTable: "AspNetUsers",
-                        principalColumn: "Id");
-                    table.ForeignKey(
-                        name: "FK_PaymentTerms_SalesQuotations_SalesQuotationId",
-                        column: x => x.SalesQuotationId,
-                        principalSchema: "Sales",
-                        principalTable: "SalesQuotations",
-                        principalColumn: "Id");
-                });
-
-            migrationBuilder.CreateTable(
-                name: "QuotationItems",
-                schema: "Sales",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    QuotationId = table.Column<int>(type: "int", nullable: false),
-                    ItemId = table.Column<int>(type: "int", nullable: false),
-                    Quantity = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    UnitPrice = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    SalesQuotationId = table.Column<int>(type: "int", nullable: true),
-                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: false),
-                    CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_QuotationItems", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_QuotationItems_AspNetUsers_CreatedById",
-                        column: x => x.CreatedById,
-                        principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_QuotationItems_AspNetUsers_UpdatedById",
-                        column: x => x.UpdatedById,
-                        principalTable: "AspNetUsers",
-                        principalColumn: "Id");
-                    table.ForeignKey(
-                        name: "FK_QuotationItems_Items_ItemId",
-                        column: x => x.ItemId,
-                        principalSchema: "Inventory",
-                        principalTable: "Items",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_QuotationItems_SalesQuotations_SalesQuotationId",
-                        column: x => x.SalesQuotationId,
-                        principalSchema: "Sales",
-                        principalTable: "SalesQuotations",
-                        principalColumn: "Id");
-                });
-
-            migrationBuilder.CreateTable(
-                name: "SalesInvoices",
-                schema: "Sales",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    InvoiceNumber = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
-                    Date = table.Column<DateOnly>(type: "date", nullable: false),
-                    QuotationId = table.Column<int>(type: "int", nullable: true),
-                    CustomerId = table.Column<int>(type: "int", nullable: false),
-                    RevenueTypeId = table.Column<int>(type: "int", nullable: false),
-                    TaxId = table.Column<int>(type: "int", nullable: true),
-                    IsTaxIncluded = table.Column<bool>(type: "bit", nullable: false),
-                    Discount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    Total = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    Subtotal = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    TotalWithholdingTax = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    TaxPercentage = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    TaxAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    TotalWithTax = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    Status = table.Column<int>(type: "int", nullable: false),
-                    PaidAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    RemainingAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    Description = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    DailyRestrictionId = table.Column<int>(type: "int", nullable: true),
-                    MaterialIssuePermissionId = table.Column<int>(type: "int", nullable: true),
-                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: false),
-                    CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_SalesInvoices", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_SalesInvoices_AccountTree_RevenueTypeId",
-                        column: x => x.RevenueTypeId,
-                        principalSchema: "Accounting",
-                        principalTable: "AccountTree",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_SalesInvoices_AspNetUsers_CreatedById",
-                        column: x => x.CreatedById,
-                        principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_SalesInvoices_AspNetUsers_UpdatedById",
-                        column: x => x.UpdatedById,
-                        principalTable: "AspNetUsers",
-                        principalColumn: "Id");
-                    table.ForeignKey(
-                        name: "FK_SalesInvoices_Customers_CustomerId",
-                        column: x => x.CustomerId,
-                        principalSchema: "Sales",
-                        principalTable: "Customers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_SalesInvoices_DailyRestrictions_DailyRestrictionId",
-                        column: x => x.DailyRestrictionId,
-                        principalSchema: "Accounting",
-                        principalTable: "DailyRestrictions",
-                        principalColumn: "Id");
-                    table.ForeignKey(
-                        name: "FK_SalesInvoices_MaterialIssuePermissions_MaterialIssuePermissionId",
-                        column: x => x.MaterialIssuePermissionId,
-                        principalSchema: "Inventory",
-                        principalTable: "MaterialIssuePermissions",
-                        principalColumn: "Id");
-                    table.ForeignKey(
-                        name: "FK_SalesInvoices_SalesQuotations_QuotationId",
-                        column: x => x.QuotationId,
-                        principalSchema: "Sales",
-                        principalTable: "SalesQuotations",
-                        principalColumn: "Id");
-                    table.ForeignKey(
-                        name: "FK_SalesInvoices_Taxes_TaxId",
-                        column: x => x.TaxId,
-                        principalSchema: "Sales",
-                        principalTable: "Taxes",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.SetNull);
-                });
-
-            migrationBuilder.CreateTable(
                 name: "TreasuryOperations",
                 schema: "Accounting",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    Date = table.Column<DateOnly>(type: "date", nullable: false),
+                    Date = table.Column<DateTime>(type: "datetime2", nullable: true),
                     DocumentNumber = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: false),
                     Description = table.Column<string>(type: "nvarchar(550)", maxLength: 550, nullable: true),
                     ReceivedFrom = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
@@ -2550,18 +2311,18 @@ namespace mogaERP.Infrastructure.Migrations
 
             migrationBuilder.CreateTable(
                 name: "TicketMessages",
+                schema: "CRM",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
                     TicketId = table.Column<int>(type: "int", nullable: false),
-                    SenderId = table.Column<int>(type: "int", nullable: true),
-                    SenderId1 = table.Column<string>(type: "nvarchar(450)", nullable: true),
-                    Message = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    SenderId = table.Column<string>(type: "nvarchar(450)", nullable: true),
+                    Message = table.Column<string>(type: "nvarchar(4000)", maxLength: 4000, nullable: false),
                     SentAt = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    IsFromCustomer = table.Column<bool>(type: "bit", nullable: false),
+                    IsFromCustomer = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
@@ -2573,13 +2334,13 @@ namespace mogaERP.Infrastructure.Migrations
                         name: "FK_TicketMessages_AspNetUsers_CreatedById",
                         column: x => x.CreatedById,
                         principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_TicketMessages_AspNetUsers_SenderId1",
-                        column: x => x.SenderId1,
-                        principalTable: "AspNetUsers",
                         principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_TicketMessages_AspNetUsers_SenderId",
+                        column: x => x.SenderId,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.SetNull);
                     table.ForeignKey(
                         name: "FK_TicketMessages_AspNetUsers_UpdatedById",
                         column: x => x.UpdatedById,
@@ -2608,7 +2369,7 @@ namespace mogaERP.Infrastructure.Migrations
                     LossPercentage = table.Column<decimal>(type: "decimal(18,2)", nullable: true),
                     Notes = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
@@ -2620,8 +2381,7 @@ namespace mogaERP.Infrastructure.Migrations
                         name: "FK_BillOfMaterials_AspNetUsers_CreatedById",
                         column: x => x.CreatedById,
                         principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_BillOfMaterials_AspNetUsers_UpdatedById",
                         column: x => x.UpdatedById,
@@ -2659,15 +2419,21 @@ namespace mogaERP.Infrastructure.Migrations
                         .Annotation("SqlServer:Identity", "1, 1"),
                     OrderNumber = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     ProductId = table.Column<int>(type: "int", nullable: false),
-                    Quantity = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    RequiredQuantity = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    ProducedQuantity = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
                     PlannedStartDate = table.Column<DateTime>(type: "datetime2", nullable: true),
                     PlannedEndDate = table.Column<DateTime>(type: "datetime2", nullable: true),
                     ActualStartDate = table.Column<DateTime>(type: "datetime2", nullable: true),
                     ActualEndDate = table.Column<DateTime>(type: "datetime2", nullable: true),
                     IsUrgent = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
-                    OrderStatus = table.Column<int>(type: "int", nullable: false),
+                    OrderStatus = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    CurrentOperationName = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    EfficiencyPercentage = table.Column<decimal>(type: "decimal(18,2)", nullable: true),
+                    OperatingExpenses = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    LaborCost = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    DailyRestrictionId = table.Column<int>(type: "int", nullable: true),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
@@ -2679,15 +2445,58 @@ namespace mogaERP.Infrastructure.Migrations
                         name: "FK_ManufacturingOrders_AspNetUsers_CreatedById",
                         column: x => x.CreatedById,
                         principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_ManufacturingOrders_AspNetUsers_UpdatedById",
                         column: x => x.UpdatedById,
                         principalTable: "AspNetUsers",
                         principalColumn: "Id");
                     table.ForeignKey(
+                        name: "FK_ManufacturingOrders_DailyRestrictions_DailyRestrictionId",
+                        column: x => x.DailyRestrictionId,
+                        principalSchema: "Accounting",
+                        principalTable: "DailyRestrictions",
+                        principalColumn: "Id");
+                    table.ForeignKey(
                         name: "FK_ManufacturingOrders_Products_ProductId",
+                        column: x => x.ProductId,
+                        principalSchema: "Manufacturing",
+                        principalTable: "Products",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "ProductionOperationTemplate",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    ProductId = table.Column<int>(type: "int", nullable: false),
+                    OperationName = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Sequence = table.Column<int>(type: "int", nullable: false),
+                    ExpectedHours = table.Column<double>(type: "float", nullable: true),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
+                    CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ProductionOperationTemplate", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_ProductionOperationTemplate_AspNetUsers_CreatedById",
+                        column: x => x.CreatedById,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_ProductionOperationTemplate_AspNetUsers_UpdatedById",
+                        column: x => x.UpdatedById,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_ProductionOperationTemplate_Products_ProductId",
                         column: x => x.ProductId,
                         principalSchema: "Manufacturing",
                         principalTable: "Products",
@@ -2707,6 +2516,7 @@ namespace mogaERP.Infrastructure.Migrations
                     Month = table.Column<int>(type: "int", nullable: false),
                     Year = table.Column<int>(type: "int", nullable: false),
                     VisaCode = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
+                    FullName = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     ShiftHours = table.Column<decimal>(type: "decimal(10,2)", nullable: true),
                     DaysNumbers = table.Column<decimal>(type: "decimal(10,2)", nullable: true),
                     RequiredHours = table.Column<decimal>(type: "decimal(10,2)", nullable: true),
@@ -2719,7 +2529,7 @@ namespace mogaERP.Infrastructure.Migrations
                     Status = table.Column<int>(type: "int", nullable: false),
                     NetDays = table.Column<decimal>(type: "decimal(10,2)", nullable: true),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
@@ -2731,8 +2541,7 @@ namespace mogaERP.Infrastructure.Migrations
                         name: "FK_Attendance_AspNetUsers_CreatedById",
                         column: x => x.CreatedById,
                         principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_Attendance_AspNetUsers_UpdatedById",
                         column: x => x.UpdatedById,
@@ -2775,7 +2584,7 @@ namespace mogaERP.Infrastructure.Migrations
                     Date = table.Column<DateTime>(type: "datetime2", nullable: true),
                     StaffId = table.Column<int>(type: "int", nullable: false),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
@@ -2787,8 +2596,7 @@ namespace mogaERP.Infrastructure.Migrations
                         name: "FK_AttendanceSalaries_AspNetUsers_CreatedById",
                         column: x => x.CreatedById,
                         principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_AttendanceSalaries_AspNetUsers_UpdatedById",
                         column: x => x.UpdatedById,
@@ -2825,7 +2633,7 @@ namespace mogaERP.Infrastructure.Migrations
                     DurationInSeconds = table.Column<int>(type: "int", nullable: false),
                     Notes = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
@@ -2843,8 +2651,7 @@ namespace mogaERP.Infrastructure.Migrations
                         name: "FK_CallActivities_AspNetUsers_CreatedById",
                         column: x => x.CreatedById,
                         principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_CallActivities_AspNetUsers_UpdatedById",
                         column: x => x.UpdatedById,
@@ -2878,9 +2685,9 @@ namespace mogaERP.Infrastructure.Migrations
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
                     CustomerId = table.Column<int>(type: "int", nullable: false),
-                    FirstContractDate = table.Column<DateOnly>(type: "date", nullable: false),
-                    ContractFrom = table.Column<DateOnly>(type: "date", nullable: false),
-                    ContractTo = table.Column<DateOnly>(type: "date", nullable: false),
+                    FirstContractDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    ContractFrom = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    ContractTo = table.Column<DateTime>(type: "datetime2", nullable: true),
                     ManagementFees = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
                     AdsBudget = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
                     ContractValue = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
@@ -2888,7 +2695,7 @@ namespace mogaERP.Infrastructure.Migrations
                     ResponsibleId = table.Column<int>(type: "int", nullable: true),
                     SocialLinks = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
@@ -2900,8 +2707,7 @@ namespace mogaERP.Infrastructure.Migrations
                         name: "FK_ClientContracts_AspNetUsers_CreatedById",
                         column: x => x.CreatedById,
                         principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_ClientContracts_AspNetUsers_UpdatedById",
                         column: x => x.UpdatedById,
@@ -2977,8 +2783,10 @@ namespace mogaERP.Infrastructure.Migrations
                     LeadsId = table.Column<int>(type: "int", nullable: true),
                     FollowUpDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     NextAction = table.Column<string>(type: "nvarchar(300)", maxLength: 300, nullable: true),
+                    CustomerName = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    CustomerPhone = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
@@ -2996,8 +2804,7 @@ namespace mogaERP.Infrastructure.Migrations
                         name: "FK_FollowUpActivities_AspNetUsers_CreatedById",
                         column: x => x.CreatedById,
                         principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_FollowUpActivities_AspNetUsers_UpdatedById",
                         column: x => x.UpdatedById,
@@ -3043,7 +2850,7 @@ namespace mogaERP.Infrastructure.Migrations
                     LeadsId = table.Column<int>(type: "int", nullable: true),
                     Location = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
@@ -3061,8 +2868,7 @@ namespace mogaERP.Infrastructure.Migrations
                         name: "FK_MeetingActivities_AspNetUsers_CreatedById",
                         column: x => x.CreatedById,
                         principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_MeetingActivities_AspNetUsers_UpdatedById",
                         column: x => x.UpdatedById,
@@ -3099,11 +2905,12 @@ namespace mogaERP.Infrastructure.Migrations
                     PunishmentType = table.Column<int>(type: "int", maxLength: 50, nullable: false),
                     DeductionReason = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
                     DeductionAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: true),
-                    PunishmentDate = table.Column<DateOnly>(type: "date", nullable: false),
+                    PunishmentDate = table.Column<DateTime>(type: "datetime2", nullable: true),
                     WorkflowStatusId = table.Column<int>(type: "int", nullable: true),
                     Notes = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
+                    StaffId1 = table.Column<int>(type: "int", nullable: true),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
@@ -3115,8 +2922,7 @@ namespace mogaERP.Infrastructure.Migrations
                         name: "FK_Punishments_AspNetUsers_CreatedById",
                         column: x => x.CreatedById,
                         principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_Punishments_AspNetUsers_UpdatedById",
                         column: x => x.UpdatedById,
@@ -3129,6 +2935,12 @@ namespace mogaERP.Infrastructure.Migrations
                         principalTable: "Staff",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_Punishments_Staff_StaffId1",
+                        column: x => x.StaffId1,
+                        principalSchema: "HR",
+                        principalTable: "Staff",
+                        principalColumn: "Id");
                 });
 
             migrationBuilder.CreateTable(
@@ -3141,7 +2953,7 @@ namespace mogaERP.Infrastructure.Migrations
                     FileUrl = table.Column<string>(type: "nvarchar(1000)", maxLength: 1000, nullable: false),
                     StaffId = table.Column<int>(type: "int", nullable: false),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
@@ -3153,8 +2965,7 @@ namespace mogaERP.Infrastructure.Migrations
                         name: "FK_StaffAttachments_AspNetUsers_CreatedById",
                         column: x => x.CreatedById,
                         principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_StaffAttachments_AspNetUsers_UpdatedById",
                         column: x => x.UpdatedById,
@@ -3234,290 +3045,40 @@ namespace mogaERP.Infrastructure.Migrations
                         .Annotation("SqlServer:Identity", "1, 1"),
                     StaffId = table.Column<int>(type: "int", nullable: false),
                     Type = table.Column<int>(type: "int", nullable: true),
-                    FromDate = table.Column<DateOnly>(type: "date", nullable: false),
-                    ToDate = table.Column<DateOnly>(type: "date", nullable: false),
-                    LastDayWork = table.Column<DateOnly>(type: "date", nullable: false),
+                    FromDate = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    ToDate = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    LastDayWork = table.Column<DateTime>(type: "datetime2", nullable: false),
                     Period = table.Column<int>(type: "int", nullable: true),
                     VacationMonth = table.Column<int>(type: "int", nullable: true),
                     WorkflowStatusId = table.Column<int>(type: "int", nullable: true),
-                    RequestDate = table.Column<DateOnly>(type: "date", nullable: true),
+                    RequestDate = table.Column<DateTime>(type: "datetime2", nullable: true),
                     LastJoinDate = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    Notes = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    CreatedDate = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    ModifiedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    ModifiedDate = table.Column<DateTime>(type: "datetime2", nullable: true)
+                    Notes = table.Column<string>(type: "nvarchar(1000)", maxLength: 1000, nullable: true),
+                    Id = table.Column<int>(type: "int", nullable: false),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
+                    CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Vacations", x => x.VacationId);
                     table.ForeignKey(
+                        name: "FK_Vacations_AspNetUsers_CreatedById",
+                        column: x => x.CreatedById,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_Vacations_AspNetUsers_UpdatedById",
+                        column: x => x.UpdatedById,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id");
+                    table.ForeignKey(
                         name: "FK_Vacations_Staff_StaffId",
                         column: x => x.StaffId,
                         principalSchema: "HR",
                         principalTable: "Staff",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "MaterialIssueBatches",
-                schema: "Inventory",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    MaterialIssueItemId = table.Column<int>(type: "int", nullable: false),
-                    ItemBatchId = table.Column<int>(type: "int", nullable: false),
-                    Quantity = table.Column<decimal>(type: "decimal(18,4)", precision: 18, scale: 4, nullable: false),
-                    UnitCost = table.Column<decimal>(type: "decimal(18,4)", precision: 18, scale: 4, nullable: false),
-                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: false),
-                    CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_MaterialIssueBatches", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_MaterialIssueBatches_AspNetUsers_CreatedById",
-                        column: x => x.CreatedById,
-                        principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_MaterialIssueBatches_AspNetUsers_UpdatedById",
-                        column: x => x.UpdatedById,
-                        principalTable: "AspNetUsers",
-                        principalColumn: "Id");
-                    table.ForeignKey(
-                        name: "FK_MaterialIssueBatches_ItemBatches_ItemBatchId",
-                        column: x => x.ItemBatchId,
-                        principalSchema: "Inventory",
-                        principalTable: "ItemBatches",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_MaterialIssueBatches_MaterialIssueItems_MaterialIssueItemId",
-                        column: x => x.MaterialIssueItemId,
-                        principalTable: "MaterialIssueItems",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "InvoicePayment",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    InvoiceId = table.Column<int>(type: "int", nullable: false),
-                    Amount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    PaymentDate = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    PaymentType = table.Column<int>(type: "int", nullable: false),
-                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: false),
-                    CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_InvoicePayment", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_InvoicePayment_AspNetUsers_CreatedById",
-                        column: x => x.CreatedById,
-                        principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_InvoicePayment_AspNetUsers_UpdatedById",
-                        column: x => x.UpdatedById,
-                        principalTable: "AspNetUsers",
-                        principalColumn: "Id");
-                    table.ForeignKey(
-                        name: "FK_InvoicePayment_SalesInvoices_InvoiceId",
-                        column: x => x.InvoiceId,
-                        principalSchema: "Sales",
-                        principalTable: "SalesInvoices",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "SalesInvoiceItems",
-                schema: "Sales",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    InvoiceId = table.Column<int>(type: "int", nullable: false),
-                    ItemId = table.Column<int>(type: "int", nullable: false),
-                    Quantity = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    UnitPrice = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    WithholdingTaxId = table.Column<int>(type: "int", nullable: true),
-                    LineTotal = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    ItemWithholdingTaxAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: false),
-                    CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_SalesInvoiceItems", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_SalesInvoiceItems_AspNetUsers_CreatedById",
-                        column: x => x.CreatedById,
-                        principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_SalesInvoiceItems_AspNetUsers_UpdatedById",
-                        column: x => x.UpdatedById,
-                        principalTable: "AspNetUsers",
-                        principalColumn: "Id");
-                    table.ForeignKey(
-                        name: "FK_SalesInvoiceItems_Items_ItemId",
-                        column: x => x.ItemId,
-                        principalSchema: "Inventory",
-                        principalTable: "Items",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_SalesInvoiceItems_SalesInvoices_InvoiceId",
-                        column: x => x.InvoiceId,
-                        principalSchema: "Sales",
-                        principalTable: "SalesInvoices",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_SalesInvoiceItems_Taxes_WithholdingTaxId",
-                        column: x => x.WithholdingTaxId,
-                        principalSchema: "Sales",
-                        principalTable: "Taxes",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "SalesReturns",
-                schema: "Sales",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    ReturnNumber = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
-                    Date = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    CustomerId = table.Column<int>(type: "int", nullable: true),
-                    InvoiceId = table.Column<int>(type: "int", nullable: true),
-                    TotalAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    Description = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
-                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: false),
-                    CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_SalesReturns", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_SalesReturns_AspNetUsers_CreatedById",
-                        column: x => x.CreatedById,
-                        principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_SalesReturns_AspNetUsers_UpdatedById",
-                        column: x => x.UpdatedById,
-                        principalTable: "AspNetUsers",
-                        principalColumn: "Id");
-                    table.ForeignKey(
-                        name: "FK_SalesReturns_Customers_CustomerId",
-                        column: x => x.CustomerId,
-                        principalSchema: "Sales",
-                        principalTable: "Customers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_SalesReturns_SalesInvoices_InvoiceId",
-                        column: x => x.InvoiceId,
-                        principalSchema: "Sales",
-                        principalTable: "SalesInvoices",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "SupplyReceipts",
-                schema: "Accounting",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    TreasuryId = table.Column<int>(type: "int", nullable: false),
-                    Date = table.Column<DateOnly>(type: "date", nullable: false),
-                    ReceivedFrom = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
-                    Amount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    Description = table.Column<string>(type: "nvarchar(750)", maxLength: 750, nullable: true),
-                    CostCenterId = table.Column<int>(type: "int", nullable: true),
-                    AccountId = table.Column<int>(type: "int", nullable: true),
-                    DailyRestrictionId = table.Column<int>(type: "int", nullable: true),
-                    InvoiceId = table.Column<int>(type: "int", nullable: true),
-                    HasInvoice = table.Column<bool>(type: "bit", nullable: false),
-                    PaymentType = table.Column<int>(type: "int", nullable: false),
-                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: false),
-                    CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_SupplyReceipts", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_SupplyReceipts_AccountTree_AccountId",
-                        column: x => x.AccountId,
-                        principalSchema: "Accounting",
-                        principalTable: "AccountTree",
-                        principalColumn: "Id");
-                    table.ForeignKey(
-                        name: "FK_SupplyReceipts_AspNetUsers_CreatedById",
-                        column: x => x.CreatedById,
-                        principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_SupplyReceipts_AspNetUsers_UpdatedById",
-                        column: x => x.UpdatedById,
-                        principalTable: "AspNetUsers",
-                        principalColumn: "Id");
-                    table.ForeignKey(
-                        name: "FK_SupplyReceipts_CostCenterTree_CostCenterId",
-                        column: x => x.CostCenterId,
-                        principalSchema: "Accounting",
-                        principalTable: "CostCenterTree",
-                        principalColumn: "Id");
-                    table.ForeignKey(
-                        name: "FK_SupplyReceipts_DailyRestrictions_DailyRestrictionId",
-                        column: x => x.DailyRestrictionId,
-                        principalSchema: "Accounting",
-                        principalTable: "DailyRestrictions",
-                        principalColumn: "Id");
-                    table.ForeignKey(
-                        name: "FK_SupplyReceipts_SalesInvoices_InvoiceId",
-                        column: x => x.InvoiceId,
-                        principalSchema: "Sales",
-                        principalTable: "SalesInvoices",
-                        principalColumn: "Id");
-                    table.ForeignKey(
-                        name: "FK_SupplyReceipts_Treasuries_TreasuryId",
-                        column: x => x.TreasuryId,
-                        principalSchema: "Accounting",
-                        principalTable: "Treasuries",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                 });
@@ -3536,7 +3097,7 @@ namespace mogaERP.Infrastructure.Migrations
                     LossPercentage = table.Column<decimal>(type: "decimal(5,2)", nullable: true),
                     Notes = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
@@ -3548,8 +3109,7 @@ namespace mogaERP.Infrastructure.Migrations
                         name: "FK_ManufacturingOrderItems_AspNetUsers_CreatedById",
                         column: x => x.CreatedById,
                         principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_ManufacturingOrderItems_AspNetUsers_UpdatedById",
                         column: x => x.UpdatedById,
@@ -3579,6 +3139,55 @@ namespace mogaERP.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "ManufacturingOrderOperations",
+                schema: "Manufacturing",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    ManufacturingOrderId = table.Column<int>(type: "int", nullable: false),
+                    OperationId = table.Column<int>(type: "int", nullable: false),
+                    OperationName = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
+                    Sequence = table.Column<int>(type: "int", nullable: false),
+                    ExpectedHours = table.Column<decimal>(type: "decimal(8,2)", nullable: true),
+                    Status = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    StartedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    EndedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
+                    CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ManufacturingOrderOperations", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_ManufacturingOrderOperations_AspNetUsers_CreatedById",
+                        column: x => x.CreatedById,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_ManufacturingOrderOperations_AspNetUsers_UpdatedById",
+                        column: x => x.UpdatedById,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_ManufacturingOrderOperations_ManufacturingOrders_ManufacturingOrderId",
+                        column: x => x.ManufacturingOrderId,
+                        principalSchema: "Manufacturing",
+                        principalTable: "ManufacturingOrders",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_ManufacturingOrderOperations_ProductionOperationTemplate_OperationId",
+                        column: x => x.OperationId,
+                        principalTable: "ProductionOperationTemplate",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "Campaigns",
                 schema: "CRM",
                 columns: table => new
@@ -3588,15 +3197,15 @@ namespace mogaERP.Infrastructure.Migrations
                     ClientCampaignId = table.Column<int>(type: "int", nullable: false),
                     Name = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: false),
                     Type = table.Column<int>(type: "int", nullable: false),
-                    StartDate = table.Column<DateOnly>(type: "date", nullable: false),
-                    EndDate = table.Column<DateOnly>(type: "date", nullable: true),
+                    StartDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    EndDate = table.Column<DateTime>(type: "datetime2", nullable: true),
                     DailyCost = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
                     CampaignBudgetBeforeTax = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
                     CampaignBudgetAfterTax = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
                     SpentAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
                     PaidAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
@@ -3608,8 +3217,7 @@ namespace mogaERP.Infrastructure.Migrations
                         name: "FK_Campaigns_AspNetUsers_CreatedById",
                         column: x => x.CreatedById,
                         principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_Campaigns_AspNetUsers_UpdatedById",
                         column: x => x.UpdatedById,
@@ -3636,7 +3244,7 @@ namespace mogaERP.Infrastructure.Migrations
                     Size = table.Column<long>(type: "bigint", nullable: false),
                     ContentType = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
@@ -3648,8 +3256,7 @@ namespace mogaERP.Infrastructure.Migrations
                         name: "FK_ContractAttachment_AspNetUsers_CreatedById",
                         column: x => x.CreatedById,
                         principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_ContractAttachment_AspNetUsers_UpdatedById",
                         column: x => x.UpdatedById,
@@ -3692,56 +3299,133 @@ namespace mogaERP.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "ReturnItems",
-                schema: "Sales",
+                name: "ItemBatches",
+                schema: "Inventory",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    ReturnId = table.Column<int>(type: "int", nullable: false),
                     ItemId = table.Column<int>(type: "int", nullable: false),
-                    Quantity = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    UnitPrice = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    TotalPrice = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    TaxAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    WithholdingTaxAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    TotalWithTax = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    TaxPercentage = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    WithholdingTaxPercentage = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    BatchNumber = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    ProductionDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    ExpiryDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    StoreId = table.Column<int>(type: "int", nullable: false),
+                    Quantity = table.Column<decimal>(type: "decimal(18,4)", precision: 18, scale: 4, nullable: false),
+                    RemainingQuantity = table.Column<decimal>(type: "decimal(18,4)", precision: 18, scale: 4, nullable: false),
+                    UnitCost = table.Column<decimal>(type: "decimal(18,4)", precision: 18, scale: 4, nullable: false),
+                    IsOpeningBalance = table.Column<bool>(type: "bit", nullable: false),
+                    ReceiptPermissionId = table.Column<int>(type: "int", nullable: true),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_ReturnItems", x => x.Id);
+                    table.PrimaryKey("PK_ItemBatches", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_ReturnItems_AspNetUsers_CreatedById",
+                        name: "FK_ItemBatches_AspNetUsers_CreatedById",
                         column: x => x.CreatedById,
                         principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        principalColumn: "Id");
                     table.ForeignKey(
-                        name: "FK_ReturnItems_AspNetUsers_UpdatedById",
+                        name: "FK_ItemBatches_AspNetUsers_UpdatedById",
                         column: x => x.UpdatedById,
                         principalTable: "AspNetUsers",
                         principalColumn: "Id");
                     table.ForeignKey(
-                        name: "FK_ReturnItems_Items_ItemId",
+                        name: "FK_ItemBatches_Items_ItemId",
                         column: x => x.ItemId,
                         principalSchema: "Inventory",
                         principalTable: "Items",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
-                        name: "FK_ReturnItems_SalesReturns_ReturnId",
-                        column: x => x.ReturnId,
-                        principalSchema: "Sales",
-                        principalTable: "SalesReturns",
+                        name: "FK_ItemBatches_Stores_StoreId",
+                        column: x => x.StoreId,
+                        principalSchema: "Inventory",
+                        principalTable: "Stores",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "MaterialIssueBatches",
+                schema: "Inventory",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    MaterialIssueItemId = table.Column<int>(type: "int", nullable: false),
+                    ItemBatchId = table.Column<int>(type: "int", nullable: false),
+                    BatchNumber = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Quantity = table.Column<decimal>(type: "decimal(18,4)", precision: 18, scale: 4, nullable: false),
+                    UnitCost = table.Column<decimal>(type: "decimal(18,4)", precision: 18, scale: 4, nullable: false),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
+                    CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_MaterialIssueBatches", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_MaterialIssueBatches_AspNetUsers_CreatedById",
+                        column: x => x.CreatedById,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_MaterialIssueBatches_AspNetUsers_UpdatedById",
+                        column: x => x.UpdatedById,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_MaterialIssueBatches_ItemBatches_ItemBatchId",
+                        column: x => x.ItemBatchId,
+                        principalSchema: "Inventory",
+                        principalTable: "ItemBatches",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_MaterialIssueBatches_MaterialIssueItems_MaterialIssueItemId",
+                        column: x => x.MaterialIssueItemId,
+                        principalSchema: "Inventory",
+                        principalTable: "MaterialIssueItems",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "PaymentTerms",
+                schema: "Sales",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    QuotationId = table.Column<int>(type: "int", nullable: false),
+                    Percentage = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    Condition = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
+                    CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_PaymentTerms", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_PaymentTerms_AspNetUsers_CreatedById",
+                        column: x => x.CreatedById,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_PaymentTerms_AspNetUsers_UpdatedById",
+                        column: x => x.UpdatedById,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id");
                 });
 
             migrationBuilder.CreateTable(
@@ -3777,13 +3461,13 @@ namespace mogaERP.Infrastructure.Migrations
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
                     QuotationNumber = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
-                    QuotationDate = table.Column<DateOnly>(type: "date", nullable: false),
+                    QuotationDate = table.Column<DateTime>(type: "datetime2", nullable: true),
                     SupplierId = table.Column<int>(type: "int", nullable: false),
                     Notes = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
                     Status = table.Column<int>(type: "int", nullable: false),
                     PurchaseRequestId = table.Column<int>(type: "int", nullable: false),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
@@ -3795,8 +3479,7 @@ namespace mogaERP.Infrastructure.Migrations
                         name: "FK_PriceQuotations_AspNetUsers_CreatedById",
                         column: x => x.CreatedById,
                         principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_PriceQuotations_AspNetUsers_UpdatedById",
                         column: x => x.UpdatedById,
@@ -3819,15 +3502,15 @@ namespace mogaERP.Infrastructure.Migrations
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
                     RequestNumber = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    RequestDate = table.Column<DateOnly>(type: "date", nullable: false),
-                    DueDate = table.Column<DateOnly>(type: "date", nullable: true),
+                    RequestDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    DueDate = table.Column<DateTime>(type: "datetime2", nullable: true),
                     Purpose = table.Column<string>(type: "nvarchar(350)", maxLength: 350, nullable: false),
                     Status = table.Column<int>(type: "int", nullable: false),
                     Notes = table.Column<string>(type: "nvarchar(750)", maxLength: 750, nullable: false),
                     StoreId = table.Column<int>(type: "int", nullable: false),
                     AwardedQuotationId = table.Column<int>(type: "int", nullable: true),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
@@ -3839,8 +3522,7 @@ namespace mogaERP.Infrastructure.Migrations
                         name: "FK_PurchaseRequests_AspNetUsers_CreatedById",
                         column: x => x.CreatedById,
                         principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_PurchaseRequests_AspNetUsers_UpdatedById",
                         column: x => x.UpdatedById,
@@ -3871,14 +3553,14 @@ namespace mogaERP.Infrastructure.Migrations
                         .Annotation("SqlServer:Identity", "1, 1"),
                     OrderNumber = table.Column<string>(type: "nvarchar(60)", maxLength: 60, nullable: false),
                     ReferenceNumber = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
-                    OrderDate = table.Column<DateOnly>(type: "date", nullable: false),
+                    OrderDate = table.Column<DateTime>(type: "datetime2", nullable: true),
                     SupplierId = table.Column<int>(type: "int", nullable: false),
                     Description = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
                     Status = table.Column<int>(type: "int", nullable: false),
                     PurchaseRequestId = table.Column<int>(type: "int", nullable: true),
                     HasReceiptPermission = table.Column<bool>(type: "bit", nullable: false),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
@@ -3890,8 +3572,7 @@ namespace mogaERP.Infrastructure.Migrations
                         name: "FK_PurchaseOrders_AspNetUsers_CreatedById",
                         column: x => x.CreatedById,
                         principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_PurchaseOrders_AspNetUsers_UpdatedById",
                         column: x => x.UpdatedById,
@@ -3984,20 +3665,21 @@ namespace mogaERP.Infrastructure.Migrations
                         .Annotation("SqlServer:Identity", "1, 1"),
                     PermissionNumber = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
                     DocumentNumber = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
-                    PermissionDate = table.Column<DateOnly>(type: "date", nullable: false),
+                    PermissionDate = table.Column<DateTime>(type: "datetime2", nullable: true),
                     StoreId = table.Column<int>(type: "int", nullable: false),
                     TargetId = table.Column<int>(type: "int", nullable: true),
                     Type = table.Column<int>(type: "int", nullable: false),
                     PurchaseOrderId = table.Column<int>(type: "int", nullable: true),
+                    ManufacturingOrderId = table.Column<int>(type: "int", nullable: true),
                     Notes = table.Column<string>(type: "nvarchar(750)", maxLength: 750, nullable: true),
                     SupplierId = table.Column<int>(type: "int", nullable: true),
                     DailyRestrictionId = table.Column<int>(type: "int", nullable: true),
                     IsPaid = table.Column<bool>(type: "bit", nullable: false),
                     TotalAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    PaidAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    RemainingAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    PaidAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: false, defaultValue: 0m),
+                    RemainingAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: false, defaultValue: 0m),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
@@ -4009,8 +3691,7 @@ namespace mogaERP.Infrastructure.Migrations
                         name: "FK_ReceiptPermissions_AspNetUsers_CreatedById",
                         column: x => x.CreatedById,
                         principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_ReceiptPermissions_AspNetUsers_UpdatedById",
                         column: x => x.UpdatedById,
@@ -4044,7 +3725,8 @@ namespace mogaERP.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "ReceiptPayment",
+                name: "ReceiptPayments",
+                schema: "Inventory",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -4052,29 +3734,29 @@ namespace mogaERP.Infrastructure.Migrations
                     ReceiptPermissionId = table.Column<int>(type: "int", nullable: false),
                     Amount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
                     PaymentDate = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    PaymentType = table.Column<int>(type: "int", nullable: false),
+                    PaymentType = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    DocumentNumber = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_ReceiptPayment", x => x.Id);
+                    table.PrimaryKey("PK_ReceiptPayments", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_ReceiptPayment_AspNetUsers_CreatedById",
+                        name: "FK_ReceiptPayments_AspNetUsers_CreatedById",
                         column: x => x.CreatedById,
                         principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        principalColumn: "Id");
                     table.ForeignKey(
-                        name: "FK_ReceiptPayment_AspNetUsers_UpdatedById",
+                        name: "FK_ReceiptPayments_AspNetUsers_UpdatedById",
                         column: x => x.UpdatedById,
                         principalTable: "AspNetUsers",
                         principalColumn: "Id");
                     table.ForeignKey(
-                        name: "FK_ReceiptPayment_ReceiptPermissions_ReceiptPermissionId",
+                        name: "FK_ReceiptPayments_ReceiptPermissions_ReceiptPermissionId",
                         column: x => x.ReceiptPermissionId,
                         principalSchema: "Inventory",
                         principalTable: "ReceiptPermissions",
@@ -4094,9 +3776,9 @@ namespace mogaERP.Infrastructure.Migrations
                     UnitPrice = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
                     TotalPrice = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
                     BatchNumber = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    ProductionDate = table.Column<DateOnly>(type: "date", nullable: true),
-                    ExpiryDate = table.Column<DateOnly>(type: "date", nullable: true),
-                    ReceiptPermissionId = table.Column<int>(type: "int", nullable: true)
+                    ProductionDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    ExpiryDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    ReceiptPermissionId = table.Column<int>(type: "int", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -4113,7 +3795,454 @@ namespace mogaERP.Infrastructure.Migrations
                         column: x => x.ReceiptPermissionId,
                         principalSchema: "Inventory",
                         principalTable: "ReceiptPermissions",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "QuotationItems",
+                schema: "Sales",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    QuotationId = table.Column<int>(type: "int", nullable: false),
+                    ItemId = table.Column<int>(type: "int", nullable: false),
+                    Quantity = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    UnitPrice = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
+                    CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_QuotationItems", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_QuotationItems_AspNetUsers_CreatedById",
+                        column: x => x.CreatedById,
+                        principalTable: "AspNetUsers",
                         principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_QuotationItems_AspNetUsers_UpdatedById",
+                        column: x => x.UpdatedById,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_QuotationItems_Items_ItemId",
+                        column: x => x.ItemId,
+                        principalSchema: "Inventory",
+                        principalTable: "Items",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "ReturnItems",
+                schema: "Sales",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    ReturnId = table.Column<int>(type: "int", nullable: false),
+                    ItemId = table.Column<int>(type: "int", nullable: false),
+                    Quantity = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    UnitPrice = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    TotalPrice = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    TaxAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    WithholdingTaxAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    WithholdingTaxId = table.Column<int>(type: "int", nullable: true),
+                    TotalWithTax = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    TaxPercentage = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    WithholdingTaxPercentage = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
+                    CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ReturnItems", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_ReturnItems_AspNetUsers_CreatedById",
+                        column: x => x.CreatedById,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_ReturnItems_AspNetUsers_UpdatedById",
+                        column: x => x.UpdatedById,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_ReturnItems_Items_ItemId",
+                        column: x => x.ItemId,
+                        principalSchema: "Inventory",
+                        principalTable: "Items",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_ReturnItems_Taxes_WithholdingTaxId",
+                        column: x => x.WithholdingTaxId,
+                        principalSchema: "Sales",
+                        principalTable: "Taxes",
+                        principalColumn: "Id");
+                });
+
+            migrationBuilder.CreateTable(
+                name: "SalesInvoiceItems",
+                schema: "Sales",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    InvoiceId = table.Column<int>(type: "int", nullable: false),
+                    ItemId = table.Column<int>(type: "int", nullable: false),
+                    Quantity = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    UnitPrice = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    WithholdingTaxId = table.Column<int>(type: "int", nullable: true),
+                    LineTotal = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    ItemWithholdingTaxAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
+                    CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_SalesInvoiceItems", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_SalesInvoiceItems_AspNetUsers_CreatedById",
+                        column: x => x.CreatedById,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_SalesInvoiceItems_AspNetUsers_UpdatedById",
+                        column: x => x.UpdatedById,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_SalesInvoiceItems_Items_ItemId",
+                        column: x => x.ItemId,
+                        principalSchema: "Inventory",
+                        principalTable: "Items",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_SalesInvoiceItems_Taxes_WithholdingTaxId",
+                        column: x => x.WithholdingTaxId,
+                        principalSchema: "Sales",
+                        principalTable: "Taxes",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "SalesInvoicePayments",
+                schema: "Sales",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    InvoiceId = table.Column<int>(type: "int", nullable: false),
+                    Amount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    PaymentDate = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    PaymentType = table.Column<int>(type: "int", nullable: false),
+                    DocumentNumber = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
+                    CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_SalesInvoicePayments", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_SalesInvoicePayments_AspNetUsers_CreatedById",
+                        column: x => x.CreatedById,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_SalesInvoicePayments_AspNetUsers_UpdatedById",
+                        column: x => x.UpdatedById,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id");
+                });
+
+            migrationBuilder.CreateTable(
+                name: "SalesInvoices",
+                schema: "Sales",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    InvoiceNumber = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    Date = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    QuotationId = table.Column<int>(type: "int", nullable: true),
+                    CustomerId = table.Column<int>(type: "int", nullable: false),
+                    RevenueTypeId = table.Column<int>(type: "int", nullable: false),
+                    TaxId = table.Column<int>(type: "int", nullable: true),
+                    StoreId = table.Column<int>(type: "int", nullable: false),
+                    IsTaxIncluded = table.Column<bool>(type: "bit", nullable: false),
+                    Discount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    Total = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    Subtotal = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    TotalWithholdingTax = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    TaxPercentage = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    TaxAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    TotalWithTax = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    Status = table.Column<int>(type: "int", nullable: false),
+                    HasReturns = table.Column<bool>(type: "bit", nullable: false),
+                    ReturnId = table.Column<int>(type: "int", nullable: true),
+                    PaidAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    RemainingAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    Description = table.Column<string>(type: "nvarchar(1000)", maxLength: 1000, nullable: true),
+                    DailyRestrictionId = table.Column<int>(type: "int", nullable: true),
+                    MaterialIssuePermissionId = table.Column<int>(type: "int", nullable: true),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
+                    CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_SalesInvoices", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_SalesInvoices_AccountTree_RevenueTypeId",
+                        column: x => x.RevenueTypeId,
+                        principalSchema: "Accounting",
+                        principalTable: "AccountTree",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_SalesInvoices_AspNetUsers_CreatedById",
+                        column: x => x.CreatedById,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_SalesInvoices_AspNetUsers_UpdatedById",
+                        column: x => x.UpdatedById,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_SalesInvoices_Customers_CustomerId",
+                        column: x => x.CustomerId,
+                        principalSchema: "Sales",
+                        principalTable: "Customers",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_SalesInvoices_DailyRestrictions_DailyRestrictionId",
+                        column: x => x.DailyRestrictionId,
+                        principalSchema: "Accounting",
+                        principalTable: "DailyRestrictions",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.SetNull);
+                    table.ForeignKey(
+                        name: "FK_SalesInvoices_MaterialIssuePermissions_MaterialIssuePermissionId",
+                        column: x => x.MaterialIssuePermissionId,
+                        principalSchema: "Inventory",
+                        principalTable: "MaterialIssuePermissions",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.SetNull);
+                    table.ForeignKey(
+                        name: "FK_SalesInvoices_Taxes_TaxId",
+                        column: x => x.TaxId,
+                        principalSchema: "Sales",
+                        principalTable: "Taxes",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.SetNull);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "SalesQuotations",
+                schema: "Sales",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    QuotationNumber = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    Date = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CustomerId = table.Column<int>(type: "int", nullable: true),
+                    ValidityPeriod = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    IsTaxIncluded = table.Column<bool>(type: "bit", nullable: false),
+                    TaxId = table.Column<int>(type: "int", nullable: true),
+                    Description = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    InvoiceId = table.Column<int>(type: "int", nullable: true),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
+                    CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_SalesQuotations", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_SalesQuotations_AspNetUsers_CreatedById",
+                        column: x => x.CreatedById,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_SalesQuotations_AspNetUsers_UpdatedById",
+                        column: x => x.UpdatedById,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_SalesQuotations_Customers_CustomerId",
+                        column: x => x.CustomerId,
+                        principalSchema: "Sales",
+                        principalTable: "Customers",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_SalesQuotations_SalesInvoices_InvoiceId",
+                        column: x => x.InvoiceId,
+                        principalSchema: "Sales",
+                        principalTable: "SalesInvoices",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_SalesQuotations_Taxes_TaxId",
+                        column: x => x.TaxId,
+                        principalSchema: "Sales",
+                        principalTable: "Taxes",
+                        principalColumn: "Id");
+                });
+
+            migrationBuilder.CreateTable(
+                name: "SalesReturns",
+                schema: "Sales",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    ReturnNumber = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    Date = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CustomerId = table.Column<int>(type: "int", nullable: true),
+                    InvoiceId = table.Column<int>(type: "int", nullable: true),
+                    TotalAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    Description = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
+                    DailyRestrictionId = table.Column<int>(type: "int", nullable: true),
+                    ReceiptPermissionId = table.Column<int>(type: "int", nullable: true),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
+                    CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_SalesReturns", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_SalesReturns_AspNetUsers_CreatedById",
+                        column: x => x.CreatedById,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_SalesReturns_AspNetUsers_UpdatedById",
+                        column: x => x.UpdatedById,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_SalesReturns_Customers_CustomerId",
+                        column: x => x.CustomerId,
+                        principalSchema: "Sales",
+                        principalTable: "Customers",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_SalesReturns_DailyRestrictions_DailyRestrictionId",
+                        column: x => x.DailyRestrictionId,
+                        principalSchema: "Accounting",
+                        principalTable: "DailyRestrictions",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_SalesReturns_ReceiptPermissions_ReceiptPermissionId",
+                        column: x => x.ReceiptPermissionId,
+                        principalSchema: "Inventory",
+                        principalTable: "ReceiptPermissions",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_SalesReturns_SalesInvoices_InvoiceId",
+                        column: x => x.InvoiceId,
+                        principalSchema: "Sales",
+                        principalTable: "SalesInvoices",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "SupplyReceipts",
+                schema: "Accounting",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    SupplyReceiptNumber = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    TreasuryId = table.Column<int>(type: "int", nullable: false),
+                    Date = table.Column<DateTime>(type: "date", nullable: true),
+                    ReceivedFrom = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    Amount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    Description = table.Column<string>(type: "nvarchar(750)", maxLength: 750, nullable: true),
+                    CostCenterId = table.Column<int>(type: "int", nullable: true),
+                    AccountId = table.Column<int>(type: "int", nullable: true),
+                    DailyRestrictionId = table.Column<int>(type: "int", nullable: true),
+                    InvoiceId = table.Column<int>(type: "int", nullable: true),
+                    HasInvoice = table.Column<bool>(type: "bit", nullable: false),
+                    PaymentType = table.Column<int>(type: "int", nullable: false),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
+                    CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_SupplyReceipts", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_SupplyReceipts_AccountTree_AccountId",
+                        column: x => x.AccountId,
+                        principalSchema: "Accounting",
+                        principalTable: "AccountTree",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_SupplyReceipts_AspNetUsers_CreatedById",
+                        column: x => x.CreatedById,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_SupplyReceipts_AspNetUsers_UpdatedById",
+                        column: x => x.UpdatedById,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_SupplyReceipts_CostCenterTree_CostCenterId",
+                        column: x => x.CostCenterId,
+                        principalSchema: "Accounting",
+                        principalTable: "CostCenterTree",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_SupplyReceipts_DailyRestrictions_DailyRestrictionId",
+                        column: x => x.DailyRestrictionId,
+                        principalSchema: "Accounting",
+                        principalTable: "DailyRestrictions",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_SupplyReceipts_SalesInvoices_InvoiceId",
+                        column: x => x.InvoiceId,
+                        principalSchema: "Sales",
+                        principalTable: "SalesInvoices",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_SupplyReceipts_Treasuries_TreasuryId",
+                        column: x => x.TreasuryId,
+                        principalSchema: "Accounting",
+                        principalTable: "Treasuries",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.InsertData(
@@ -4663,12 +4792,14 @@ namespace mogaERP.Infrastructure.Migrations
                 column: "UpdatedById");
 
             migrationBuilder.CreateIndex(
-                name: "IX_DisbursementRequestItems_DisbursementRequestId",
+                name: "IX_DisbursementRequestItems_DisbursementRequestId_ItemId",
+                schema: "Inventory",
                 table: "DisbursementRequestItems",
-                column: "DisbursementRequestId");
+                columns: new[] { "DisbursementRequestId", "ItemId" });
 
             migrationBuilder.CreateIndex(
                 name: "IX_DisbursementRequestItems_ItemId",
+                schema: "Inventory",
                 table: "DisbursementRequestItems",
                 column: "ItemId");
 
@@ -4677,6 +4808,13 @@ namespace mogaERP.Infrastructure.Migrations
                 schema: "Inventory",
                 table: "DisbursementRequests",
                 column: "CreatedById");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_DisbursementRequests_Number",
+                schema: "Inventory",
+                table: "DisbursementRequests",
+                column: "Number",
+                unique: true);
 
             migrationBuilder.CreateIndex(
                 name: "IX_DisbursementRequests_UpdatedById",
@@ -4787,18 +4925,33 @@ namespace mogaERP.Infrastructure.Migrations
                 column: "UpdatedById");
 
             migrationBuilder.CreateIndex(
-                name: "IX_InvoicePayment_CreatedById",
-                table: "InvoicePayment",
+                name: "IX_ItemAverageCost_ItemId_Date",
+                schema: "Inventory",
+                table: "ItemAverageCosts",
+                columns: new[] { "ItemId", "AverageDate" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ItemAverageCosts_AverageDate",
+                schema: "Inventory",
+                table: "ItemAverageCosts",
+                column: "AverageDate");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ItemAverageCosts_CreatedById",
+                schema: "Inventory",
+                table: "ItemAverageCosts",
                 column: "CreatedById");
 
             migrationBuilder.CreateIndex(
-                name: "IX_InvoicePayment_InvoiceId",
-                table: "InvoicePayment",
-                column: "InvoiceId");
+                name: "IX_ItemAverageCosts_ItemId",
+                schema: "Inventory",
+                table: "ItemAverageCosts",
+                column: "ItemId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_InvoicePayment_UpdatedById",
-                table: "InvoicePayment",
+                name: "IX_ItemAverageCosts_UpdatedById",
+                schema: "Inventory",
+                table: "ItemAverageCosts",
                 column: "UpdatedById");
 
             migrationBuilder.CreateIndex(
@@ -4812,6 +4965,18 @@ namespace mogaERP.Infrastructure.Migrations
                 schema: "Inventory",
                 table: "ItemBatches",
                 column: "ItemId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ItemBatches_ReceiptPermissionId",
+                schema: "Inventory",
+                table: "ItemBatches",
+                column: "ReceiptPermissionId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ItemBatches_StoreId",
+                schema: "Inventory",
+                table: "ItemBatches",
+                column: "StoreId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_ItemBatches_UpdatedById",
@@ -4995,10 +5160,65 @@ namespace mogaERP.Infrastructure.Migrations
                 column: "UpdatedById");
 
             migrationBuilder.CreateIndex(
+                name: "IX_ManufacturingOrderOperations_CreatedById",
+                schema: "Manufacturing",
+                table: "ManufacturingOrderOperations",
+                column: "CreatedById");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ManufacturingOrderOperations_ManufacturingOrderId",
+                schema: "Manufacturing",
+                table: "ManufacturingOrderOperations",
+                column: "ManufacturingOrderId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ManufacturingOrderOperations_ManufacturingOrderId_Sequence",
+                schema: "Manufacturing",
+                table: "ManufacturingOrderOperations",
+                columns: new[] { "ManufacturingOrderId", "Sequence" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ManufacturingOrderOperations_OperationId",
+                schema: "Manufacturing",
+                table: "ManufacturingOrderOperations",
+                column: "OperationId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ManufacturingOrderOperations_Sequence",
+                schema: "Manufacturing",
+                table: "ManufacturingOrderOperations",
+                column: "Sequence");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ManufacturingOrderOperations_Status",
+                schema: "Manufacturing",
+                table: "ManufacturingOrderOperations",
+                column: "Status");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ManufacturingOrderOperations_Status_StartedAt",
+                schema: "Manufacturing",
+                table: "ManufacturingOrderOperations",
+                columns: new[] { "Status", "StartedAt" },
+                filter: "[Status] IN ('InProgress', 'Pending')");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ManufacturingOrderOperations_UpdatedById",
+                schema: "Manufacturing",
+                table: "ManufacturingOrderOperations",
+                column: "UpdatedById");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_ManufacturingOrders_CreatedById",
                 schema: "Manufacturing",
                 table: "ManufacturingOrders",
                 column: "CreatedById");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ManufacturingOrders_DailyRestrictionId",
+                schema: "Manufacturing",
+                table: "ManufacturingOrders",
+                column: "DailyRestrictionId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_ManufacturingOrders_ProductId",
@@ -5038,11 +5258,13 @@ namespace mogaERP.Infrastructure.Migrations
 
             migrationBuilder.CreateIndex(
                 name: "IX_MaterialIssueItems_ItemId",
+                schema: "Inventory",
                 table: "MaterialIssueItems",
                 column: "ItemId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_MaterialIssueItems_MaterialIssuePermissionId",
+                schema: "Inventory",
                 table: "MaterialIssueItems",
                 column: "MaterialIssuePermissionId");
 
@@ -5149,10 +5371,10 @@ namespace mogaERP.Infrastructure.Migrations
                 column: "CreatedById");
 
             migrationBuilder.CreateIndex(
-                name: "IX_PaymentTerms_SalesQuotationId",
+                name: "IX_PaymentTerms_QuotationId",
                 schema: "Sales",
                 table: "PaymentTerms",
-                column: "SalesQuotationId");
+                column: "QuotationId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_PaymentTerms_UpdatedById",
@@ -5197,10 +5419,31 @@ namespace mogaERP.Infrastructure.Migrations
                 column: "UpdatedById");
 
             migrationBuilder.CreateIndex(
+                name: "IX_ProductionOperationTemplate_CreatedById",
+                table: "ProductionOperationTemplate",
+                column: "CreatedById");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ProductionOperationTemplate_ProductId",
+                table: "ProductionOperationTemplate",
+                column: "ProductId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ProductionOperationTemplate_UpdatedById",
+                table: "ProductionOperationTemplate",
+                column: "UpdatedById");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Products_CreatedById",
                 schema: "Manufacturing",
                 table: "Products",
                 column: "CreatedById");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Products_GroupId",
+                schema: "Manufacturing",
+                table: "Products",
+                column: "GroupId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Products_ItemId",
@@ -5262,6 +5505,12 @@ namespace mogaERP.Infrastructure.Migrations
                 schema: "HR",
                 table: "Punishments",
                 column: "StaffId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Punishments_StaffId1",
+                schema: "HR",
+                table: "Punishments",
+                column: "StaffId1");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Punishments_UpdatedById",
@@ -5354,10 +5603,10 @@ namespace mogaERP.Infrastructure.Migrations
                 column: "ItemId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_QuotationItems_SalesQuotationId",
+                name: "IX_QuotationItems_QuotationId",
                 schema: "Sales",
                 table: "QuotationItems",
-                column: "SalesQuotationId");
+                column: "QuotationId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_QuotationItems_UpdatedById",
@@ -5366,18 +5615,21 @@ namespace mogaERP.Infrastructure.Migrations
                 column: "UpdatedById");
 
             migrationBuilder.CreateIndex(
-                name: "IX_ReceiptPayment_CreatedById",
-                table: "ReceiptPayment",
+                name: "IX_ReceiptPayments_CreatedById",
+                schema: "Inventory",
+                table: "ReceiptPayments",
                 column: "CreatedById");
 
             migrationBuilder.CreateIndex(
-                name: "IX_ReceiptPayment_ReceiptPermissionId",
-                table: "ReceiptPayment",
+                name: "IX_ReceiptPayments_ReceiptPermissionId",
+                schema: "Inventory",
+                table: "ReceiptPayments",
                 column: "ReceiptPermissionId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_ReceiptPayment_UpdatedById",
-                table: "ReceiptPayment",
+                name: "IX_ReceiptPayments_UpdatedById",
+                schema: "Inventory",
+                table: "ReceiptPayments",
                 column: "UpdatedById");
 
             migrationBuilder.CreateIndex(
@@ -5465,6 +5717,12 @@ namespace mogaERP.Infrastructure.Migrations
                 column: "UpdatedById");
 
             migrationBuilder.CreateIndex(
+                name: "IX_ReturnItems_WithholdingTaxId",
+                schema: "Sales",
+                table: "ReturnItems",
+                column: "WithholdingTaxId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_SalesInvoiceItems_CreatedById",
                 schema: "Sales",
                 table: "SalesInvoiceItems",
@@ -5495,6 +5753,36 @@ namespace mogaERP.Infrastructure.Migrations
                 column: "WithholdingTaxId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_SalesInvoicePayments_CreatedById",
+                schema: "Sales",
+                table: "SalesInvoicePayments",
+                column: "CreatedById");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_SalesInvoicePayments_InvoiceId",
+                schema: "Sales",
+                table: "SalesInvoicePayments",
+                column: "InvoiceId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_SalesInvoicePayments_PaymentDate",
+                schema: "Sales",
+                table: "SalesInvoicePayments",
+                column: "PaymentDate");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_SalesInvoicePayments_PaymentType",
+                schema: "Sales",
+                table: "SalesInvoicePayments",
+                column: "PaymentType");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_SalesInvoicePayments_UpdatedById",
+                schema: "Sales",
+                table: "SalesInvoicePayments",
+                column: "UpdatedById");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_SalesInvoices_CreatedById",
                 schema: "Sales",
                 table: "SalesInvoices",
@@ -5513,6 +5801,19 @@ namespace mogaERP.Infrastructure.Migrations
                 column: "DailyRestrictionId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_SalesInvoices_Date",
+                schema: "Sales",
+                table: "SalesInvoices",
+                column: "Date");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_SalesInvoices_InvoiceNumber",
+                schema: "Sales",
+                table: "SalesInvoices",
+                column: "InvoiceNumber",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
                 name: "IX_SalesInvoices_MaterialIssuePermissionId",
                 schema: "Sales",
                 table: "SalesInvoices",
@@ -5525,10 +5826,22 @@ namespace mogaERP.Infrastructure.Migrations
                 column: "QuotationId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_SalesInvoices_ReturnId",
+                schema: "Sales",
+                table: "SalesInvoices",
+                column: "ReturnId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_SalesInvoices_RevenueTypeId",
                 schema: "Sales",
                 table: "SalesInvoices",
                 column: "RevenueTypeId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_SalesInvoices_Status",
+                schema: "Sales",
+                table: "SalesInvoices",
+                column: "Status");
 
             migrationBuilder.CreateIndex(
                 name: "IX_SalesInvoices_TaxId",
@@ -5555,6 +5868,12 @@ namespace mogaERP.Infrastructure.Migrations
                 column: "CustomerId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_SalesQuotations_InvoiceId",
+                schema: "Sales",
+                table: "SalesQuotations",
+                column: "InvoiceId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_SalesQuotations_TaxId",
                 schema: "Sales",
                 table: "SalesQuotations",
@@ -5579,10 +5898,22 @@ namespace mogaERP.Infrastructure.Migrations
                 column: "CustomerId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_SalesReturns_DailyRestrictionId",
+                schema: "Sales",
+                table: "SalesReturns",
+                column: "DailyRestrictionId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_SalesReturns_InvoiceId",
                 schema: "Sales",
                 table: "SalesReturns",
                 column: "InvoiceId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_SalesReturns_ReceiptPermissionId",
+                schema: "Sales",
+                table: "SalesReturns",
+                column: "ReceiptPermissionId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_SalesReturns_UpdatedById",
@@ -5828,21 +6159,45 @@ namespace mogaERP.Infrastructure.Migrations
 
             migrationBuilder.CreateIndex(
                 name: "IX_TicketMessages_CreatedById",
+                schema: "CRM",
                 table: "TicketMessages",
                 column: "CreatedById");
 
             migrationBuilder.CreateIndex(
-                name: "IX_TicketMessages_SenderId1",
+                name: "IX_TicketMessages_IsFromCustomer",
+                schema: "CRM",
                 table: "TicketMessages",
-                column: "SenderId1");
+                column: "IsFromCustomer");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_TicketMessages_SenderId",
+                schema: "CRM",
+                table: "TicketMessages",
+                column: "SenderId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_TicketMessages_SentAt",
+                schema: "CRM",
+                table: "TicketMessages",
+                column: "SentAt",
+                descending: new bool[0]);
 
             migrationBuilder.CreateIndex(
                 name: "IX_TicketMessages_TicketId",
+                schema: "CRM",
                 table: "TicketMessages",
                 column: "TicketId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_TicketMessages_TicketId_SentAt_Desc",
+                schema: "CRM",
+                table: "TicketMessages",
+                columns: new[] { "TicketId", "SentAt" },
+                descending: new[] { false, true });
+
+            migrationBuilder.CreateIndex(
                 name: "IX_TicketMessages_UpdatedById",
+                schema: "CRM",
                 table: "TicketMessages",
                 column: "UpdatedById");
 
@@ -5851,6 +6206,12 @@ namespace mogaERP.Infrastructure.Migrations
                 schema: "CRM",
                 table: "Tickets",
                 column: "AccountId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Tickets_AccountId_Status",
+                schema: "CRM",
+                table: "Tickets",
+                columns: new[] { "AccountId", "Status" });
 
             migrationBuilder.CreateIndex(
                 name: "IX_Tickets_ContactId",
@@ -5863,6 +6224,24 @@ namespace mogaERP.Infrastructure.Migrations
                 schema: "CRM",
                 table: "Tickets",
                 column: "CreatedById");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Tickets_Priority",
+                schema: "CRM",
+                table: "Tickets",
+                column: "Priority");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Tickets_Status",
+                schema: "CRM",
+                table: "Tickets",
+                column: "Status");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Tickets_Status_Priority",
+                schema: "CRM",
+                table: "Tickets",
+                columns: new[] { "Status", "Priority" });
 
             migrationBuilder.CreateIndex(
                 name: "IX_Tickets_UpdatedById",
@@ -5925,10 +6304,41 @@ namespace mogaERP.Infrastructure.Migrations
                 column: "TreasuryMovementId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_Vacations_CreatedById",
+                schema: "HR",
+                table: "Vacations",
+                column: "CreatedById");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Vacations_StaffId",
                 schema: "HR",
                 table: "Vacations",
                 column: "StaffId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Vacations_UpdatedById",
+                schema: "HR",
+                table: "Vacations",
+                column: "UpdatedById");
+
+            migrationBuilder.AddForeignKey(
+                name: "FK_ItemBatches_ReceiptPermissions_ReceiptPermissionId",
+                schema: "Inventory",
+                table: "ItemBatches",
+                column: "ReceiptPermissionId",
+                principalSchema: "Inventory",
+                principalTable: "ReceiptPermissions",
+                principalColumn: "Id");
+
+            migrationBuilder.AddForeignKey(
+                name: "FK_PaymentTerms_SalesQuotations_QuotationId",
+                schema: "Sales",
+                table: "PaymentTerms",
+                column: "QuotationId",
+                principalSchema: "Sales",
+                principalTable: "SalesQuotations",
+                principalColumn: "Id",
+                onDelete: ReferentialAction.Restrict);
 
             migrationBuilder.AddForeignKey(
                 name: "FK_PriceQuotationItems_PriceQuotations_PriceQuotationId",
@@ -5949,6 +6359,66 @@ namespace mogaERP.Infrastructure.Migrations
                 principalTable: "PurchaseRequests",
                 principalColumn: "Id",
                 onDelete: ReferentialAction.Restrict);
+
+            migrationBuilder.AddForeignKey(
+                name: "FK_QuotationItems_SalesQuotations_QuotationId",
+                schema: "Sales",
+                table: "QuotationItems",
+                column: "QuotationId",
+                principalSchema: "Sales",
+                principalTable: "SalesQuotations",
+                principalColumn: "Id",
+                onDelete: ReferentialAction.Restrict);
+
+            migrationBuilder.AddForeignKey(
+                name: "FK_ReturnItems_SalesReturns_ReturnId",
+                schema: "Sales",
+                table: "ReturnItems",
+                column: "ReturnId",
+                principalSchema: "Sales",
+                principalTable: "SalesReturns",
+                principalColumn: "Id",
+                onDelete: ReferentialAction.Restrict);
+
+            migrationBuilder.AddForeignKey(
+                name: "FK_SalesInvoiceItems_SalesInvoices_InvoiceId",
+                schema: "Sales",
+                table: "SalesInvoiceItems",
+                column: "InvoiceId",
+                principalSchema: "Sales",
+                principalTable: "SalesInvoices",
+                principalColumn: "Id",
+                onDelete: ReferentialAction.Restrict);
+
+            migrationBuilder.AddForeignKey(
+                name: "FK_SalesInvoicePayments_SalesInvoices_InvoiceId",
+                schema: "Sales",
+                table: "SalesInvoicePayments",
+                column: "InvoiceId",
+                principalSchema: "Sales",
+                principalTable: "SalesInvoices",
+                principalColumn: "Id",
+                onDelete: ReferentialAction.Restrict);
+
+            migrationBuilder.AddForeignKey(
+                name: "FK_SalesInvoices_SalesQuotations_QuotationId",
+                schema: "Sales",
+                table: "SalesInvoices",
+                column: "QuotationId",
+                principalSchema: "Sales",
+                principalTable: "SalesQuotations",
+                principalColumn: "Id",
+                onDelete: ReferentialAction.SetNull);
+
+            migrationBuilder.AddForeignKey(
+                name: "FK_SalesInvoices_SalesReturns_ReturnId",
+                schema: "Sales",
+                table: "SalesInvoices",
+                column: "ReturnId",
+                principalSchema: "Sales",
+                principalTable: "SalesReturns",
+                principalColumn: "Id",
+                onDelete: ReferentialAction.SetNull);
         }
 
         /// <inheritdoc />
@@ -5985,6 +6455,46 @@ namespace mogaERP.Infrastructure.Migrations
                 table: "CostCenterTree");
 
             migrationBuilder.DropForeignKey(
+                name: "FK_Customers_AspNetUsers_CreatedById",
+                schema: "Sales",
+                table: "Customers");
+
+            migrationBuilder.DropForeignKey(
+                name: "FK_Customers_AspNetUsers_UpdatedById",
+                schema: "Sales",
+                table: "Customers");
+
+            migrationBuilder.DropForeignKey(
+                name: "FK_DailyRestrictions_AspNetUsers_CreatedById",
+                schema: "Accounting",
+                table: "DailyRestrictions");
+
+            migrationBuilder.DropForeignKey(
+                name: "FK_DailyRestrictions_AspNetUsers_UpdatedById",
+                schema: "Accounting",
+                table: "DailyRestrictions");
+
+            migrationBuilder.DropForeignKey(
+                name: "FK_DisbursementRequests_AspNetUsers_CreatedById",
+                schema: "Inventory",
+                table: "DisbursementRequests");
+
+            migrationBuilder.DropForeignKey(
+                name: "FK_DisbursementRequests_AspNetUsers_UpdatedById",
+                schema: "Inventory",
+                table: "DisbursementRequests");
+
+            migrationBuilder.DropForeignKey(
+                name: "FK_MaterialIssuePermissions_AspNetUsers_CreatedById",
+                schema: "Inventory",
+                table: "MaterialIssuePermissions");
+
+            migrationBuilder.DropForeignKey(
+                name: "FK_MaterialIssuePermissions_AspNetUsers_UpdatedById",
+                schema: "Inventory",
+                table: "MaterialIssuePermissions");
+
+            migrationBuilder.DropForeignKey(
                 name: "FK_PriceQuotations_AspNetUsers_CreatedById",
                 schema: "Procurement",
                 table: "PriceQuotations");
@@ -5995,6 +6505,16 @@ namespace mogaERP.Infrastructure.Migrations
                 table: "PriceQuotations");
 
             migrationBuilder.DropForeignKey(
+                name: "FK_PurchaseOrders_AspNetUsers_CreatedById",
+                schema: "Procurement",
+                table: "PurchaseOrders");
+
+            migrationBuilder.DropForeignKey(
+                name: "FK_PurchaseOrders_AspNetUsers_UpdatedById",
+                schema: "Procurement",
+                table: "PurchaseOrders");
+
+            migrationBuilder.DropForeignKey(
                 name: "FK_PurchaseRequests_AspNetUsers_CreatedById",
                 schema: "Procurement",
                 table: "PurchaseRequests");
@@ -6003,6 +6523,56 @@ namespace mogaERP.Infrastructure.Migrations
                 name: "FK_PurchaseRequests_AspNetUsers_UpdatedById",
                 schema: "Procurement",
                 table: "PurchaseRequests");
+
+            migrationBuilder.DropForeignKey(
+                name: "FK_ReceiptPermissions_AspNetUsers_CreatedById",
+                schema: "Inventory",
+                table: "ReceiptPermissions");
+
+            migrationBuilder.DropForeignKey(
+                name: "FK_ReceiptPermissions_AspNetUsers_UpdatedById",
+                schema: "Inventory",
+                table: "ReceiptPermissions");
+
+            migrationBuilder.DropForeignKey(
+                name: "FK_RestrictionTypes_AspNetUsers_CreatedById",
+                schema: "Accounting",
+                table: "RestrictionTypes");
+
+            migrationBuilder.DropForeignKey(
+                name: "FK_RestrictionTypes_AspNetUsers_UpdatedById",
+                schema: "Accounting",
+                table: "RestrictionTypes");
+
+            migrationBuilder.DropForeignKey(
+                name: "FK_SalesInvoices_AspNetUsers_CreatedById",
+                schema: "Sales",
+                table: "SalesInvoices");
+
+            migrationBuilder.DropForeignKey(
+                name: "FK_SalesInvoices_AspNetUsers_UpdatedById",
+                schema: "Sales",
+                table: "SalesInvoices");
+
+            migrationBuilder.DropForeignKey(
+                name: "FK_SalesQuotations_AspNetUsers_CreatedById",
+                schema: "Sales",
+                table: "SalesQuotations");
+
+            migrationBuilder.DropForeignKey(
+                name: "FK_SalesQuotations_AspNetUsers_UpdatedById",
+                schema: "Sales",
+                table: "SalesQuotations");
+
+            migrationBuilder.DropForeignKey(
+                name: "FK_SalesReturns_AspNetUsers_CreatedById",
+                schema: "Sales",
+                table: "SalesReturns");
+
+            migrationBuilder.DropForeignKey(
+                name: "FK_SalesReturns_AspNetUsers_UpdatedById",
+                schema: "Sales",
+                table: "SalesReturns");
 
             migrationBuilder.DropForeignKey(
                 name: "FK_Stores_AspNetUsers_CreatedById",
@@ -6035,6 +6605,16 @@ namespace mogaERP.Infrastructure.Migrations
                 table: "Suppliers");
 
             migrationBuilder.DropForeignKey(
+                name: "FK_Taxes_AspNetUsers_CreatedById",
+                schema: "Sales",
+                table: "Taxes");
+
+            migrationBuilder.DropForeignKey(
+                name: "FK_Taxes_AspNetUsers_UpdatedById",
+                schema: "Sales",
+                table: "Taxes");
+
+            migrationBuilder.DropForeignKey(
                 name: "FK_AccountTree_AccountTypes_AccountTypeId",
                 schema: "Accounting",
                 table: "AccountTree");
@@ -6043,6 +6623,16 @@ namespace mogaERP.Infrastructure.Migrations
                 name: "FK_AccountTree_CostCenterTree_CostCenterTreeId",
                 schema: "Accounting",
                 table: "AccountTree");
+
+            migrationBuilder.DropForeignKey(
+                name: "FK_Customers_AccountTree_AccountId",
+                schema: "Sales",
+                table: "Customers");
+
+            migrationBuilder.DropForeignKey(
+                name: "FK_SalesInvoices_AccountTree_RevenueTypeId",
+                schema: "Sales",
+                table: "SalesInvoices");
 
             migrationBuilder.DropForeignKey(
                 name: "FK_Stores_AccountTree_AccountId",
@@ -6055,14 +6645,84 @@ namespace mogaERP.Infrastructure.Migrations
                 table: "Suppliers");
 
             migrationBuilder.DropForeignKey(
+                name: "FK_Taxes_AccountTree_AccountId",
+                schema: "Sales",
+                table: "Taxes");
+
+            migrationBuilder.DropForeignKey(
+                name: "FK_MaterialIssuePermissions_DailyRestrictions_DailyRestrictionId",
+                schema: "Inventory",
+                table: "MaterialIssuePermissions");
+
+            migrationBuilder.DropForeignKey(
+                name: "FK_ReceiptPermissions_DailyRestrictions_DailyRestrictionId",
+                schema: "Inventory",
+                table: "ReceiptPermissions");
+
+            migrationBuilder.DropForeignKey(
+                name: "FK_SalesInvoices_DailyRestrictions_DailyRestrictionId",
+                schema: "Sales",
+                table: "SalesInvoices");
+
+            migrationBuilder.DropForeignKey(
+                name: "FK_SalesReturns_DailyRestrictions_DailyRestrictionId",
+                schema: "Sales",
+                table: "SalesReturns");
+
+            migrationBuilder.DropForeignKey(
+                name: "FK_SalesInvoices_Customers_CustomerId",
+                schema: "Sales",
+                table: "SalesInvoices");
+
+            migrationBuilder.DropForeignKey(
+                name: "FK_SalesQuotations_Customers_CustomerId",
+                schema: "Sales",
+                table: "SalesQuotations");
+
+            migrationBuilder.DropForeignKey(
+                name: "FK_SalesReturns_Customers_CustomerId",
+                schema: "Sales",
+                table: "SalesReturns");
+
+            migrationBuilder.DropForeignKey(
+                name: "FK_MaterialIssuePermissions_DisbursementRequests_DisbursementRequestId",
+                schema: "Inventory",
+                table: "MaterialIssuePermissions");
+
+            migrationBuilder.DropForeignKey(
+                name: "FK_SalesReturns_ReceiptPermissions_ReceiptPermissionId",
+                schema: "Sales",
+                table: "SalesReturns");
+
+            migrationBuilder.DropForeignKey(
+                name: "FK_MaterialIssuePermissions_Stores_StoreId",
+                schema: "Inventory",
+                table: "MaterialIssuePermissions");
+
+            migrationBuilder.DropForeignKey(
                 name: "FK_PurchaseRequests_Stores_StoreId",
                 schema: "Procurement",
                 table: "PurchaseRequests");
 
             migrationBuilder.DropForeignKey(
+                name: "FK_SalesInvoices_MaterialIssuePermissions_MaterialIssuePermissionId",
+                schema: "Sales",
+                table: "SalesInvoices");
+
+            migrationBuilder.DropForeignKey(
+                name: "FK_SalesInvoices_SalesQuotations_QuotationId",
+                schema: "Sales",
+                table: "SalesInvoices");
+
+            migrationBuilder.DropForeignKey(
                 name: "FK_PurchaseRequests_PriceQuotations_AwardedQuotationId",
                 schema: "Procurement",
                 table: "PurchaseRequests");
+
+            migrationBuilder.DropForeignKey(
+                name: "FK_SalesInvoices_SalesReturns_ReturnId",
+                schema: "Sales",
+                table: "SalesInvoices");
 
             migrationBuilder.DropTable(
                 name: "AccountingGuidances",
@@ -6131,7 +6791,8 @@ namespace mogaERP.Infrastructure.Migrations
                 schema: "Accounting");
 
             migrationBuilder.DropTable(
-                name: "DisbursementRequestItems");
+                name: "DisbursementRequestItems",
+                schema: "Inventory");
 
             migrationBuilder.DropTable(
                 name: "DispensePermissions",
@@ -6154,10 +6815,15 @@ namespace mogaERP.Infrastructure.Migrations
                 schema: "CRM");
 
             migrationBuilder.DropTable(
-                name: "InvoicePayment");
+                name: "ItemAverageCosts",
+                schema: "Inventory");
 
             migrationBuilder.DropTable(
                 name: "ManufacturingOrderItems",
+                schema: "Manufacturing");
+
+            migrationBuilder.DropTable(
+                name: "ManufacturingOrderOperations",
                 schema: "Manufacturing");
 
             migrationBuilder.DropTable(
@@ -6205,7 +6871,8 @@ namespace mogaERP.Infrastructure.Migrations
                 schema: "Sales");
 
             migrationBuilder.DropTable(
-                name: "ReceiptPayment");
+                name: "ReceiptPayments",
+                schema: "Inventory");
 
             migrationBuilder.DropTable(
                 name: "ReceiptPermissionItems",
@@ -6217,6 +6884,10 @@ namespace mogaERP.Infrastructure.Migrations
 
             migrationBuilder.DropTable(
                 name: "SalesInvoiceItems",
+                schema: "Sales");
+
+            migrationBuilder.DropTable(
+                name: "SalesInvoicePayments",
                 schema: "Sales");
 
             migrationBuilder.DropTable(
@@ -6240,7 +6911,8 @@ namespace mogaERP.Infrastructure.Migrations
                 schema: "HR");
 
             migrationBuilder.DropTable(
-                name: "TicketMessages");
+                name: "TicketMessages",
+                schema: "CRM");
 
             migrationBuilder.DropTable(
                 name: "TreasuryOperations",
@@ -6270,23 +6942,19 @@ namespace mogaERP.Infrastructure.Migrations
                 schema: "Manufacturing");
 
             migrationBuilder.DropTable(
+                name: "ProductionOperationTemplate");
+
+            migrationBuilder.DropTable(
                 name: "ItemBatches",
                 schema: "Inventory");
 
             migrationBuilder.DropTable(
-                name: "MaterialIssueItems");
+                name: "MaterialIssueItems",
+                schema: "Inventory");
 
             migrationBuilder.DropTable(
                 name: "MeetingActivities",
                 schema: "CRM");
-
-            migrationBuilder.DropTable(
-                name: "ReceiptPermissions",
-                schema: "Inventory");
-
-            migrationBuilder.DropTable(
-                name: "SalesReturns",
-                schema: "Sales");
 
             migrationBuilder.DropTable(
                 name: "TaskManagements",
@@ -6307,14 +6975,6 @@ namespace mogaERP.Infrastructure.Migrations
             migrationBuilder.DropTable(
                 name: "Staff",
                 schema: "HR");
-
-            migrationBuilder.DropTable(
-                name: "PurchaseOrders",
-                schema: "Procurement");
-
-            migrationBuilder.DropTable(
-                name: "SalesInvoices",
-                schema: "Sales");
 
             migrationBuilder.DropTable(
                 name: "Contacts",
@@ -6345,14 +7005,6 @@ namespace mogaERP.Infrastructure.Migrations
                 schema: "Sales");
 
             migrationBuilder.DropTable(
-                name: "MaterialIssuePermissions",
-                schema: "Inventory");
-
-            migrationBuilder.DropTable(
-                name: "SalesQuotations",
-                schema: "Sales");
-
-            migrationBuilder.DropTable(
                 name: "Accounts",
                 schema: "CRM");
 
@@ -6373,32 +7025,12 @@ namespace mogaERP.Infrastructure.Migrations
                 schema: "HR");
 
             migrationBuilder.DropTable(
-                name: "DailyRestrictions",
-                schema: "Accounting");
-
-            migrationBuilder.DropTable(
-                name: "DisbursementRequests",
-                schema: "Inventory");
-
-            migrationBuilder.DropTable(
-                name: "Customers",
-                schema: "Sales");
-
-            migrationBuilder.DropTable(
-                name: "Taxes",
-                schema: "Sales");
-
-            migrationBuilder.DropTable(
                 name: "Leads",
                 schema: "CRM");
 
             migrationBuilder.DropTable(
                 name: "MainGroups",
                 schema: "Inventory");
-
-            migrationBuilder.DropTable(
-                name: "RestrictionTypes",
-                schema: "Accounting");
 
             migrationBuilder.DropTable(
                 name: "AspNetUsers");
@@ -6416,12 +7048,44 @@ namespace mogaERP.Infrastructure.Migrations
                 schema: "Accounting");
 
             migrationBuilder.DropTable(
+                name: "DailyRestrictions",
+                schema: "Accounting");
+
+            migrationBuilder.DropTable(
+                name: "RestrictionTypes",
+                schema: "Accounting");
+
+            migrationBuilder.DropTable(
+                name: "Customers",
+                schema: "Sales");
+
+            migrationBuilder.DropTable(
+                name: "DisbursementRequests",
+                schema: "Inventory");
+
+            migrationBuilder.DropTable(
+                name: "ReceiptPermissions",
+                schema: "Inventory");
+
+            migrationBuilder.DropTable(
+                name: "PurchaseOrders",
+                schema: "Procurement");
+
+            migrationBuilder.DropTable(
                 name: "Stores",
                 schema: "Inventory");
 
             migrationBuilder.DropTable(
                 name: "StoreTypes",
                 schema: "Inventory");
+
+            migrationBuilder.DropTable(
+                name: "MaterialIssuePermissions",
+                schema: "Inventory");
+
+            migrationBuilder.DropTable(
+                name: "SalesQuotations",
+                schema: "Sales");
 
             migrationBuilder.DropTable(
                 name: "PriceQuotations",
@@ -6434,6 +7098,18 @@ namespace mogaERP.Infrastructure.Migrations
             migrationBuilder.DropTable(
                 name: "Suppliers",
                 schema: "Procurement");
+
+            migrationBuilder.DropTable(
+                name: "SalesReturns",
+                schema: "Sales");
+
+            migrationBuilder.DropTable(
+                name: "SalesInvoices",
+                schema: "Sales");
+
+            migrationBuilder.DropTable(
+                name: "Taxes",
+                schema: "Sales");
 
             migrationBuilder.DropSequence(
                 name: "ActivityBaseSequence");
