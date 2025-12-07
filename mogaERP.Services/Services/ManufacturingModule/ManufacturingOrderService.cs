@@ -161,7 +161,7 @@ public class ManufacturingOrderService : IManufacturingOrderService
                     },
                     new DailyRestrictionDetail
                     {
-                        AccountId = 102, // TODO مصروف اجور 
+                        AccountId = 91, // TODO مصروف اجور 
                         Debit = 0,
                         Credit = totalLaborCost,
                         Note = "أجور عمال",
@@ -890,6 +890,6 @@ public class ManufacturingOrderService : IManufacturingOrderService
 
     private int productionStoreAccountIdPlaceholder()
     {
-        return 74; // TODO
+        return 73; // TODO
     }
 }

@@ -12,7 +12,7 @@ using mogaERP.Infrastructure._Data;
 namespace mogaERP.Infrastructure.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20251202095847_InitDatabase")]
+    [Migration("20251207191651_InitDatabase")]
     partial class InitDatabase
     {
         /// <inheritdoc />

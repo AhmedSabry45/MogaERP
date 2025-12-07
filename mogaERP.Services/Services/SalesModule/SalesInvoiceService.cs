@@ -213,7 +213,7 @@ namespace mogaERP.Services.Services.SalesModule
                         new DailyRestrictionDetail
                         {
                             // TODO: Get from config
-                            AccountId = 167,
+                            AccountId = 63,
                             Debit = totalCost,
                             Credit = 0,
                             Note = $"من حـ/ تكلفة البضاعة المباعة - إذن صرف ",

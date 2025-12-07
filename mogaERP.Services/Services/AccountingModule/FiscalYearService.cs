@@ -134,41 +134,30 @@ public class FiscalYearService(IUnitOfWork unitOfWork, ILogger<FiscalYearService
 
     public async Task<ApiResponse<string>> CloseLatestFiscalYearAsync(CancellationToken cancellationToken = default)
     {
+        await _unitOfWork.BeginTransactionAsync();
+
         try
         {
-            _logger.LogInformation("Starting fiscal year closing process");
+            _logger.LogInformation("Starting fiscal year closing process...");
 
-            // ===========================
-            // 1) أحضار آخر سنة مالية
-            // ===========================
+            // ========== 1) Get Latest Fiscal Year ==========
             var latestFiscalYear = await _unitOfWork.Repository<FiscalYear>()
                 .Query(x => !x.IsDeleted)
                 .OrderByDescending(x => x.Id)
                 .FirstOrDefaultAsync(cancellationToken);
 
             if (latestFiscalYear == null)
-            {
-                return ApiResponse<string>.Failure(new ErrorModel(
-                    "No fiscal year found to close.", AppStatusCode.Conflict));
-            }
+                return ApiResponse<string>.Failure(AppErrors.TransactionFailed, "No fiscal year found.");
 
             if (latestFiscalYear.Status == FiscalYearStatus.Close)
-            {
-                return ApiResponse<string>.Failure(new ErrorModel(
-                    "Latest fiscal year is already closed.", AppStatusCode.Conflict));
-            }
+                return ApiResponse<string>.Failure(AppErrors.TransactionFailed, "Fiscal year already closed.");
 
             var fyStart = latestFiscalYear.StartDate.ToDateTime(TimeOnly.MinValue);
             var fyEnd = latestFiscalYear.EndDate.ToDateTime(TimeOnly.MaxValue);
 
-            // ==========================================
-            // 2) ترحيل القيود غير المرحلة اوتوماتيكيا
-            // ==========================================
+            // ========== 2) Post all unposted entries ==========
             var unposted = await _unitOfWork.Repository<DailyRestriction>()
-                .Query(x => !x.IsDeleted &&
-                            x.RestrictionDate >= fyStart &&
-                            x.RestrictionDate <= fyEnd &&
-                            !x.IsPosted)
+                .Query(x => !x.IsDeleted && !x.IsPosted && x.RestrictionDate >= fyStart && x.RestrictionDate <= fyEnd)
                 .ToListAsync(cancellationToken);
 
             foreach (var r in unposted)
@@ -179,31 +168,31 @@ public class FiscalYearService(IUnitOfWork unitOfWork, ILogger<FiscalYearService
             }
 
             if (unposted.Any())
-                await _unitOfWork.CompleteAsync(cancellationToken);
+                await _unitOfWork.CompleteAsync();
 
-            // ====================================
-            // 3) تحميل شجرة الحسابات (الأصلية)
-            // ====================================
+            // ========== 3) Load Accounts ==========
             var accounts = await _unitOfWork.Repository<AccountTree>()
                 .Query(x => !x.IsDeleted && x.IsActive)
-                .ToListAsync(cancellationToken);
+                .ToListAsync();
 
-            var revenueAccounts = accounts.Where(x => x.AllowPosting && !x.IsParent && x.AccountNumber.StartsWith("3")).ToList();
-            var expenseAccounts = accounts.Where(x => x.AllowPosting && !x.IsParent && x.AccountNumber.StartsWith("4")).ToList();
+            var revenueAccounts = accounts.Where(x => x.AllowPosting && x.AccountNumber.StartsWith("3")).ToList();
+            var expenseAccounts = accounts.Where(x => x.AllowPosting && x.AccountNumber.StartsWith("4")).ToList();
+            var plAccount = accounts.FirstOrDefault(x => x.AccountNumber == "204");
 
-            // ========================
-            // 4) بناء قيد الإقفال
-            // ========================
+            if (plAccount == null)
+                return ApiResponse<string>.Failure(AppErrors.TransactionFailed, "Account 204 not found.");
+
+            // ========== 4) Build Closing Entry ==========
             var closingDetails = new List<DailyRestrictionDetail>();
             decimal totalRevenues = 0;
             decimal totalExpenses = 0;
 
             foreach (var acc in revenueAccounts)
             {
-                var bal = await GetAccountFinalBalanceAsync(acc.Id, fyEnd);
-                var amount = Math.Abs(bal);
-                if (amount == 0) continue;
+                var bal = await GetFiscalYearBalanceAsync(acc.Id, fyStart, fyEnd);
+                if (bal == 0) continue;
 
+                var amount = Math.Abs(bal);
                 totalRevenues += amount;
 
                 closingDetails.Add(new DailyRestrictionDetail
@@ -211,17 +200,16 @@ public class FiscalYearService(IUnitOfWork unitOfWork, ILogger<FiscalYearService
                     AccountId = acc.Id,
                     Debit = amount,
                     Credit = 0,
-                    CostCenterId = acc.CostCenterId,
-                    Note = $"إقفال حساب الإيرادات {acc.NameAR} ({acc.AccountNumber}) بمبلغ {amount:N2}"
+                    Note = $"إقفال الإيراد {acc.NameAR}"
                 });
             }
 
             foreach (var acc in expenseAccounts)
             {
-                var bal = await GetAccountFinalBalanceAsync(acc.Id, fyEnd);
-                var amount = Math.Abs(bal);
-                if (amount == 0) continue;
+                var bal = await GetFiscalYearBalanceAsync(acc.Id, fyStart, fyEnd);
+                if (bal == 0) continue;
 
+                var amount = Math.Abs(bal);
                 totalExpenses += amount;
 
                 closingDetails.Add(new DailyRestrictionDetail
@@ -229,194 +217,112 @@ public class FiscalYearService(IUnitOfWork unitOfWork, ILogger<FiscalYearService
                     AccountId = acc.Id,
                     Debit = 0,
                     Credit = amount,
-                    CostCenterId = acc.CostCenterId,
-                    Note = $"إقفال حساب المصروفات {acc.NameAR} ({acc.AccountNumber}) بمبلغ {amount:N2}"
+                    Note = $"إقفال المصروف {acc.NameAR}"
                 });
             }
 
-            if (!closingDetails.Any())
-            {
-                return ApiResponse<string>.Failure(new ErrorModel(
-                    "No balances found to close for revenues or expenses.",
-                    AppStatusCode.Conflict));
-            }
-
-            // ==========================================
-            // 5) الربح أو الخسارة → حساب 204
-            // ==========================================
             var netPL = totalRevenues - totalExpenses;
-            var plAccount = accounts.FirstOrDefault(x => x.AccountNumber == "204");
 
-            if (plAccount == null)
-            {
-                return ApiResponse<string>.Failure(new ErrorModel(
-                    "P&L account (204) not found in chart of accounts.",
-                    AppStatusCode.Conflict));
-            }
-
+            // Add profit/loss to account 204
             if (netPL != 0)
             {
-                if (netPL > 0)
+                closingDetails.Add(new DailyRestrictionDetail
                 {
-                    closingDetails.Add(new DailyRestrictionDetail
-                    {
-                        AccountId = plAccount.Id,
-                        Debit = 0,
-                        Credit = netPL,
-                        CostCenterId = plAccount.CostCenterId,
-                        Note = $"إثبات صافي ربح السنة المالية بمبلغ {netPL:N2}"
-                    });
-
-                    plAccount.PreCredit = (plAccount.PreCredit ?? 0) + (double)netPL;
-                }
-                else
-                {
-                    var loss = Math.Abs(netPL);
-                    closingDetails.Add(new DailyRestrictionDetail
-                    {
-                        AccountId = plAccount.Id,
-                        Debit = loss,
-                        Credit = 0,
-                        CostCenterId = plAccount.CostCenterId,
-                        Note = $"إثبات صافي خسارة السنة المالية بمبلغ {loss:N2}"
-                    });
-
-                    plAccount.PreDebit = (plAccount.PreDebit ?? 0) + (double)loss;
-                }
-
-                _unitOfWork.Repository<AccountTree>().Update(plAccount);
+                    AccountId = plAccount.Id,
+                    Debit = netPL < 0 ? Math.Abs(netPL) : 0,
+                    Credit = netPL > 0 ? netPL : 0,
+                    Note = "إثبات صافي الربح/الخسارة"
+                });
             }
 
-            // =============================
-            // 6) حفظ قيد الإقفال
-            // =============================
             var closingEntry = new DailyRestriction
             {
-                RestrictionNumber = await _dailyRestrictionService.GenerateRestrictionNumberAsync(cancellationToken),
+                RestrictionNumber = await _dailyRestrictionService.GenerateRestrictionNumberAsync(),
                 RestrictionDate = fyEnd,
                 RestrictionType = RestrictionTypes.CompoundEntry,
                 AccountingGuidance = AccountingGuidances.ClosingEntry,
-                Description = $"قيد إقفال السنة المالية المنتهية في {latestFiscalYear.EndDate}",
                 IsPosted = true,
-                PostedDate = DateTime.UtcNow,
+                PostedDate = fyEnd,
+                Description = "قيد إقفال السنة المالية",
                 Details = closingDetails
             };
 
-            _unitOfWork.Repository<DailyRestriction>().AddAsync(closingEntry);
+            await _unitOfWork.Repository<DailyRestriction>().AddAsync(closingEntry);
+            await _unitOfWork.CompleteAsync();
 
+            // Mark FY Closed
             latestFiscalYear.Status = FiscalYearStatus.Close;
             _unitOfWork.Repository<FiscalYear>().Update(latestFiscalYear);
+            await _unitOfWork.CompleteAsync();
 
-            await _unitOfWork.CompleteAsync(cancellationToken);
-
-            // =========================================================
-            // 🔥🔥 مهم جداً 🔥🔥
-            // إعادة تحميل الحسابات بعد تعديل 204 وقيد الإقفال
-            // =========================================================
-            accounts = await _unitOfWork.Repository<AccountTree>()
-                .Query(x => !x.IsDeleted && x.IsActive)
-                .ToListAsync(cancellationToken);
-
-            // ==========================
-            // 7) إنشاء السنة الجديدة
-            // ==========================
+            // ========== 5) Create Next Fiscal Year ==========
             var nextFiscalYear = new FiscalYear
             {
                 StartDate = latestFiscalYear.EndDate.AddDays(1),
                 EndDate = latestFiscalYear.EndDate.AddYears(1),
-                Status = FiscalYearStatus.Open,
-                IsDeleted = false
+                Status = FiscalYearStatus.Open
             };
 
-            _unitOfWork.Repository<FiscalYear>().AddAsync(nextFiscalYear);
-            await _unitOfWork.CompleteAsync(cancellationToken);
+            await _unitOfWork.Repository<FiscalYear>().AddAsync(nextFiscalYear);
+            await _unitOfWork.CompleteAsync();
 
-            // ==========================
-            // 8) قيد الافتتاح
-            // ==========================
+            // ========== 6) Build Opening Entry ==========
             var openingDetails = new List<DailyRestrictionDetail>();
-            var postingAccounts = accounts
-            .Where(x => x.AllowPosting
-                        && !x.IsParent
-                        && !x.AccountNumber.StartsWith("3")  // استبعاد الإيرادات
-                        && !x.AccountNumber.StartsWith("4")  // استبعاد المصروفات
-                        && x.AccountNumber != "204"         // استبعاد الأرباح والخسائر
-            )
-            .OrderBy(x => x.AccountNumber)
-            .ToList();
 
+            var openingAccounts = accounts
+                .Where(x => x.AllowPosting && !x.AccountNumber.StartsWith("3") && !x.AccountNumber.StartsWith("4"))
+                .ToList();
 
-            foreach (var acc in postingAccounts)
+            foreach (var acc in openingAccounts)
             {
-                var bal = await GetAccountFinalBalanceAsync(acc.Id, fyEnd);
+                var bal = await GetFiscalYearBalanceAsync(acc.Id, fyStart, fyEnd);
                 if (bal == 0) continue;
 
-                if (bal > 0)
+                openingDetails.Add(new DailyRestrictionDetail
                 {
-                    openingDetails.Add(new DailyRestrictionDetail
-                    {
-                        AccountId = acc.Id,
-                        Debit = bal,
-                        Credit = 0,
-                        CostCenterId = acc.CostCenterId,
-                        Note = $"رصيد افتتاحي مدين لحساب {acc.NameAR} ({acc.AccountNumber})"
-                    });
-                }
-                else
-                {
-                    openingDetails.Add(new DailyRestrictionDetail
-                    {
-                        AccountId = acc.Id,
-                        Debit = 0,
-                        Credit = Math.Abs(bal),
-                        CostCenterId = acc.CostCenterId,
-                        Note = $"رصيد افتتاحي دائن لحساب {acc.NameAR} ({acc.AccountNumber})"
-                    });
-                }
+                    AccountId = acc.Id,
+                    Debit = bal > 0 ? bal : 0,
+                    Credit = bal < 0 ? Math.Abs(bal) : 0,
+                    Note = $"رصيد افتتاحي {acc.NameAR}"
+                });
             }
 
-            if (openingDetails.Any())
+            var dr = openingDetails.Sum(x => x.Debit ?? 0);
+            var cr = openingDetails.Sum(x => x.Credit ?? 0);
+
+            if (dr != cr)
             {
-                var d = openingDetails.Sum(x => x.Debit ?? 0);
-                var c = openingDetails.Sum(x => x.Credit ?? 0);
-
-                if (d != c)
-                {
-                    _logger.LogError($"Opening entry not balanced. Debit={d}, Credit={c}");
-                    return ApiResponse<string>.Failure(new ErrorModel(
-                        "Opening entry is not balanced. Please review balances before closing.",
-                        AppStatusCode.Conflict));
-                }
-
-                var openingEntry = new DailyRestriction
-                {
-                    RestrictionNumber = await _dailyRestrictionService.GenerateRestrictionNumberAsync(cancellationToken),
-                    RestrictionDate = nextFiscalYear.StartDate.ToDateTime(TimeOnly.MinValue),
-                    RestrictionType = RestrictionTypes.CompoundEntry,
-                    AccountingGuidance = AccountingGuidances.OpeningEntry,
-                    Description = $"قيد افتتاح السنة المالية الجديدة ({nextFiscalYear.StartDate})",
-                    IsPosted = true,
-                    PostedDate = DateTime.UtcNow,
-                    Details = openingDetails
-                };
-
-                _unitOfWork.Repository<DailyRestriction>().AddAsync(openingEntry);
-                await _unitOfWork.CompleteAsync(cancellationToken);
+                await _unitOfWork.RollbackTransactionAsync();
+                return ApiResponse<string>.Failure(AppErrors.TransactionFailed,
+                    $"Opening not balanced: DR={dr}, CR={cr}");
             }
 
-            return ApiResponse<string>.Success(
-                new ErrorModel("Fiscal year closed and opening entry created successfully.", AppStatusCode.Success),
-                latestFiscalYear.Id.ToString());
+            var openingEntry = new DailyRestriction
+            {
+                RestrictionNumber = await _dailyRestrictionService.GenerateRestrictionNumberAsync(),
+                RestrictionDate = nextFiscalYear.StartDate.ToDateTime(TimeOnly.MinValue),
+                PostedDate = nextFiscalYear.StartDate.ToDateTime(TimeOnly.MinValue),  // VERY IMPORTANT
+                RestrictionType = RestrictionTypes.CompoundEntry,
+                AccountingGuidance = AccountingGuidances.OpeningEntry,
+                Description = "قيد افتتاح السنة المالية",
+                IsPosted = true,
+                Details = openingDetails
+            };
+
+            await _unitOfWork.Repository<DailyRestriction>().AddAsync(openingEntry);
+            await _unitOfWork.CompleteAsync();
+
+            await _unitOfWork.CommitTransactionAsync();
+
+            return ApiResponse<string>.Success(AppErrors.Success, "Fiscal year closed and opening entry created successfully.");
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error during fiscal year closing.");
-            return ApiResponse<string>.Failure(new ErrorModel(
-                "Fiscal year closing process failed.",
-                AppStatusCode.Conflict));
+            await _unitOfWork.RollbackTransactionAsync();
+            _logger.LogError(ex, "Error closing fiscal year.");
+            return ApiResponse<string>.Failure(AppErrors.TransactionFailed, "Fiscal year closing failed.");
         }
     }
-
     private async Task<decimal> GetAccountFinalBalanceAsync(int accountId, DateTime untilDate)
     {
         var detailRepo = _unitOfWork.Repository<DailyRestrictionDetail>();
@@ -430,6 +336,20 @@ public class FiscalYearService(IUnitOfWork unitOfWork, ILogger<FiscalYearService
             .ToListAsync();
 
         return movements.Sum(x => (x.Debit ?? 0) - (x.Credit ?? 0));
+    }
+
+    private async Task<decimal> GetFiscalYearBalanceAsync(int accountId, DateTime fyStart, DateTime fyEnd)
+    {
+        var details = await _unitOfWork.Repository<DailyRestrictionDetail>()
+            .Query(x =>
+                x.AccountId == accountId &&
+                x.DailyRestriction.RestrictionDate >= fyStart &&
+                x.DailyRestriction.RestrictionDate <= fyEnd &&
+                (x.DailyRestriction.IsDeleted == false || x.DailyRestriction.IsDeleted == null))
+            .Include(x => x.DailyRestriction)
+            .ToListAsync();
+
+        return details.Sum(x => (x.Debit ?? 0) - (x.Credit ?? 0));
     }
 
 }
